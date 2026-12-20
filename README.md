@@ -10,7 +10,7 @@ couriers and the property developer, on one shared, audited rewards ledger.**
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-15%2B-336791?logo=postgresql&logoColor=white)
 ![Tailwind CSS 4](https://img.shields.io/badge/Tailwind_CSS-4-06b6d4?logo=tailwindcss&logoColor=white)
-![Vitest](https://img.shields.io/badge/tests-~530_cases-6e9f18?logo=vitest&logoColor=white)
+![Vitest](https://img.shields.io/badge/tests-530%2B_cases-6e9f18?logo=vitest&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-GHCR-2496ed?logo=docker&logoColor=white)
 ![EN / BM](https://img.shields.io/badge/i18n-English_%2F_Bahasa_Malaysia-b31942)
 
@@ -45,7 +45,7 @@ and ties it to a single rule:
 | **88 screens** | Every role has its own shell, phone-first navigation and walkthroughs |
 | **434 API operations** | One typed route table, generated OpenAPI spec, CI fails if the docs drift |
 | **52 SQL migrations** | Plain parameterised SQL, no ORM; double-entry ledger with database-level guards |
-| **~520 test cases** | 39 Vitest suites, run on in-process PGlite **and** a real PostgreSQL 16 in CI, including concurrency tests |
+| **530+ test cases** | 39 Vitest suites, run on in-process PGlite **and** a real PostgreSQL 16 in CI, including concurrency tests |
 | **2 languages** | Full English / Bahasa Malaysia; a test fails the build if any UI string lacks a Malay entry |
 
 ---
@@ -263,7 +263,7 @@ To follow one feature end to end, open `src/server/modules/<feature>/routes.ts`,
 | [API.md](docs/API.md) | All 434 operations (also served at `/api/v1/openapi.json`) |
 | [NOTIFICATIONS.md](docs/NOTIFICATIONS.md) · [EMAIL_DESIGN.md](docs/EMAIL_DESIGN.md) · [LANGUAGES.md](docs/LANGUAGES.md) | Notifications and deep links, transactional email, English/Malay |
 | [RISK_REGISTER.md](docs/RISK_REGISTER.md) | Courier-platform risks and mitigations |
-| [SimeTown-UI-UX-GUIDELINES.md](docs/SimeTown-UI-UX-GUIDELINES.md) · [CONSOLE_UI_HANDOVER.md](docs/CONSOLE_UI_HANDOVER.md) | UI, motion and skeleton standards |
+| [CONSOLE_UI_HANDOVER.md](docs/CONSOLE_UI_HANDOVER.md) | UI, motion and skeleton standards |
 | [CONTRIBUTIONS.md](docs/CONTRIBUTIONS.md) | Nurin Irdina's contributions, from the git history |
 
 ---
