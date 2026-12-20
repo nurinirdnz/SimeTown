@@ -17460,7 +17460,7 @@
                     "anyOf": [
                       {
                         "type": "string",
-                        "pattern": "^[A-Z][A-Z0-9_]{2,63}$"
+                        "pattern": "^COURIER_[A-Z0-9_]{3,56}$"
                       },
                       {
                         "type": "null"
@@ -17522,7 +17522,7 @@
                     "anyOf": [
                       {
                         "type": "string",
-                        "pattern": "^[A-Z][A-Z0-9_]{2,63}$"
+                        "pattern": "^COURIER_[A-Z0-9_]{3,56}$"
                       },
                       {
                         "type": "null"
@@ -17533,7 +17533,7 @@
                     "anyOf": [
                       {
                         "type": "string",
-                        "pattern": "^[A-Z][A-Z0-9_]{2,63}$"
+                        "pattern": "^COURIER_[A-Z0-9_]{3,56}$"
                       },
                       {
                         "type": "null"
@@ -17659,7 +17659,7 @@
                     "anyOf": [
                       {
                         "type": "string",
-                        "pattern": "^[A-Z][A-Z0-9_]{2,63}$"
+                        "pattern": "^COURIER_[A-Z0-9_]{3,56}$"
                       },
                       {
                         "type": "null"
@@ -17721,7 +17721,7 @@
                     "anyOf": [
                       {
                         "type": "string",
-                        "pattern": "^[A-Z][A-Z0-9_]{2,63}$"
+                        "pattern": "^COURIER_[A-Z0-9_]{3,56}$"
                       },
                       {
                         "type": "null"
@@ -17732,7 +17732,7 @@
                     "anyOf": [
                       {
                         "type": "string",
-                        "pattern": "^[A-Z][A-Z0-9_]{2,63}$"
+                        "pattern": "^COURIER_[A-Z0-9_]{3,56}$"
                       },
                       {
                         "type": "null"

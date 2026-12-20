@@ -10,13 +10,14 @@ import * as companies from './companies';
 import { deliverShipment } from '../lockers/delivery';
 import * as federation from './federation';
 import { shipmentMonitor } from './monitoring';
+import { COURIER_SECRET_ENV_PATTERN, courierSecret } from './secrets';
 import * as sim from './simulated';
 import * as simIdp from './sim-idp';
 import * as team from './team';
 import { verifyShipment } from './verification';
 
 const zCode = z.string().trim().min(4).max(512);
-const zEnvName = z.string().trim().regex(/^[A-Z][A-Z0-9_]{2,63}$/, 'An environment variable name, such as JNT_PROVIDER_SECRET.').nullable().optional();
+const zEnvName = z.string().trim().regex(COURIER_SECRET_ENV_PATTERN, 'An environment variable name starting with COURIER_, such as COURIER_JNT_SECRET.').nullable().optional();
 const zIntegration = z.object({
   authMethod: z.enum(['MANUAL', 'COMPANY_MANAGED', 'FEDERATED']),
   providerMode: z.enum(['NONE', 'SIMULATED', 'GATEWAY']),
@@ -153,7 +154,7 @@ export const carrierRoutes = [
     }),
     handler: async (c) => {
       const company = await one<{ id: string; name: string; webhook_secret_env: string | null }>(c.db, 'SELECT id, name, webhook_secret_env FROM courier_companies WHERE code = $1', [c.params.code!.toUpperCase()]);
-      const secret = company?.webhook_secret_env ? process.env[company.webhook_secret_env] : undefined;
+      const secret = courierSecret(company?.webhook_secret_env);
       if (!company || !secret || secret.length < 32) throw unauthorized('The message is not signed correctly.');
       const { signature, ...message } = c.body;
       federation.verifyWebhook(secret, message, signature.toLowerCase(), c.now);

@@ -7,6 +7,7 @@ import { audit } from '../audit';
 import { issueInvite } from '../identity/service';
 import { notify } from '../notifications';
 import { resolveTownship } from '../townships';
+import { isCourierSecretEnv } from './secrets';
 
 /**
  * Courier companies, approved once per township. A township admin checks who
@@ -71,6 +72,11 @@ export interface IntegrationInput {
 }
 
 function checkIntegration(i: IntegrationInput) {
+  for (const name of [i.providerSecretEnv, i.idpClientSecretEnv, i.webhookSecretEnv]) {
+    if (name && !isCourierSecretEnv(name)) {
+      throw ruleViolation('SECRET_ENV_NAME', 'Courier secrets must be kept in environment variables whose names start with COURIER_, such as COURIER_JNT_SECRET.');
+    }
+  }
   if (i.trackingPattern) {
     try {
       new RegExp(i.trackingPattern);

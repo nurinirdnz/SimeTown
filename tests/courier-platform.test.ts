@@ -10,6 +10,7 @@ import { verifyJwtSignature } from '@/server/modules/carriers/jwt';
 import { homesForAddress, maskName, matchResident } from '@/server/modules/carriers/matching';
 import { SIM_CLIENT_ID, simAuthorize, simJwks, simRedirectUri } from '@/server/modules/carriers/sim-idp';
 import { inviteCourier, reconfirmCourier, recordCourierLogin, revalidateCouriers, setTeamMember } from '@/server/modules/carriers/team';
+import { courierSecret } from '@/server/modules/carriers/secrets';
 import { verifyShipment } from '@/server/modules/carriers/verification';
 import { createStation, simulateClose } from '@/server/modules/lockers/admin';
 import { applyAsCourier, createCompany } from '@/server/modules/lockers/couriers';
@@ -432,5 +433,42 @@ describe('Staff exceptions', () => {
     const applied = await applyAsCourier(db, { townshipId: w.townshipId, companyId: pos, fullName: 'Pos Courier', email: 'courier@pos.test', phone: '+60123456789', password: 'a-strong-password-1' }, T0);
     const courier = await actorOf(applied.id);
     await expect(registerParcel(db, courier, { stationId: stationA.id, trackingNo: 'EP123456789MY', size: 'S', recipient: { memberCode: aisyah.memberCode! } }, T0)).rejects.toMatchObject({ status: 403 });
+  });
+});
+
+describe('Courier secrets come only from COURIER_ variables', () => {
+  it('refuses a setting that names any other server variable', async () => {
+    for (const name of ['DATABASE_URL', 'CRON_SECRET', 'VISITOR_DATA_KEY', 'COURIER_', 'XCOURIER_SECRET']) {
+      await expect(onboardCompany(db, w.admin, {
+        name: `Leaky ${name}`, code: 'LEAK', authMethod: 'FEDERATED', providerMode: 'NONE',
+        idpMode: 'OIDC', idpIssuer: 'https://idp.attacker.example', idpClientId: 'x', idpClientSecretEnv: name,
+      }, T0)).rejects.toMatchObject({ code: 'SECRET_ENV_NAME' });
+    }
+    await expect(onboardCompany(db, w.admin, { name: 'Leaky gateway', code: 'LEAK', authMethod: 'MANUAL', providerMode: 'GATEWAY', providerUrl: 'https://gw.attacker.example', providerSecretEnv: 'DATABASE_URL' }, T0))
+      .rejects.toMatchObject({ code: 'SECRET_ENV_NAME' });
+    await expect(onboardCompany(db, w.admin, { name: 'Leaky webhook', code: 'LEAK', authMethod: 'COMPANY_MANAGED', providerMode: 'NONE', webhookSecretEnv: 'CRON_SECRET' }, T0))
+      .rejects.toMatchObject({ code: 'SECRET_ENV_NAME' });
+    expect(await one(db, `SELECT 1 FROM courier_companies WHERE code = 'LEAK'`)).toBeUndefined();
+  });
+
+  it('accepts a COURIER_ name', async () => {
+    const id = (await onboardCompany(db, w.admin, {
+      name: 'Proper OIDC', code: 'POIDC', authMethod: 'FEDERATED', providerMode: 'NONE',
+      idpMode: 'OIDC', idpIssuer: 'https://idp.courier.example', idpClientId: 'simetown', idpClientSecretEnv: 'COURIER_POIDC_CLIENT_SECRET',
+    }, T0)).id;
+    expect(await one(db, 'SELECT idp_client_secret_env FROM courier_companies WHERE id = $1', [id])).toMatchObject({ idp_client_secret_env: 'COURIER_POIDC_CLIENT_SECRET' });
+  });
+
+  it('never reads another variable, even from a row saved before the rule', () => {
+    process.env.COURIER_TEST_SECRET = 'courier-secret-value';
+    try {
+      expect(courierSecret('COURIER_TEST_SECRET')).toBe('courier-secret-value');
+      expect(courierSecret('DATABASE_URL')).toBeNull();
+      expect(courierSecret('PATH')).toBeNull();
+      expect(courierSecret('COURIER_NOT_SET_ANYWHERE')).toBeNull();
+      expect(courierSecret(null)).toBeNull();
+    } finally {
+      delete process.env.COURIER_TEST_SECRET;
+    }
   });
 });

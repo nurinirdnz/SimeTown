@@ -8,6 +8,7 @@ import { audit } from '../audit';
 import { notify } from '../notifications';
 import { companyEvent } from './companies';
 import { verifyJwtSignature, type JwtClaims } from './jwt';
+import { courierSecret } from './secrets';
 import { SIM_CLIENT_ID, simDiscovery, simJwks, simRedirectUri, simToken } from './sim-idp';
 import { recordCourierLogin } from './team';
 import type { CompanyRow } from './types';
@@ -119,7 +120,7 @@ export async function completeCourierSso(db: Db, input: { state: string; code: s
     idToken = (await simToken(db, company.code!, { code: input.code, codeVerifier: pending.code_verifier, clientId, redirectUri: simRedirectUri() }, now)).id_token;
     keys = (await simJwks(db, company.code!)).keys;
   } else {
-    const secret = company.idp_client_secret_env ? process.env[company.idp_client_secret_env] : undefined;
+    const secret = courierSecret(company.idp_client_secret_env);
     if (!secret) throw ruleViolation('IDP_NOT_CONFIGURED', 'This company’s sign-in is not set up yet.');
     const body = new URLSearchParams({ grant_type: 'authorization_code', code: input.code, redirect_uri: simRedirectUri(), client_id: clientId, client_secret: secret, code_verifier: pending.code_verifier });
     idToken = (await fetchJson<{ id_token: string }>(discovery.token_endpoint, { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body })).id_token;

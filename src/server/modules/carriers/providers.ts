@@ -2,6 +2,7 @@ import { createHmac } from 'node:crypto';
 import { z } from 'zod';
 import { one, type Db } from '../../db/client';
 import { log } from '../../logger';
+import { courierSecret } from './secrets';
 import type { CompanyRow, LookupResult, ProviderShipment, ProviderShipmentStatus } from './types';
 
 /**
@@ -87,12 +88,8 @@ const gatewayShipment = z.object({
 });
 const gatewayAnswer = z.object({ found: z.boolean(), shipment: gatewayShipment.optional() });
 
-function secretFrom(envName: string | null): string | null {
-  return envName ? process.env[envName] ?? null : null;
-}
-
 async function signedPost(company: CompanyRow, path: string, payload: unknown) {
-  const secret = secretFrom(company.provider_secret_env);
+  const secret = courierSecret(company.provider_secret_env);
   if (!secret || secret.length < 32) throw new Error(`The secret ${company.provider_secret_env ?? '(none)'} is not set.`);
   const body = JSON.stringify(payload);
   const ts = new Date().toISOString();

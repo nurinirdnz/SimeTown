@@ -292,7 +292,7 @@ function IntegrationFields({ value, onChange }: { value: Partial<Company>; onCha
       {value.provider_mode === 'GATEWAY' && (
         <>
           <Input label="Provider address (https)" value={value.provider_url ?? ''} onChange={(event) => set({ provider_url: event.target.value })} placeholder="https://lockers.courier.example" />
-          <Input label="Secret: environment variable name" value={value.provider_secret_env ?? ''} onChange={(event) => set({ provider_secret_env: event.target.value.toUpperCase() })} placeholder="JNT_PROVIDER_SECRET" hint="The secret itself stays in the server’s settings, never here." />
+          <Input label="Secret: environment variable name" value={value.provider_secret_env ?? ''} onChange={(event) => set({ provider_secret_env: event.target.value.toUpperCase() })} placeholder="COURIER_JNT_SECRET" hint="Only server variables named COURIER_… can be used. The secret itself stays in the server’s settings, never here." />
         </>
       )}
       {value.provider_mode !== 'NONE' && <Checkbox label="The provider says which courier carries each shipment" checked={value.can_confirm_assignment ?? false} onChange={(event) => set({ can_confirm_assignment: event.target.checked })} />}
@@ -307,14 +307,14 @@ function IntegrationFields({ value, onChange }: { value: Partial<Company>; onCha
             <>
               <Input label="Issuer (https)" value={value.idp_issuer ?? ''} onChange={(event) => set({ idp_issuer: event.target.value })} />
               <Input label="Client id" value={value.idp_client_id ?? ''} onChange={(event) => set({ idp_client_id: event.target.value })} />
-              <Input label="Client secret: environment variable name" value={value.idp_client_secret_env ?? ''} onChange={(event) => set({ idp_client_secret_env: event.target.value.toUpperCase() })} />
+              <Input label="Client secret: environment variable name" value={value.idp_client_secret_env ?? ''} onChange={(event) => set({ idp_client_secret_env: event.target.value.toUpperCase() })} placeholder="COURIER_SPX_CLIENT_SECRET" hint="Only server variables named COURIER_… can be used. The secret itself stays in the server’s settings, never here." />
             </>
           )}
           <Checkbox label="Require a second sign-in step (MFA) at the company" checked={value.require_mfa ?? false} onChange={(event) => set({ require_mfa: event.target.checked })} />
         </>
       )}
       {value.auth_method !== 'MANUAL' && (
-        <Input label="Courier status messages: environment variable name (optional)" value={value.webhook_secret_env ?? ''} onChange={(event) => set({ webhook_secret_env: event.target.value.toUpperCase() })} hint="Lets the company suspend couriers here from its own system, with signed messages." />
+        <Input label="Courier status messages: environment variable name (optional)" value={value.webhook_secret_env ?? ''} onChange={(event) => set({ webhook_secret_env: event.target.value.toUpperCase() })} placeholder="COURIER_JNT_WEBHOOK_SECRET" hint="Lets the company suspend couriers here from its own system, with signed messages." />
       )}
     </>
   );

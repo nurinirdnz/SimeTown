@@ -293,6 +293,10 @@ where `signature` is `HMAC-SHA256(secret, "eventId|employeeRef|status|ts")` with
 environment variable named on the company. Messages older than 5 minutes are refused and each
 `eventId` is applied once. Suspensions end the courier's sessions at once.
 
+**Courier secrets.** Every secret named on a courier company (client secret, webhook secret, shipment
+lookup secret) must be in an environment variable whose name starts with `COURIER_`, for example
+`COURIER_JNT_SECRET` or `COURIER_SPX_CLIENT_SECRET`. Other names are refused when saved and never read.
+
 **Shipment checks.** No courier company's real system is built in. A company that agrees to
 integrate implements SimeTown's lookup contract (or a bridge translates it to its own API):
 
