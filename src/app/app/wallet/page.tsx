@@ -208,7 +208,7 @@ export default function WalletPage() {
               <span className="grid size-11 shrink-0 place-items-center rounded-full bg-white text-gold-700 shadow-xs">
                 <PiggyBank className="size-5" aria-hidden />
               </span>
-              <div className="min-w-0 flex-1">
+              <div className="min-w-0 flex-1 basis-40">
                 <p className="text-sm font-medium text-gold-700"><Text>You saved, all together</Text></p>
                 <p className="font-display text-3xl font-bold tabular-nums text-ink-900"><CountUp value={w.saved.totalSen} format={formatRM} /></p>
               </div>
