@@ -15,14 +15,14 @@ import { DEMO_MODE } from '@/lib/demo';
 interface Statements {
   dueThisWeekSen: number;
   successFeesDueSen: number;
-  statements: { id: string; period_start: string; period_end: string; amount_sen: number; paid_at: string; sales: number; bill_sen: number; points_given: number; fees_sen: number; offer_discounts_sen: number; success_fees_sen: number }[];
+  statements: { id: string; period_start: string; period_end: string; amount_sen: number; paid_at: string; sales: number; bill_sen: number; points_given: number; fees_sen: number; offer_discounts_sen: number; success_fees_sen: number; accepted_sen: number; taken_off_sen: number }[];
 }
 
 export default function StatementsPage() {
   const data = useApi<Statements>('/merchant/statements');
   return (
     <>
-      <PageHeader title="Statements" description="Each week the reward float pays you the full value of the points you accepted. There is no fee for accepting points." />
+      <PageHeader title="Statements" description="Each week the reward float pays you the full value of the points you accepted. There is no fee for accepting points. A sale made after a payment is in the next statement." />
       <Async state={data}>
         {(d) => (
           <div className="space-y-6">
@@ -42,15 +42,32 @@ export default function StatementsPage() {
                 rows={d.statements}
                 keyOf={(s) => s.id}
                 columns={[
-                  { header: 'Period', cell: (s) => `${formatDate(s.period_start)} – ${formatDate(s.period_end)}` },
+                  {
+                    header: 'Period',
+                    cell: (s) => (
+                      <>
+                        <span className="whitespace-nowrap"><Text>{formatDate(s.period_start)}</Text> –</span>{' '}
+                        <span className="whitespace-nowrap"><Text>{formatDate(s.period_end)}</Text></span>
+                      </>
+                    ),
+                  },
                   { header: 'Sales', align: 'right', cell: (s) => s.sales },
                   { header: 'Sales value', align: 'right', cell: (s) => formatRM(s.bill_sen) },
                   { header: 'Points you gave', align: 'right', desktopOnly: true, cell: (s) => formatPoints(s.points_given) },
                   { header: 'Service fee', align: 'right', desktopOnly: true, cell: (s) => formatRM(s.fees_sen) },
                   { header: 'Shop Offer discounts', align: 'right', desktopOnly: true, cell: (s) => formatRM(s.offer_discounts_sen) },
                   { header: 'Success fees', align: 'right', desktopOnly: true, cell: (s) => formatRM(s.success_fees_sen) },
-                  { header: 'Paid to you', align: 'right', cell: (s) => <strong className="text-success-700"><Text>{formatRM(s.amount_sen)}</Text></strong> },
-                  { header: 'Paid on', cell: (s) => formatDate(s.paid_at) },
+                  { header: 'Points accepted', align: 'right', cell: (s) => formatRM(s.accepted_sen) },
+                  {
+                    header: 'Paid to you', align: 'right',
+                    cell: (s) => (
+                      <span className="block">
+                        <strong className="text-success-700"><Text>{formatRM(s.amount_sen)}</Text></strong>
+                        {s.taken_off_sen > 0 && <span className="block text-xs text-ink-500"><Text>{formatRM(s.taken_off_sen)}</Text> <Text>taken off for refunds and success fees</Text></span>}
+                      </span>
+                    ),
+                  },
+                  { header: 'Paid on', cell: (s) => <span className="inline-block min-w-12"><Text>{formatDate(s.paid_at)}</Text></span> },
                 ]}
               />
             )}

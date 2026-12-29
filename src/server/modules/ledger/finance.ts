@@ -91,8 +91,9 @@ export async function runSettlement(db: Db, actorId: string | null, now: Date, t
     [townshipId],
   );
   let totalSen = 0;
+  let paidShops = 0;
   for (const { merchant_id } of due) {
-    totalSen += await db.tx(async (tx) => {
+    const paid = await db.tx(async (tx) => {
       // Net settlement: success fees still owed come off what the float pays the shop (proposal section 10).
       await collectDueOfferFees(tx, merchant_id, now);
       const payable = await getAccount(tx, 'MERCHANT_PAYABLE', { merchantId: merchant_id }, true);
@@ -126,8 +127,10 @@ export async function runSettlement(db: Db, actorId: string | null, now: Date, t
       await audit(tx, actorId, 'SETTLEMENT_PAID', 'merchant', merchant_id, { amountSen: payable.balance });
       return payable.balance;
     });
+    totalSen += paid;
+    if (paid > 0) paidShops++;
   }
-  return { merchants: due.length, totalSen };
+  return { merchants: paidShops, totalSen };
 }
 
 export async function listSettlements(db: Db, actor: Actor) {

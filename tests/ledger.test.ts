@@ -7,6 +7,7 @@ import { decideAdjustment, recordCommunityDeposit, requestAdjustment, runFloatCh
 import { credit, debit, postTxn, systemAccounts } from '@/server/modules/ledger/ledger';
 import { expirePoints, sendExpiryReminders } from '@/server/modules/ledger/points';
 import { createSale, decideSale, listStatements, maxRedeemable, refundSale } from '@/server/modules/merchant/service';
+import { createOffer } from '@/server/modules/offers/service';
 import { recordAction } from '@/server/modules/rewards';
 import { getSettings } from '@/server/modules/settings';
 import {
@@ -204,6 +205,48 @@ describe('spending points', () => {
     expect(statement.statements[0]).toMatchObject({ amount_sen: 600, sales: 1 });
     // Running it again the same day pays nothing twice.
     expect((await runSettlement(db, w.admin.id, at(5))).totalSen).toBe(0);
+    await expectFloatBalanced(db);
+  });
+});
+
+describe('a shop statement adds up', () => {
+  it('puts a sale made after the payment on the same day in the next statement, with its money', async () => {
+    const kafe = await makeMerchant(w, 100_000);
+    const shop = await makeMerchant(w, 50_000);
+    const resident = await makeResident(w);
+    await sell(w, kafe, resident, 100_000);
+    await sellWithPoints(w, shop, resident, 2_000, 300, at(7));
+    await runSettlement(db, null, at(7.1));
+    await sellWithPoints(w, shop, resident, 3_000, 400, at(7.2)); // still the same day in Kuala Lumpur
+    expect((await listStatements(db, shop)).dueThisWeekSen).toBe(400);
+    await runSettlement(db, null, at(14));
+
+    const { statements } = await listStatements(db, shop);
+    expect(statements).toMatchObject([
+      { amount_sen: 400, accepted_sen: 400, taken_off_sen: 0, sales: 1, bill_sen: 3_000, points_given: 26 },
+      { amount_sen: 300, accepted_sen: 300, taken_off_sen: 0, sales: 1, bill_sen: 2_000, points_given: 17 },
+    ]);
+  });
+
+  it('shows what refunds and success fees took off the payment, and leaves refunded sales out', async () => {
+    const kafe = await makeMerchant(w, 100_000);
+    const shop = await makeMerchant(w, 0); // no pool, so the success fee comes off the payment
+    const resident = await makeResident(w);
+    await sell(w, kafe, resident, 100_000);
+    await createOffer(db, shop, { title: 'RM3 off', discountSen: 300, minSpendSen: 1_000, daysMask: 127, startMinute: 0, endMinute: 1440, monthlyBudgetSen: 10_000 }, at(20));
+    const user = rewardUser(resident);
+    await db.tx((tx) => recordAction(tx, { user, activity: 'KITAR_DROPOFF', ref: 'statement-offer', quantity: 5_000, now: at(20), offerEligible: true }));
+
+    await sellWithPoints(w, shop, resident, 2_000, 500, at(20.1));
+    const refunded = await sellWithPoints(w, shop, resident, 1_000, 200, at(20.2));
+    await refundSale(db, shop, refunded.id, at(20.3));
+    const pending = await createSale(db, shop, { memberCode: resident.memberCode!, billSen: 1_500, redeemPoints: 0, useOffer: true, idempotencyKey: randomUUID() }, at(20.4));
+    await decideSale(db, resident, pending.id, true, at(20.4));
+    await runSettlement(db, null, at(21));
+
+    const [statement] = (await listStatements(db, shop)).statements;
+    // RM5.00 + RM2.00 accepted, less the RM2.00 refund and the RM0.30 fee (10% of RM3.00).
+    expect(statement).toMatchObject({ accepted_sen: 700, taken_off_sen: 230, amount_sen: 470, sales: 2, bill_sen: 3_500, offer_discounts_sen: 300, success_fees_sen: 30 });
     await expectFloatBalanced(db);
   });
 });

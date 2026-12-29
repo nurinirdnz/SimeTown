@@ -270,7 +270,7 @@ One business account can be a **shop**, a **home-service company**, or **both**.
 
 ### Sales (`/merchant/sales`) and Statements (`/merchant/statements`)
 - **Sales**: a paged sales table. A **refund** reverses earned points to the pool, returns used points to the customer, and shows the cash to give back.
-- **Statements**: *Due to you this week* and a weekly settlement table: sales, points, fees, offer discounts, and paid on. Payments are recorded, not sent (simulated).
+- **Statements**: *Due to you this week* and a weekly settlement table: sales, points given and accepted, fees, offer discounts, and paid on. The payment equals points accepted, less any refunds and success fees taken from it. Payments are recorded, not sent (simulated).
 
 ### Bookings (`/merchant/bookings`, home services)
 - **Lists**: *Open* (with a count of new requests) and *Finished*. *Waiting over a day* is flagged.

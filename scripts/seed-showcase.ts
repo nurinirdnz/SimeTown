@@ -5,7 +5,6 @@ import { ACTOR_COLUMNS, toActor } from '../src/server/auth/session';
 import { one, type Db } from '../src/server/db/client';
 import { claimIncident, requestInfo, resolveIncident, setIncidentStatus } from '../src/server/modules/incidents/engine';
 import { reportProblem } from '../src/server/modules/incidents/triage';
-import { notifyLoopDone } from '../src/server/modules/gerak/service';
 import { notify } from '../src/server/modules/notifications';
 import { acknowledgeSos, raiseSos, scanPatrolPoint } from '../src/server/modules/tamu/service';
 import type { NotificationCategory } from '../src/shared/notifications';
@@ -83,21 +82,26 @@ export async function seedShowcase(db: Db, input: { now: Date; log: (line: strin
   };
   for (const [who, key] of [[aisyah, 'aisyah'], [daniel, 'daniel']] as const) {
     await send(who, key, [
-      { title: 'Kitar drop-off weighed', body: '1.6 kg of glass at Valley Central kiosk. You earned 16 Impact XP and 8 points.', link: '/app/kitar', category: 'RECYCLING' },
+      { title: 'Kitar drop-off weighed', body: 'Your recycling was weighed at the kiosk. Open Kitar to see the weight and what you earned.', link: '/app/kitar', category: 'RECYCLING' },
       { title: 'Collection booked for Saturday', body: 'The recycling collector comes to your home on Saturday morning. Leave your bags by the gate.', link: '/app/kitar', category: 'RECYCLING', read: true },
       { title: 'Someone offered to help', body: 'A neighbour offered to help with your Komuniti post "Borrow a ladder". Open it to accept.', link: '/app/komuniti', category: 'COMMUNITY' },
       { title: 'New sharing post near you', body: 'A neighbour in your area is giving away baby clothes on Komuniti.', link: '/app/komuniti', category: 'COMMUNITY', read: true },
-      { title: 'Points earned at Kafe Seri Pagi', body: 'You earned 12 points on a RM12.00 sale. 100 points are worth RM1 at any township shop.', link: '/app/wallet', category: 'REWARDS' },
-      { title: 'You reached Level 3', body: 'Your Impact XP grew from recycling and walking. Keep it up.', link: '/app/wallet', category: 'REWARDS', read: true },
+      // seed-full-demo.ts fills these two (and the shop's statement) with the real figures once the sales and XP exist.
+      { title: 'Points earned', body: 'Open your wallet to see the points you earned at township shops.', link: '/app/wallet', category: 'REWARDS' },
+      { title: 'Your Impact XP is growing', body: 'Your Impact XP grew from recycling and walking. Keep it up.', link: '/app/wallet', category: 'REWARDS', read: true },
     ]);
   }
-  // Gerak: "loop completed", through the same function the app uses.
+  // Gerak: loops to try. "Loop completed" is only ever sent by the app, when a loop really is finished.
   const loops = await db.query<{ id: string; name: string }>(`SELECT id, name FROM gerak_loops WHERE township_id = $1 AND active ORDER BY name LIMIT 2`, [aisyah.townshipId]);
-  for (const [i, loop] of loops.entries()) {
-    await notifyLoopDone(db, aisyah.id, loop.name, 25 + i * 5, `${MARKER}:${loop.id}`);
-    await notifyLoopDone(db, daniel.id, loop.name, 25, `${MARKER}:${loop.id}`);
+  for (const loop of loops) {
+    for (const who of [aisyah, daniel]) {
+      await notify(db, [who.id], {
+        title: `Try this loop: ${loop.name}`, body: 'Finish every checkpoint in one day to complete the loop and earn Impact XP.', link: '/app/gerak', category: 'GERAK',
+        dedupeKey: `gerak-loop:${who.id}:${MARKER}:${loop.id}`,
+      });
+    }
   }
-  await send(daniel, 'daniel-gerak', [{ title: 'Your weekly Gerak summary', body: 'You moved 6.2 km on township loops this week. Two loops completed.', link: '/app/gerak', category: 'GERAK', read: true }]);
+  await send(daniel, 'daniel-gerak', [{ title: 'Your weekly Gerak summary', body: 'Open Gerak to see your distance and the township loops you finished.', link: '/app/gerak', category: 'GERAK', read: true }]);
 
   // The township office, shops, courier, guard and sponsor.
   for (const [who, key] of [[staff, 'staff'], [admin, 'admin'], [people.hq, 'hq']] as const) {
@@ -109,8 +113,8 @@ export async function seedShowcase(db: Db, input: { now: Date; log: (line: strin
     ]);
   }
   await send(people.kafe, 'kafe', [
-    { title: 'Statement ready', body: 'This week the float paid you RM24.50 for the points you accepted.', link: '/merchant/statements', category: 'REWARDS' },
-    { title: 'Your Shop Offer was used 3 times', body: 'Residents used your offer this week. The success fee is taken at your next top-up.', link: '/merchant/sales', category: 'REWARDS', read: true },
+    { title: 'Statement ready', body: 'Open Statements to see what the float paid you for the points you accepted.', link: '/merchant/statements', category: 'REWARDS' },
+    { title: 'Your Shop Offer is live', body: 'Residents can see your offer in their wallet. A success fee applies only when someone uses it.', link: '/merchant/sales', category: 'REWARDS', read: true },
   ]);
   await send(people.plumber, 'plumber', [
     { title: 'New booking request', body: 'A resident needs help with a leaking pipe. Accept or decline the request.', link: '/merchant/bookings', category: 'SERVICES' },

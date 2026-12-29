@@ -3274,4 +3274,6 @@ export const extraMalay: Record<string, string> = {
   'Collection day': 'Hari kutipan',
   'Gate record': 'Rekod pintu pagar',
   'Search all in History': 'Cari semua dalam Sejarah',
+  'Each week the reward float pays you the full value of the points you accepted. There is no fee for accepting points. A sale made after a payment is in the next statement.': 'Setiap minggu dana ganjaran membayar anda nilai penuh mata yang anda terima. Tiada yuran untuk menerima mata. Jualan selepas sesuatu bayaran dimasukkan dalam penyata seterusnya.',
+  'taken off for refunds and success fees': 'ditolak untuk bayaran balik dan yuran kejayaan',
 };

@@ -480,23 +480,44 @@ export async function setAksesFriendly(db: Db, actor: Actor, aksesFriendly: bool
   return { aksesFriendly };
 }
 
-/** Weekly statements: what the float paid the shop, with that week's activity beside it. */
+/**
+ * Weekly statements: what the float paid the shop, and the activity since the payment before it. Both are cut at
+ * the moment of payment, not at midnight, so a sale made later that day belongs to the next statement, with its
+ * money. The payment always adds up: points accepted, less refunds and success fees taken from it.
+ */
 export async function listStatements(db: Db, actor: Actor) {
   const merchantId = actor.merchantId;
   const settled = await db.query(
-    `SELECT st.id, st.period_start, st.period_end, st.amount_sen, st.created_at AS paid_at, a.*
-       FROM settlements st,
+    `WITH st AS (
+       SELECT s.*, e.id AS entry_id, e.account_id,
+              lag(e.id) OVER (ORDER BY e.id) AS prev_entry_id, lag(s.created_at) OVER (ORDER BY e.id) AS prev_paid_at
+         FROM settlements s
+         JOIN ledger_entries e ON e.txn_id = s.txn_id
+         JOIN ledger_accounts a ON a.id = e.account_id AND a.kind = 'MERCHANT_PAYABLE' AND a.merchant_id = s.merchant_id
+        WHERE s.merchant_id = $1
+     )
+     SELECT st.id, st.period_start, st.period_end, st.amount_sen, st.created_at AS paid_at, a.*, p.*
+       FROM st,
        LATERAL (
-         SELECT count(*)::int AS sales, coalesce(sum(s.bill_sen), 0)::int AS bill_sen,
-                coalesce(sum(s.points_earned), 0)::int AS points_given, coalesce(sum(s.fee_sen), 0)::int AS fees_sen,
+         -- A refunded sale is not a sale any more, but its fees are kept (BR15).
+         SELECT count(*) FILTER (WHERE s.status = 'COMPLETED')::int AS sales,
+                coalesce(sum(s.bill_sen) FILTER (WHERE s.status = 'COMPLETED'), 0)::int AS bill_sen,
+                coalesce(sum(s.points_earned) FILTER (WHERE s.status = 'COMPLETED'), 0)::int AS points_given,
+                coalesce(sum(s.fee_sen), 0)::int AS fees_sen,
                 coalesce(sum(s.offer_points) FILTER (WHERE s.status = 'COMPLETED'), 0)::int AS offer_discounts_sen,
                 coalesce(sum(s.success_fee_sen), 0)::int AS success_fees_sen
            FROM sales s
           WHERE s.merchant_id = st.merchant_id AND s.status IN ('COMPLETED', 'REFUNDED')
-            AND (s.completed_at AT TIME ZONE $2)::date BETWEEN st.period_start AND st.period_end
-       ) a
-      WHERE st.merchant_id = $1 ORDER BY st.period_end DESC LIMIT 26`,
-    [merchantId, (await getSettings(db)).timezone],
+            AND s.completed_at <= st.created_at AND (st.prev_paid_at IS NULL OR s.completed_at > st.prev_paid_at)
+       ) a,
+       LATERAL (
+         SELECT coalesce(-sum(e.amount) FILTER (WHERE e.amount < 0), 0)::int AS accepted_sen,
+                coalesce(sum(e.amount) FILTER (WHERE e.amount > 0), 0)::int AS taken_off_sen
+           FROM ledger_entries e
+          WHERE e.account_id = st.account_id AND e.id < st.entry_id AND (st.prev_entry_id IS NULL OR e.id > st.prev_entry_id)
+       ) p
+      ORDER BY st.entry_id DESC LIMIT 26`,
+    [merchantId],
   );
   const owed = await one<{ balance: number }>(
     db,

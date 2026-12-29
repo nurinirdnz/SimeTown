@@ -15,6 +15,12 @@ export const messageTemplates: readonly (readonly [string, string])[] = [
   // Gerak: a loop completed (notification).
   ["Loop completed: {0}", "Laluan selesai: {0}"],
   ["Well done. You earned {0} Impact XP for walking, running or cycling the loop.", "Syabas. Anda memperoleh {0} XP Impak kerana berjalan, berlari atau berbasikal di laluan itu."],
+  // Demo messages that quote the figures in the records.
+  ["Try this loop: {0}", "Cuba laluan ini: {0}"],
+  ["Points earned at {0}", "Mata diperoleh di {0}"],
+  ["You earned {0} points on a {1} sale. 100 points are worth RM1 at any township shop.", "Anda memperoleh {0} mata daripada jualan {1}. 100 mata bernilai RM1 di mana-mana kedai perbandaran."],
+  ["You reached Level {0}", "Anda mencapai Tahap {0}"],
+  ["The float paid you {0} for the points you accepted.", "Dana ganjaran membayar anda {0} untuk mata yang anda terima."],
   // Old Taman notifications are still stored in residents' inboxes; keep translating them.
   ["You won plot {0} at {1}", "Anda memenangi plot {0} di {1}"],
   // A resident's home rejected by staff, with the reason they gave.

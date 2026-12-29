@@ -22,6 +22,7 @@ import { createSale, decideSale } from '../src/server/modules/merchant/service';
 import { notify } from '../src/server/modules/notifications';
 import { createOffer } from '../src/server/modules/offers/service';
 import { createReport, updateReport } from '../src/server/modules/reports/service';
+import { levelFor } from '../src/shared/domain';
 import { LEGAL } from '../src/shared/legal';
 import type { NotificationCategory } from '../src/shared/notifications';
 import { demoReportPhoto } from './seed-report-photos';
@@ -408,5 +409,35 @@ export async function seedFullDemo(db: Db, input: { passwordHash: string; now: D
       for (const [i, n] of items.entries()) await step(ago(i, -90), () => notify(db, [who.id], { ...n, dedupeKey: `full-demo:${login}:${i}` }));
       log(`Notifications: ${login}@ has some now.`);
     }
+  });
+
+  // --- Demo messages that quote figures: always the ones in the records -----------------------------------------------------------
+  await part('Demo messages match the records', async () => {
+    const say = async (who: Actor, key: string, title: string, body: string) =>
+      (await db.query(`UPDATE notifications SET title = $3, body = $4 WHERE user_id = $1 AND dedupe_key LIKE $2 AND (title <> $3 OR body <> $4) RETURNING id`, [who.id, `showcase:v1:${key}:%`, title, body])).length;
+    const rm = (sen: number) => `RM${(sen / 100).toFixed(2)}`;
+    let changed = 0;
+    for (const [who, login] of [[p.aisyah, 'aisyah'], [p.daniel, 'daniel']] as const) {
+      const sale = await one<{ name: string; bill_sen: number; points_earned: number }>(
+        db,
+        `SELECT m.name, s.bill_sen, s.points_earned FROM sales s JOIN merchants m ON m.id = s.merchant_id
+          WHERE s.user_id = $1 AND s.status = 'COMPLETED' AND s.points_earned > 0 AND s.redeem_points = 0 ORDER BY s.completed_at DESC, s.id LIMIT 1`,
+        [who.id],
+      );
+      if (sale) changed += await say(who, `${login}:4`, `Points earned at ${sale.name}`, `You earned ${sale.points_earned} points on a ${rm(sale.bill_sen)} sale. 100 points are worth RM1 at any township shop.`);
+      changed += await say(who, `${login}:0`, 'Kitar drop-off weighed', 'Your recycling was weighed at the kiosk. Open Kitar to see the weight and what you earned.');
+      const xp = (await one<{ xp_total: number }>(db, 'SELECT xp_total FROM users WHERE id = $1', [who.id]))!.xp_total;
+      changed += await say(who, `${login}:5`, `You reached Level ${levelFor(xp).level}`, 'Your Impact XP grew from recycling and walking. Keep it up.');
+    }
+    changed += await say(p.daniel, 'daniel-gerak:0', 'Your weekly Gerak summary', 'Open Gerak to see your distance and the township loops you finished.');
+    const paid = await one<{ amount_sen: number }>(db, 'SELECT amount_sen FROM settlements WHERE merchant_id = $1 ORDER BY created_at DESC LIMIT 1', [p.kafe.merchantId]);
+    if (paid) changed += await say(p.kafe, 'kafe:0', 'Statement ready', `The float paid you ${rm(paid.amount_sen)} for the points you accepted.`);
+    changed += await say(p.kafe, 'kafe:1', 'Your Shop Offer is live', 'Residents can see your offer in their wallet. A success fee applies only when someone uses it.');
+    // Older seeds announced loops nobody had finished, with a made-up XP figure.
+    changed += (await db.query(
+      `UPDATE notifications SET title = replace(title, 'Loop completed: ', 'Try this loop: '), body = 'Finish every checkpoint in one day to complete the loop and earn Impact XP.'
+        WHERE dedupe_key LIKE 'gerak-loop:%:showcase:v1:%' AND title LIKE 'Loop completed: %' RETURNING id`,
+    )).length;
+    if (changed) log(`Notifications: ${changed} message(s) now quote the real figures.`);
   });
 }
