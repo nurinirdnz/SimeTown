@@ -10,6 +10,7 @@ import { Badge, Card, CardHeader, PageHeader } from '@/components/ui/card';
 import { ConfirmDialog, Modal } from '@/components/ui/dialog';
 import { Async, EmptyState, SkeletonList } from '@/components/ui/feedback';
 import { Input } from '@/components/ui/field';
+import { DemoNote } from '@/components/ui/demo-note';
 import { api } from '@/lib/api';
 import { formatDate, timeAgo } from '@/lib/format';
 import { useAction, useApi } from '@/lib/hooks';
@@ -18,7 +19,7 @@ interface Team {
   company: { name: string; auth_method: 'COMPANY_MANAGED' | 'FEDERATED' | 'MANUAL'; provider_mode: string; agreement_until: string | null; stations: string[] };
   couriers: {
     user_id: string; full_name: string; email: string; employee_ref: string | null; status: 'ACTIVE' | 'SUSPENDED' | 'REVOKED' | 'PENDING'; managed_by: string;
-    last_verified_at: string | null; needs_reconfirming: boolean; last_sign_in: string | null; deliveries_30d: number; refused_scans_30d: number;
+    last_verified_at: string | null; needs_reconfirming: boolean; last_sign_in: string | null; deliveries_30d: number; refused_scans_30d: number; shared_demo: boolean;
   }[];
   reconfirmDays: number;
 }
@@ -96,13 +97,14 @@ export default function TeamPage() {
                         <div className="flex flex-wrap gap-2">
                           {c.status === 'ACTIVE' && c.managed_by === 'COMPANY' && <Button size="sm" variant="ghost" onClick={() => void reconfirm.run(c.user_id)} disabled={reconfirm.pending}><BadgeCheck className="size-4" aria-hidden /><Text>Reconfirm</Text></Button>}
                           {c.status === 'ACTIVE' ? (
-                            <Button size="sm" variant="secondary" onClick={() => void status.run(c.user_id, 'SUSPENDED')} disabled={status.pending}><PauseCircle className="size-4" aria-hidden /><Text>Suspend</Text></Button>
+                            <Button size="sm" variant="secondary" onClick={() => void status.run(c.user_id, 'SUSPENDED')} disabled={status.pending || c.shared_demo}><PauseCircle className="size-4" aria-hidden /><Text>Suspend</Text></Button>
                           ) : (
                             <Button size="sm" variant="secondary" onClick={() => void status.run(c.user_id, 'ACTIVE')} disabled={status.pending}><PlayCircle className="size-4" aria-hidden /><Text>Reactivate</Text></Button>
                           )}
-                          <Button size="sm" variant="ghost" onClick={() => setRemoving(c)}><UserX className="size-4" aria-hidden /><Text>Remove</Text></Button>
+                          <Button size="sm" variant="ghost" onClick={() => setRemoving(c)} disabled={c.shared_demo}><UserX className="size-4" aria-hidden /><Text>Remove</Text></Button>
                         </div>
                       )}
+                      {c.status !== 'REVOKED' && c.shared_demo && <DemoNote kind="item" className="w-full" />}
                     </li>
                   ))}
                 </ul>

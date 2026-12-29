@@ -10,6 +10,7 @@ import { Modal } from '@/components/ui/dialog';
 import { Async, EmptyState, SkeletonList } from '@/components/ui/feedback';
 import { Checkbox } from '@/components/ui/field';
 import { FilterBar, FilterChips, FilterMenu, FilterSummary, SearchField } from '@/components/ui/filter-bar';
+import { DemoNote } from '@/components/ui/demo-note';
 import { api } from '@/lib/api';
 import { formatDateTime } from '@/lib/format';
 import { useAction, useApi } from '@/lib/hooks';
@@ -29,6 +30,7 @@ interface CourierRow {
   applied_at: string;
   stations: { id: string; name: string }[];
   deliveries_30d: number;
+  shared_demo: boolean;
 }
 interface CompanyOption { id: string; name: string }
 const STATUS = {
@@ -157,8 +159,9 @@ export function CouriersTab() {
                       </div>
                     </div>
                     {isAdmin && ((c.managed_by === 'TOWNSHIP' && c.kind === 'COURIER') || c.status === 'ACTIVE') && <div className="flex flex-wrap gap-2 border-t border-ink-100 px-5 py-3 sm:px-6">
-                      {c.managed_by === 'TOWNSHIP' && c.kind === 'COURIER' && <Button size="sm" variant={c.status === 'PENDING' ? 'primary' : 'secondary'} onClick={() => { setApproving(c); setPicked(c.stations.map((s) => s.id)); }}><Text>{c.status === 'ACTIVE' ? 'Change stations' : 'Approve'}</Text></Button>}
-                      {c.status === 'ACTIVE' && <Button size="sm" variant="ghost" onClick={() => void revoke.run(c.user_id)} disabled={revoke.pending}><Text>Withdraw access</Text></Button>}
+                      {c.managed_by === 'TOWNSHIP' && c.kind === 'COURIER' && <Button size="sm" variant={c.status === 'PENDING' ? 'primary' : 'secondary'} disabled={c.shared_demo && c.status === 'ACTIVE'} onClick={() => { setApproving(c); setPicked(c.stations.map((s) => s.id)); }}><Text>{c.status === 'ACTIVE' ? 'Change stations' : 'Approve'}</Text></Button>}
+                      {c.status === 'ACTIVE' && <Button size="sm" variant="ghost" onClick={() => void revoke.run(c.user_id)} disabled={revoke.pending || c.shared_demo}><Text>Withdraw access</Text></Button>}
+                      {c.status === 'ACTIVE' && c.shared_demo && <DemoNote kind="item" className="w-full" />}
                     </div>}
                     </Card>
                   </li>

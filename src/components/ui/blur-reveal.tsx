@@ -5,8 +5,8 @@
 // translated with the current language, and reduced-motion users get the text
 // without any animation.
 
-import { motion, useReducedMotion } from 'motion/react';
-import type { CSSProperties, JSX } from 'react';
+import { motion } from 'motion/react';
+import { useSyncExternalStore, type CSSProperties, type JSX } from 'react';
 import { translate, useLang } from '@/lib/i18n';
 
 export interface BlurRevealSegment {
@@ -29,6 +29,15 @@ export interface BlurRevealProps {
   speedSegment?: number;
   inView?: boolean;
 }
+
+const REDUCED = '(prefers-reduced-motion: reduce)';
+const watchReduced = (onChange: () => void) => {
+  const media = window.matchMedia(REDUCED);
+  media.addEventListener('change', onChange);
+  return () => media.removeEventListener('change', onChange);
+};
+/** The server cannot know this setting, so the first paint always matches the server's; the plain text follows at once. */
+const useReducedMotion = () => useSyncExternalStore(watchReduced, () => window.matchMedia(REDUCED).matches, () => false);
 
 type Piece = { text: string; className?: string };
 

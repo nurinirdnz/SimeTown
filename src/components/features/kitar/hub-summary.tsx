@@ -43,7 +43,7 @@ function MaterialRing({ grams }: { grams: Partial<Record<string, number>> }) {
   const shown = slices.find((s) => s.material === active);
   if (slices.length === 0) return <p className="mt-4 text-sm text-ink-500"><Text>Nothing recycled yet this month</Text></p>;
   return (
-    <div className="mt-4 flex flex-col items-center gap-4 sm:flex-row sm:gap-5">
+    <div className="akses-stack mt-4 flex flex-col items-center gap-4 sm:flex-row sm:gap-5">
       <div className="relative size-32 shrink-0" onPointerLeave={() => setActive(null)}>
         <svg viewBox={`0 0 ${size} ${size}`} className="size-full -rotate-90 overflow-visible" aria-hidden>
           <circle cx={centre} cy={centre} r={radius} fill="none" strokeWidth={stroke} className="stroke-ink-100" />

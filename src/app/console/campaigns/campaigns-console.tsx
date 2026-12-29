@@ -99,7 +99,7 @@ function GoalSummary({ campaign: c }: { campaign: Campaign }) {
   const kind = gerakChallengeKind(c.activity, c.goal_metric);
   const target = c.goal_metric === 'QUANTITY' && goal?.per ? `${(c.goal_target / goal.per).toLocaleString('en-MY')} ${goal.unit}` : c.goal_target === 1 ? 'once' : `${c.goal_target} times`;
   return (
-    <div className="mt-3 space-y-2">
+    <div className="space-y-2">
       <p className="flex flex-wrap items-center gap-2 text-sm text-ink-700">
         <Target className="size-4 shrink-0 text-brand-600" aria-hidden />
         <span><Text>{goal?.label ?? c.activity}</Text><Text>{` · goal ${target}`}</Text></span>
@@ -113,8 +113,9 @@ function GoalSummary({ campaign: c }: { campaign: Campaign }) {
 function CampaignCard({ campaign: c, isAdmin, now, onFund, onClose, onReport }: { campaign: Campaign } & CardActions) {
   const attention = attentionOf(c, now);
   const { pool, given } = givenOf(c);
+  // Six rows shared with the card beside it (subgrid), so the goal, funder, progress and buttons line up.
   return (
-    <Card className="flex flex-col p-5">
+    <Card className="row-span-6 grid grid-rows-subgrid gap-y-3 p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="flex flex-wrap items-center gap-2">
           <CampaignStatus campaign={c} />
@@ -122,17 +123,21 @@ function CampaignCard({ campaign: c, isAdmin, now, onFund, onClose, onReport }: 
         </span>
         <span className="text-sm text-ink-500"><Text>{timing(c, now)}</Text></span>
       </div>
-      <h3 className="mt-3 text-lg font-semibold">{c.title}</h3>
-      <p className="mt-1 line-clamp-2 text-[15px] text-ink-600">{c.description}</p>
+      <div>
+        <h3 className="text-lg font-semibold">{c.title}</h3>
+        <p className="mt-1 line-clamp-2 text-[15px] text-ink-600">{c.description}</p>
+      </div>
       <GoalSummary campaign={c} />
-      <p className="mt-3 text-sm text-ink-700">
-        <Text>{c.sponsor_id ? 'Sponsor' : 'Community programme'}</Text><Text>{': '}</Text><strong>{c.funder}</strong>
-      </p>
-      <p className="mt-0.5 text-sm text-ink-500">
-        <Text>{`${formatPoints(c.reward_points)} points (${formatRM(c.reward_points)}) per reward, up to ${c.per_person_cap} per person`}</Text>
-      </p>
+      <div>
+        <p className="text-sm text-ink-700">
+          <Text>{c.sponsor_id ? 'Sponsor' : 'Community programme'}</Text><Text>{': '}</Text><strong>{c.funder}</strong>
+        </p>
+        <p className="mt-0.5 text-sm text-ink-500">
+          <Text>{`${formatPoints(c.reward_points)} points (${formatRM(c.reward_points)}) per reward, up to ${c.per_person_cap} per person`}</Text>
+        </p>
+      </div>
 
-      <div className="mt-4 flex-1">
+      <div className="mt-1">
         {c.status === 'DRAFT' ? (
           <p className="rounded-lg bg-warning-50 px-3.5 py-2.5 text-sm text-warning-700">
             <Text>{`Waiting for ${c.funder} to pay ${formatRM(c.budget_sen)}. Nothing is given until the payment is recorded.`}</Text>
@@ -164,24 +169,26 @@ function CampaignCard({ campaign: c, isAdmin, now, onFund, onClose, onReport }: 
         )}
       </div>
 
-      <div className="mt-4 flex flex-wrap gap-2">
-        {isAdmin && c.status === 'DRAFT' && (
-          <Button size="sm" onClick={() => onFund(c)}><Text>Record payment</Text></Button>
-        )}
-        {isAdmin && (attention === 'ENDED' || attention === 'POOL_EMPTY') && (
-          <Button size="sm" onClick={() => onClose(c)}><Text>Close and refund</Text></Button>
-        )}
-        {c.status !== 'DRAFT' && (
-          <Button variant="secondary" size="sm" onClick={() => onReport(c)}>
-            <BarChart3 className="size-4" aria-hidden /><Text>Results</Text></Button>
-        )}
-        {isAdmin && c.status !== 'CLOSED' && attention !== 'ENDED' && attention !== 'POOL_EMPTY' && (
-          <Button variant="ghost" size="sm" onClick={() => onClose(c)}>
-            <Text>{c.status === 'DRAFT' ? 'Cancel campaign' : 'Close early'}</Text>
-          </Button>
-        )}
+      <div className="mt-1">
+        <div className="flex flex-wrap gap-2">
+          {isAdmin && c.status === 'DRAFT' && (
+            <Button size="sm" onClick={() => onFund(c)}><Text>Record payment</Text></Button>
+          )}
+          {isAdmin && (attention === 'ENDED' || attention === 'POOL_EMPTY') && (
+            <Button size="sm" onClick={() => onClose(c)}><Text>Close and refund</Text></Button>
+          )}
+          {c.status !== 'DRAFT' && (
+            <Button variant="secondary" size="sm" onClick={() => onReport(c)}>
+              <BarChart3 className="size-4" aria-hidden /><Text>Results</Text></Button>
+          )}
+          {isAdmin && c.status !== 'CLOSED' && attention !== 'ENDED' && attention !== 'POOL_EMPTY' && (
+            <Button variant="ghost" size="sm" onClick={() => onClose(c)}>
+              <Text>{c.status === 'DRAFT' ? 'Cancel campaign' : 'Close early'}</Text>
+            </Button>
+          )}
+        </div>
+        {!isAdmin && c.status === 'DRAFT' && <p className="mt-3 text-sm text-ink-500"><Text>A township admin records the funder’s payment to start it.</Text></p>}
       </div>
-      {!isAdmin && c.status === 'DRAFT' && <p className="mt-3 text-sm text-ink-500"><Text>A township admin records the funder’s payment to start it.</Text></p>}
     </Card>
   );
 }

@@ -171,7 +171,7 @@ export default function ServicesPage() {
                     return (
                       <li key={l.id} className="flex flex-wrap items-start gap-3 px-5 py-4">
                         <span className="grid size-10 shrink-0 place-items-center rounded-md bg-brand-50 text-brand-700"><Icon className="size-5" aria-hidden /></span>
-                        <div className="min-w-0 flex-1">
+                        <div className="min-w-0 flex-1 basis-40">
                           <p className="flex flex-wrap items-center gap-2 text-[15px] font-semibold text-ink-900">
                             <Text>{SERVICE_CATEGORY_LABELS[l.category]}</Text>
                             {!l.active && <Badge tone="neutral"><Text>{approved ? 'Hidden' : 'Hidden: not in What we do'}</Text></Badge>}
@@ -179,7 +179,7 @@ export default function ServicesPage() {
                           <p className="text-sm text-ink-700">{l.description}</p>
                           <PriceLine pricing={l.pricing} calloutFeeSen={l.callout_fee_sen} priceNote={l.price_note} />
                         </div>
-                        <div className="flex gap-1">
+                        <div className="flex gap-1 max-sm:ml-13">
                           {approved && <Button size="sm" variant="secondary" onClick={() => setEditing(l)}><Text>Edit</Text></Button>}
                           {(l.active || approved) && <Button size="sm" variant="ghost" onClick={() => void toggleListing.run(l.id, !l.active)} disabled={toggleListing.pending}><Text>{l.active ? 'Hide' : 'Show'}</Text></Button>}
                         </div>
@@ -203,7 +203,7 @@ export default function ServicesPage() {
                   {data.workers.map((wk) => (
                     <li key={wk.id} className="flex flex-wrap items-center gap-3 px-5 py-3.5">
                       <span className="grid size-10 shrink-0 place-items-center rounded-full bg-ink-100 text-ink-600"><UserRound className="size-5" aria-hidden /></span>
-                      <div className="min-w-0 flex-1">
+                      <div className="min-w-0 flex-1 basis-40">
                         <p className="flex flex-wrap items-center gap-2 text-[15px] font-semibold text-ink-900">{wk.full_name}{!wk.active && <Badge tone="neutral"><Text>Inactive</Text></Badge>}</p>
                         <p className="text-sm text-ink-500">
                           {wk.phone ? formatPhone(wk.phone) : <Text>No phone</Text>}
@@ -211,7 +211,7 @@ export default function ServicesPage() {
                           {' · '}<Text>{wk.completed_jobs === 1 ? '1 job done' : `${wk.completed_jobs} jobs done`}</Text>
                         </p>
                       </div>
-                      <Button size="sm" variant="ghost" onClick={() => void toggleWorker.run(wk.id, !wk.active)} disabled={toggleWorker.pending}><Text>{wk.active ? 'Make inactive' : 'Make active'}</Text></Button>
+                      <Button size="sm" variant="ghost" className="max-sm:ml-10" onClick={() => void toggleWorker.run(wk.id, !wk.active)} disabled={toggleWorker.pending}><Text>{wk.active ? 'Make inactive' : 'Make active'}</Text></Button>
                     </li>
                   ))}
                 </ul>

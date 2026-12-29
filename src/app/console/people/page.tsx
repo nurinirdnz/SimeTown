@@ -4,12 +4,12 @@ import { Text } from '@/components/ui/localized-text';
 import { CopyButton } from '@/components/ui/copy-button';
 
 import '../operations/parcel-workspace.css';
-import { KeyRound, MapPin, Plus, Search, Send, UserCheck } from 'lucide-react';
+import { KeyRound, MapPin, Plus, Search, Send, UserCheck, UserX } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
 import { Suspense, useState, type CSSProperties, type FormEvent } from 'react';
 import { Button } from '@/components/ui/button';
 import { Badge, Card, PageHeader } from '@/components/ui/card';
-import { Modal } from '@/components/ui/dialog';
+import { ConfirmDialog, Modal } from '@/components/ui/dialog';
 import { EmptyState, ErrorState, Skeleton, SkeletonList } from '@/components/ui/feedback';
 import { Input, Select, Textarea } from '@/components/ui/field';
 import { FilterBar, FilterChips, FilterMenu, FilterSummary, SearchField } from '@/components/ui/filter-bar';
@@ -48,7 +48,11 @@ interface Account {
   email: string;
   full_name: string;
   role: Role;
+  status: 'ACTIVE' | 'DISABLED';
+  /** Has set a password. */
   active: boolean;
+  /** Whether this admin may switch the account off (not admins, couriers or shared demo sign-ins). */
+  can_disable: boolean;
   merchant_name: string | null;
   sponsor_name: string | null;
   created_at: string;
@@ -64,10 +68,17 @@ const ROLE_GROUPS: Record<Exclude<RoleGroup, 'ALL'>, { label: string; roles: Rol
   SPONSOR: { label: 'Sponsors', roles: ['SPONSOR'] },
 };
 const inGroup = (a: Account, g: RoleGroup) => g === 'ALL' || ROLE_GROUPS[g].roles.includes(a.role);
-type SignIn = '' | 'ACTIVE' | 'INVITED';
+type SignIn = '' | 'ACTIVE' | 'INVITED' | 'DISABLED';
+/** Active, Invited (no password yet) or Disabled, with the words that explain it. */
+const signInOf = (a: Account): Exclude<SignIn, ''> => (a.status === 'DISABLED' ? 'DISABLED' : a.active ? 'ACTIVE' : 'INVITED');
+const SIGN_IN = {
+  ACTIVE: { label: 'Active', hint: 'Active: has set a password and can sign in.', tone: 'success', rail: 'bg-ink-200' },
+  INVITED: { label: 'Invited', hint: 'Invited: has not set a password yet.', tone: 'warning', rail: 'bg-warning-600' },
+  DISABLED: { label: 'Disabled', hint: 'Disabled: cannot sign in until an admin enables the account.', tone: 'neutral', rail: 'bg-ink-400' },
+} as const;
 type AccountSort = 'ROLE' | 'NAME' | 'NEWEST';
 /** Name and email, role, shop or sponsor, sign-in, added, action. */
-const ACCOUNT_COLS = 'lg:grid-cols-[minmax(0,1.5fr)_9rem_minmax(0,1fr)_6.5rem_7rem_10rem]';
+const ACCOUNT_COLS = 'lg:grid-cols-[minmax(0,1.5fr)_9rem_minmax(0,1fr)_6.5rem_6.5rem_17rem]';
 interface AccountRequest {
   id: string;
   kind: 'NEW_ADMIN' | 'PASSWORD_RESET';
@@ -384,6 +395,19 @@ function Accounts({ hq, meId }: { hq: boolean; meId?: string }) {
     await reinvite.run(id);
     setActingId(null);
   };
+  const [disabling, setDisabling] = useState<Account | null>(null);
+  const access = useAction((id: string, enabled: boolean) => api.post<{ status: Account['status'] }>(`/admin/accounts/${id}/access`, { enabled }), {
+    onSuccess: (r) => {
+      toast.show(r.status === 'ACTIVE' ? 'Account enabled. The person can sign in again.' : 'Account disabled. The person has been signed out.');
+      void accounts.mutate();
+    },
+  });
+  const setAccess = async (id: string, enabled: boolean) => {
+    setActingId(id);
+    await access.run(id, enabled);
+    setActingId(null);
+    setDisabling(null);
+  };
   const [q, setQ] = useState('');
   const [group, setGroup] = useState<RoleGroup>('ALL');
   const [signIn, setSignIn] = useState<SignIn>('');
@@ -392,7 +416,7 @@ function Accounts({ hq, meId }: { hq: boolean; meId?: string }) {
   const rows = accounts.data ?? [];
   const term = q.trim().toLowerCase();
   // Search and sign-in apply to every chip's count; the chip then picks the role group.
-  const base = rows.filter((a) => (!term || a.full_name.toLowerCase().includes(term) || a.email.toLowerCase().includes(term)) && (!signIn || a.active === (signIn === 'ACTIVE')));
+  const base = rows.filter((a) => (!term || a.full_name.toLowerCase().includes(term) || a.email.toLowerCase().includes(term)) && (!signIn || signInOf(a) === signIn));
   const count = (g: RoleGroup) => (accounts.data ? base.filter((a) => inGroup(a, g)).length : undefined);
   const shown = base
     .filter((a) => inGroup(a, group))
@@ -463,7 +487,7 @@ function Accounts({ hq, meId }: { hq: boolean; meId?: string }) {
         }
         controls={
           <>
-            <FilterMenu<SignIn> label="Status" value={signIn} onChange={setSignIn} options={[{ value: '', label: 'Any' }, { value: 'ACTIVE', label: 'Active' }, { value: 'INVITED', label: 'Invited' }]} />
+            <FilterMenu<SignIn> label="Status" value={signIn} onChange={setSignIn} options={[{ value: '', label: 'Any' }, { value: 'ACTIVE', label: 'Active' }, { value: 'INVITED', label: 'Invited' }, { value: 'DISABLED', label: 'Disabled' }]} />
             <FilterMenu<AccountSort> label="Sort" value={sort} onChange={setSort} options={[{ value: 'ROLE', label: 'By role' }, { value: 'NAME', label: 'Name A to Z' }, { value: 'NEWEST', label: 'Newest first' }]} />
           </>
         }
@@ -486,7 +510,7 @@ function Accounts({ hq, meId }: { hq: boolean; meId?: string }) {
           <ul className="ops-queue divide-y divide-ink-100/80">
             {shown.map((a, n) => (
               <li key={a.id} style={{ '--i': Math.min(n, 12) } as CSSProperties} className="ops-row relative">
-                <span aria-hidden className={cn('ops-rail absolute inset-y-2 left-0 w-1 rounded-r-full', a.active ? 'bg-ink-200' : 'bg-warning-600')} />
+                <span aria-hidden className={cn('ops-rail absolute inset-y-2 left-0 w-1 rounded-r-full', SIGN_IN[signInOf(a)].rail)} />
                 <div className={cn('grid gap-1.5 py-3.5 pl-7 pr-5 text-sm lg:items-center lg:gap-4', ACCOUNT_COLS)}>
                   <span className="min-w-0">
                     <span className="block text-[15px] font-semibold leading-snug text-ink-900">{a.full_name}{a.id === meId && <span className="ml-1.5 text-xs font-medium text-ink-500"><Text>(you)</Text></span>}</span>
@@ -496,16 +520,25 @@ function Accounts({ hq, meId }: { hq: boolean; meId?: string }) {
                   <span className="min-w-0 text-ink-600">
                     {a.merchant_name || a.sponsor_name ? <span className="block truncate" title={a.merchant_name ?? a.sponsor_name ?? undefined}>{a.merchant_name ?? a.sponsor_name}</span> : <span className="hidden text-ink-300 lg:inline">–</span>}
                   </span>
-                  <span title={t(a.active ? 'Active: has set a password and can sign in.' : 'Invited: has not set a password yet.')}><Badge tone={a.active ? 'success' : 'warning'}><Text>{a.active ? 'Active' : 'Invited'}</Text></Badge></span>
+                  <span title={t(SIGN_IN[signInOf(a)].hint)}><Badge tone={SIGN_IN[signInOf(a)].tone}><Text>{SIGN_IN[signInOf(a)].label}</Text></Badge></span>
                   <span className="text-ink-500">
                     <span className="lg:hidden"><Text>Added </Text></span>
                     <span title={formatDateTime(a.created_at)}><Text>{formatDate(a.created_at)}</Text></span>
                   </span>
-                  <span className="mt-1 lg:mt-0 lg:text-right">
-                    {a.id !== meId && (
-                      <Button size="sm" variant="ghost" className="text-ink-600" onClick={() => void sendLink(a.id)} disabled={reinvite.pending} pending={actingId === a.id}>
+                  <span className="mt-1 flex flex-wrap gap-1 lg:mt-0 lg:justify-end">
+                    {a.id !== meId && a.status !== 'DISABLED' && (
+                      <Button size="sm" variant="ghost" className="text-ink-600" onClick={() => void sendLink(a.id)} disabled={reinvite.pending} pending={reinvite.pending && actingId === a.id}>
                         {a.active ? <KeyRound className="size-4" aria-hidden /> : <Send className="size-4" aria-hidden />}
                         <Text>{a.active ? 'Reset password' : 'Resend invite'}</Text>
+                      </Button>
+                    )}
+                    {a.status === 'DISABLED' ? (
+                      <Button size="sm" variant="secondary" onClick={() => void setAccess(a.id, true)} disabled={access.pending} pending={access.pending && actingId === a.id}>
+                        <UserCheck className="size-4" aria-hidden /><Text>Enable</Text>
+                      </Button>
+                    ) : a.can_disable && (
+                      <Button size="sm" variant="ghost" className="text-ink-600" onClick={() => setDisabling(a)} disabled={access.pending}>
+                        <UserX className="size-4" aria-hidden /><Text>Disable</Text>
                       </Button>
                     )}
                   </span>
@@ -518,6 +551,19 @@ function Accounts({ hq, meId }: { hq: boolean; meId?: string }) {
           </p>
         </Card>
       )}
+
+      <ConfirmDialog
+        open={disabling !== null}
+        onClose={() => setDisabling(null)}
+        onConfirm={() => { if (disabling) void setAccess(disabling.id, false); }}
+        title="Disable this account?"
+        confirmLabel="Disable account"
+        destructive
+        pending={access.pending}
+      >
+        <p><strong>{disabling?.full_name}</strong> · {disabling?.email}</p>
+        <p><Text>They are signed out on every device straight away and cannot sign in again until an admin enables the account. Their past work stays on record.</Text></p>
+      </ConfirmDialog>
 
       <Modal
         open={creating}

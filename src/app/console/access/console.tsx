@@ -16,6 +16,7 @@ import { Async, EmptyState, SkeletonList, SkeletonStats } from '@/components/ui/
 import { Checkbox, Input, Select, Textarea } from '@/components/ui/field';
 import { FilterBar, FilterChips, FilterMenu, FilterSummary, SearchField } from '@/components/ui/filter-bar';
 import { Tabs } from '@/components/ui/tabs';
+import { DemoNote, useHostedDemo } from '@/components/ui/demo-note';
 import { api } from '@/lib/api';
 import { cn } from '@/lib/cn';
 import { formatDate, formatDateTime, timeAgo } from '@/lib/format';
@@ -1178,7 +1179,7 @@ function ConfigurationTab({ isAdmin, onPlaces }: { isAdmin: boolean; onPlaces: (
   ];
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[15.5rem_minmax(0,1fr)] lg:items-start">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[15.5rem_minmax(0,1fr)] lg:items-start">
       {/* Stays in view below the top bar while the section beside it scrolls. */}
       <aside className="lg:sticky lg:top-[5.5rem] lg:self-start">
         <Card className="overflow-hidden">
@@ -1334,6 +1335,7 @@ function ProviderPanel({ provider, people, places, isAdmin, onClose, onChanged }
   provider: (Party & { places: number; open_issues: number }) | null; people: ConfigData['people']; places: Place[]; isAdmin: boolean; onClose: () => void; onChanged: () => void;
 }) {
   const [person, setPerson] = useState('');
+  const fixed = useHostedDemo();
   const update = useAction((body: Record<string, unknown>) => api.post(`/admin/access/parties/${provider!.id}`, body), { onSuccess: () => { setPerson(''); onChanged(); }, success: 'Saved.' });
   const p = provider;
   return (
@@ -1369,7 +1371,7 @@ function ProviderPanel({ provider, people, places, isAdmin, onClose, onChanged }
                   {p.members.map((m) => (
                     <li key={m.id} className="flex items-center justify-between gap-3 px-3 py-2">
                       <span><span className="font-medium text-ink-900">{m.full_name}</span> <span className="text-xs text-ink-500"><Text>{ROLE_NAMES[m.role] ?? m.role}</Text></span></span>
-                      {isAdmin && <Button size="sm" variant="ghost" onClick={() => void update.run({ removeMember: m.id })} disabled={update.pending}><Text>Remove</Text></Button>}
+                      {isAdmin && <Button size="sm" variant="ghost" onClick={() => void update.run({ removeMember: m.id })} disabled={update.pending || fixed}><Text>Remove</Text></Button>}
                     </li>
                   ))}
                 </ul>
@@ -1405,7 +1407,8 @@ function ProviderPanel({ provider, people, places, isAdmin, onClose, onChanged }
               <p className="mt-1 text-ink-600">
                 <Text>{p.active ? 'Active. New issues can be assigned to this provider.' : 'Inactive. New issues for its places go to To do for a manual decision.'}</Text>
               </p>
-              <Button className="mt-2" size="sm" variant={p.active ? 'ghost' : 'secondary'} onClick={() => void update.run({ active: !p.active })} pending={update.pending}><Text>{p.active ? 'Deactivate provider' : 'Activate provider'}</Text></Button>
+              <Button className="mt-2" size="sm" variant={p.active ? 'ghost' : 'secondary'} onClick={() => void update.run({ active: !p.active })} pending={update.pending} disabled={p.active && fixed}><Text>{p.active ? 'Deactivate provider' : 'Activate provider'}</Text></Button>
+              {p.active && fixed && <DemoNote kind="setting" className="mt-2" />}
             </section>
           )}
         </div>
@@ -1424,6 +1427,7 @@ function DefaultTeamCard({ policy, parties, isAdmin }: { policy: ReturnType<type
     onSuccess: (p) => void policy.mutate(p, { revalidate: false }),
     success: 'Default team saved. Anything waiting for a team was sent there.',
   });
+  const fixed = useHostedDemo();
   const current = parties.find((p) => p.id === policy.data?.defaultPartyId);
   const empty = current && current.integration === 'IN_APP' && current.members.length === 0;
   return (
@@ -1437,7 +1441,7 @@ function DefaultTeamCard({ policy, parties, isAdmin }: { policy: ReturnType<type
           <Select
             label="Default team"
             value={policy.data?.defaultPartyId ?? ''}
-            disabled={save.pending || !policy.data}
+            disabled={save.pending || !policy.data || fixed}
             onChange={(event) => void save.run(event.target.value || null)}
             hint="Usually township operations. Choose None to send such issues to To do for an admin instead."
           >
@@ -1447,6 +1451,7 @@ function DefaultTeamCard({ policy, parties, isAdmin }: { policy: ReturnType<type
         ) : (
           <p className="text-sm text-ink-700"><Text>{current ? `Default team: ${current.name}` : 'No default team: such issues wait in To do for an admin.'}</Text></p>
         )}
+        {isAdmin && fixed && <DemoNote kind="setting" />}
         {empty && (
           <p className="rounded-md bg-warning-50 px-3 py-2 text-sm text-warning-700"><Text>{`${current!.name} has nobody set up to act for it, so issues cannot go there. Add a responder in Organisations.`}</Text></p>
         )}
@@ -1459,6 +1464,7 @@ function RulesSection({ rules, parties, places, change, isAdmin }: {
   rules: ReturnType<typeof useApi<RoutingRule[]>>; parties: Party[]; places: Place[]; change: { at: string; by: string | null } | null; isAdmin: boolean;
 }) {
   const [adding, setAdding] = useState(false);
+  const fixed = useHostedDemo();
   const [testCategory, setTestCategory] = useState<AccessCategory>('OBSTRUCTION');
   const [testPlace, setTestPlace] = useState('');
   const save = useAction((body: Record<string, unknown>) => api.post<RoutingRule[]>('/admin/access/rules', body), { onSuccess: (r) => { setAdding(false); void rules.mutate(r, { revalidate: false }); }, success: 'Rule saved. It applies to new issues.' });
@@ -1515,8 +1521,9 @@ function RulesSection({ rules, parties, places, change, isAdmin }: {
         <SectionHead
           title="Assignment rules"
           description="Each issue type is assigned automatically. A rule for a specific facility type takes priority over a general one, and custom rules take priority over the standard ones."
-          action={isAdmin && <Button size="sm" onClick={() => setAdding(true)}><Plus className="size-4" aria-hidden /><Text>Add rule</Text></Button>}
+          action={isAdmin && <Button size="sm" onClick={() => setAdding(true)} disabled={fixed}><Plus className="size-4" aria-hidden /><Text>Add rule</Text></Button>}
         />
+        {isAdmin && fixed && <DemoNote kind="setting" className="px-5 pt-2 sm:px-6" />}
         <Async state={rules} skeleton={<SkeletonList rows={4} className="p-5" />}>
           {(list) => (
             <div className="mt-5">
@@ -1531,7 +1538,7 @@ function RulesSection({ rules, parties, places, change, isAdmin }: {
                     <span className="text-ink-700"><Text>{target(r)}</Text></span>
                     <span>{PRIORITY_TAG(r.priority) ?? <span className="text-ink-600"><Text>{PRIORITY_LABELS[r.priority]}</Text></span>}</span>
                     <span><Badge tone={r.source === 'TOWNSHIP' ? 'brand' : 'neutral'}><Text>{r.source === 'TOWNSHIP' ? 'Custom' : 'Standard'}</Text></Badge></span>
-                    <span className="lg:text-right">{isAdmin && r.id && <Button size="sm" variant="ghost" onClick={() => void remove.run(r.id!)}><Text>Remove</Text></Button>}</span>
+                    <span className="lg:text-right">{isAdmin && r.id && <Button size="sm" variant="ghost" onClick={() => void remove.run(r.id!)} disabled={fixed}><Text>Remove</Text></Button>}</span>
                   </li>
                 ))}
               </ul>
@@ -1562,6 +1569,7 @@ function RulesSection({ rules, parties, places, change, isAdmin }: {
 function LevelsSection({ change, isAdmin }: { change: { at: string; by: string | null } | null; isAdmin: boolean }) {
   const policy = useApi<AccessPolicy>('/admin/access/policy');
   const [editing, setEditing] = useState(false);
+  const fixed = useHostedDemo();
   const save = useAction((body: Partial<AccessPolicy>) => api.post<AccessPolicy>('/admin/access/policy', body), { onSuccess: (p) => { setEditing(false); void policy.mutate(p, { revalidate: false }); }, success: 'Service levels saved.' });
   return (
     <Card className="ops-panel overflow-hidden">
@@ -1570,9 +1578,10 @@ function LevelsSection({ change, isAdmin }: { change: { at: string; by: string |
         description="How quickly providers must acknowledge and resolve issues. A reminder is sent when a deadline passes; if it is still not handled, the issue moves to To do."
         action={<span className="flex flex-wrap items-center gap-2">
           <Badge tone="gold"><Text>Proposed, pending SDP approval</Text></Badge>
-          {isAdmin && !editing && <Button size="sm" variant="secondary" onClick={() => setEditing(true)}><Text>Edit</Text></Button>}
+          {isAdmin && !editing && <Button size="sm" variant="secondary" onClick={() => setEditing(true)} disabled={fixed}><Text>Edit</Text></Button>}
         </span>}
       />
+      {isAdmin && fixed && <DemoNote kind="setting" className="px-5 pt-2 sm:px-6" />}
       <Async state={policy} skeleton={<SkeletonList rows={4} className="p-5" />}>
         {(p) => (
           <form method="post" className="mt-5" onSubmit={(event) => {

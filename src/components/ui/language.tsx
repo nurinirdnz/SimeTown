@@ -42,8 +42,11 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   const signedArea = isSignedInFrame(pathname);
   // These pages carry the switch in their top bar.
   const hasTopBar = ['/', '/offer', '/shops', '/challenges', '/sponsorship', '/status', '/guest'].includes(pathname);
+  // On a phone the sign-in and registration forms fill the screen, so the switch sits at the top, across from the
+  // logo, instead of floating over a field or a link.
+  const isForm = ['/login', '/register', '/join', '/courier-apply', '/forgot-password', '/reset-password', '/invite'].includes(pathname);
   useEffect(() => { document.documentElement.lang = lang; }, [lang]);
-  return <>{children}{!signedArea && !hasTopBar && <div className="no-print fixed bottom-4 right-4 z-50"><LanguageSwitch /></div>}</>;
+  return <>{children}{!signedArea && !hasTopBar && <div className={`no-print z-50 ${isForm ? 'absolute right-4 top-6 sm:fixed sm:bottom-4 sm:top-auto' : 'fixed bottom-4 right-4'}`}><LanguageSwitch /></div>}</>;
 }
 
 /** Restore the account preference, unless the person has just switched it themselves. */

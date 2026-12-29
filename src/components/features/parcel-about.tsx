@@ -164,22 +164,22 @@ export function ParcelAbout() {
             </div>
             <Card>
               <ul className="divide-y divide-ink-100">
-                <li className="flex items-center gap-3 px-5 py-3.5">
+                <li className="flex flex-wrap items-center gap-3 px-5 py-3.5">
                   <span className="grid size-10 shrink-0 place-items-center rounded-md bg-brand-50 text-brand-700"><DoorOpen className="size-5" aria-hidden /></span>
-                  <span className="min-w-0 flex-1">
+                  <span className="min-w-0 flex-1 basis-40">
                     <span className="block text-[15px] font-semibold text-ink-900">{d.door ? <Text>{`${d.door.station} · door ${d.door.label}`}</Text> : <Text>Your locker door</Text>}</span>
                     <span className="block text-sm text-ink-500">{d.door ? d.door.location : <Text>Given to your home with its first locker parcel</Text>}</span>
                   </span>
-                  <Badge tone="success"><Text>Open 24 hours</Text></Badge>
+                  <Badge tone="success" className="max-sm:ml-13"><Text>Open 24 hours</Text></Badge>
                 </li>
                 {d.counters.map((c) => (
-                  <li key={c.id} className="flex items-center gap-3 px-5 py-3.5">
+                  <li key={c.id} className="flex flex-wrap items-center gap-3 px-5 py-3.5">
                     <span className="grid size-10 shrink-0 place-items-center rounded-md bg-gold-50 text-gold-700"><Store className="size-5" aria-hidden /></span>
-                    <span className="min-w-0 flex-1">
+                    <span className="min-w-0 flex-1 basis-40">
                       <span className="block text-[15px] font-semibold text-ink-900"><Text>{`Guardhouse · ${c.name}`}</Text></span>
                       <span className="block text-sm text-ink-500">{c.location} · <Text>{`Open ${formatHour(c.openFromHour)} to ${formatHour(c.openToHour)}`}</Text></span>
                     </span>
-                    <Badge tone={c.open ? 'success' : 'neutral'}><Text>{c.open ? 'Open now' : 'Closed now'}</Text></Badge>
+                    <Badge tone={c.open ? 'success' : 'neutral'} className="max-sm:ml-13"><Text>{c.open ? 'Open now' : 'Closed now'}</Text></Badge>
                   </li>
                 ))}
               </ul>

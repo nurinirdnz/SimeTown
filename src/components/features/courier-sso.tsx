@@ -22,9 +22,9 @@ export function CourierSignIn({ next, error }: { next?: string; error?: string |
     <section className="mt-6 space-y-3 border-t border-ink-100 pt-5" aria-labelledby="courier-sso">
       <h2 id="courier-sso" className="flex items-center gap-2 text-sm font-semibold text-ink-900"><Truck className="size-4 text-brand-700" aria-hidden /><Text>Courier? Sign in with your courier company</Text></h2>
       {error && <p role="alert" className="rounded-md bg-accent-50 px-3 py-2 text-sm text-accent-700"><Text>{error}</Text></p>}
-      <div className="grid gap-2">
+      <div className="grid grid-cols-1 gap-2">
         {companies.data?.map((c) => (
-          <Button key={c.code} variant="secondary" onClick={() => void start.run(c.code)} pending={start.pending}>
+          <Button key={c.code} variant="secondary" className="max-sm:whitespace-normal" onClick={() => void start.run(c.code)} pending={start.pending}>
             <Building2 className="size-4" aria-hidden /><Text>{c.simulated ? `${c.name} (simulated sign-in)` : c.name}</Text>
           </Button>
         ))}

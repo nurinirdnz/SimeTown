@@ -336,6 +336,8 @@ function ReportRow({ report: r, index, linked, disputeDays, onChange }: { report
           <span className="flex flex-wrap items-center gap-2">
             <span className="font-display text-[16px] font-bold text-ink-900"><Text>{CATEGORY_LABELS[r.category] ?? 'Report'}</Text></span>
             <PlaceTag place={r.place} />
+            {/* On phones the status sits with the other tags, so the title is not squeezed beside it. */}
+            <Badge tone={TONE[r.status]} className="sm:hidden"><Text>{RESIDENT_STATUS[r.status]}</Text></Badge>
             {r.awaitingYou && <Badge tone="warning"><Text>Needs your answer</Text></Badge>}
           </span>
           <span className="mt-0.5 block truncate text-sm text-ink-500">
@@ -343,7 +345,7 @@ function ReportRow({ report: r, index, linked, disputeDays, onChange }: { report
             {latest && <> · <span className="text-ink-600">“<Text>{latest.body!}</Text>”</span></>}
           </span>
         </span>
-        <Badge tone={TONE[r.status]} className="mt-0.5 shrink-0"><Text>{RESIDENT_STATUS[r.status]}</Text></Badge>
+        <Badge tone={TONE[r.status]} className="mt-0.5 shrink-0 max-sm:hidden"><Text>{RESIDENT_STATUS[r.status]}</Text></Badge>
         <ChevronDown className={cn('mt-1 size-4 shrink-0 text-ink-500 transition-transform duration-200 ease-soft', open && 'rotate-180')} aria-hidden />
       </button>
 

@@ -187,7 +187,7 @@ export function OverlappingSlider<T>({ items, getKey, renderItem, cardWidth: max
               key={getKey(item)}
               type="button"
               onClick={() => goTo(i)}
-              className={cn('h-2 rounded-full transition-[width,background-color] duration-300', activeIndex === i ? 'w-8 bg-brand-600' : 'w-2 bg-ink-300 hover:bg-ink-400')}
+              className={cn("relative h-2 rounded-full transition-[width,background-color] duration-300 before:absolute before:-inset-x-1 before:-inset-y-2.5 before:content-['']", activeIndex === i ? 'w-8 bg-brand-600' : 'w-2 bg-ink-300 hover:bg-ink-400')}
               aria-label={t('Go to slide {n}', { n: i + 1 })}
               aria-current={activeIndex === i ? 'true' : undefined}
             />

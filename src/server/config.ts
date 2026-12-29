@@ -47,6 +47,8 @@ const schema = z
     UPSTASH_REDIS_REST_TOKEN: z.string().min(20).optional(),
     // How long a sign-in lookup may be served from Redis. 0 turns the cache off.
     SESSION_CACHE_SECONDS: z.coerce.number().int().min(0).max(300).default(60),
+    // Hosted demo only (APP_ENV=staging): the demo accounts' password, shown to everyone on the sign-in page.
+    DEMO_LOGIN_PASSWORD: z.string().min(10).optional(),
     LOG_LEVEL: z.enum(['debug', 'info', 'warn', 'error']).default('info'),
     // Optional: the mail account SimeTown sends email from (for example Gmail with an App Password). Without it,
     // emails wait in the outbox and are never sent. Port 465 uses TLS from the start; 587 upgrades with STARTTLS.

@@ -51,7 +51,7 @@ and ties it to a single rule:
 | **88 screens** | Every role has its own shell, phone-first navigation and walkthroughs |
 | **434 API operations** | One typed route table, generated OpenAPI spec, CI fails if the docs drift |
 | **52 SQL migrations** | Plain parameterised SQL, no ORM; double-entry ledger with database-level guards |
-| **530+ test cases** | 39 Vitest suites, run on in-process PGlite **and** a real PostgreSQL 16 in CI, including concurrency tests |
+| **530+ test cases** | 41 Vitest suites, run on in-process PGlite **and** a real PostgreSQL 16 in CI, including concurrency tests |
 | **2 languages** | Full English / Bahasa Malaysia; a test fails the build if any UI string lacks a Malay entry |
 
 ---
@@ -81,7 +81,7 @@ and ties it to a single rule:
   <tr>
     <td width="33%" valign="top"><img src="docs/screenshots/shop-counter.jpg" alt="Shop counter with the reward pool, sales this week and the New sale form"><br><b>Shop</b><br>Enter a sale to give points. When a customer pays with points, they confirm on their own phone.</td>
     <td width="33%" valign="top"><img src="docs/screenshots/home-service-booking.jpg" alt="A new plumbing request with Accept and Decline buttons"><br><b>Home-service company</b><br>Accept a request with a visit time and send a registered worker. The address and phone number appear only after accepting.</td>
-    <td width="33%" valign="top"><img src="docs/screenshots/sponsor-results.jpg" alt="A sponsored campaign showing where its budget goes, with results hidden until 10 residents take part"><br><b>Sponsor</b><br>See where every ringgit of a campaign goes. Results stay hidden until at least 10 residents take part, and are totals only.</td>
+    <td width="33%" valign="top"><img src="docs/screenshots/sponsor-results.jpg" alt="Results of a finished sponsored campaign: where its budget went, and totals for the residents who took part"><br><b>Sponsor</b><br>See where every ringgit of a campaign went and what it achieved. Results are totals only, and stay hidden until at least 10 residents take part.</td>
   </tr>
 </table>
 
@@ -106,6 +106,10 @@ and ties it to a single rule:
   <tr>
     <td width="50%" valign="top"><img src="docs/screenshots/reward-float.jpg" alt="Float check showing that the float holds exactly what it owes"><br><b>Township admin: Reward float</b><br>The money held must equal everything owed, to the sen. If it ever does not, points pause by themselves.</td>
     <td width="50%" valign="top"><img src="docs/screenshots/hq-rules.jpg" alt="Programme rules: points per ringgit, limits and expiry"><br><b>SDP HQ admin: Rules</b><br>Earning, spending and expiry rules. Only HQ can change them, and every change is logged.</td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/screenshots/audit-trail.jpg" alt="Audit trail listing who did what and when, with the details in plain words"><br><b>Admins: Audit trail</b><br>Who did what, when and why, in plain words. Entries cannot be edited.</td>
+    <td width="50%" valign="top"><img src="docs/screenshots/flood-events.jpg" alt="Past flood events with their peak, warning lead time, people warned and review"><br><b>Staff: Past flood events</b><br>How early each warning went out, how many people it reached, and whether it was a real flood.</td>
   </tr>
 </table>
 
@@ -228,7 +232,8 @@ Optional switches in `.env`:
 ## Demo accounts
 
 Every account uses the **same password** printed by `db:setup` (or your `SEED_DEMO_PASSWORD`).
-Every email ends in **`@demo.kita.test`**.
+Every email ends in **`@demo.kita.test`**. On the [live demo](https://simetown.onrender.com/login), the
+sign-in page has a **Try the demo** box: choose a role to fill in its account, then press Sign in.
 
 | Role | Sign in as | Who / what you'll see |
 | --- | --- | --- |
@@ -296,7 +301,7 @@ src/
     db/migrations/     52 SQL migrations
   shared/              domain words both sides use: roles, categories, session rules
 scripts/               migrate, seed, bootstrap, jobs, API docs, i18n audit
-tests/                 39 suites: one test per business rule, API, concurrency, i18n
+tests/                 41 suites: one test per business rule, API, concurrency, i18n
 docs/                  architecture, business rules, security, deployment, API, demo guide
 ```
 

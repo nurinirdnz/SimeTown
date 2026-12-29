@@ -43,7 +43,7 @@ function SiteCard({ site, machines, selected, onSelect, onRecycleHere }: {
           <span className="mt-1 inline-flex items-center gap-1 text-sm font-semibold text-brand-700">
             <MapPin className="size-4" aria-hidden /><Text>Show on map</Text></span>
         </span>
-        <Badge tone={open ? 'success' : 'neutral'}><Text>{open ? 'Open daily' : 'Coming soon'}</Text></Badge>
+        <Badge tone={open ? 'success' : 'neutral'} className="shrink-0"><Text>{open ? 'Open daily' : 'Coming soon'}</Text></Badge>
       </button>
       <p className="mt-3 text-[15px] text-ink-800"><Text>{site.location ?? 'Location coming soon'}</Text></p>
       {open ? (

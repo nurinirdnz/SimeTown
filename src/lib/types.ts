@@ -10,6 +10,10 @@ export interface Me {
   id: string;
   role: Role;
   email: string;
+  /** A demo sign-in every visitor of the public demo uses: its password, name, phone and address cannot be changed, and it cannot be deleted. */
+  sharedDemo: boolean;
+  /** The hosted demo site, where the programme's rules are fixed for every visitor. */
+  hostedDemo: boolean;
   fullName: string;
   phone: string | null;
   language: 'en' | 'ms';

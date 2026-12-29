@@ -79,9 +79,9 @@ export default async function SponsorshipPage() {
                 { value: 0, suffix: '', label: 'names shared with sponsors: grouped results only' },
                 { value: 3, suffix: '', label: 'sponsor tiers, one brand per category at the top' },
               ].map((stat) => (
-                <div key={stat.label} className="rounded-2xl border border-white/12 bg-white/[0.06] p-4 backdrop-blur-xl">
+                <div key={stat.label} className="rounded-2xl border border-white/12 bg-white/[0.06] p-3 backdrop-blur-xl sm:p-4">
                   <dt className="sr-only"><Text>{stat.label}</Text></dt>
-                  <dd className="font-display text-3xl font-bold text-gold-300"><CountUp value={stat.value} />{stat.suffix}</dd>
+                  <dd className="font-display text-2xl font-bold text-gold-300 sm:text-3xl"><CountUp value={stat.value} />{stat.suffix}</dd>
                   <dd aria-hidden className="mt-2 text-xs leading-snug text-white/70"><Text>{stat.label}</Text></dd>
                 </div>
               ))}
@@ -160,7 +160,7 @@ export default async function SponsorshipPage() {
               <h2 className="mt-3 max-w-2xl text-3xl font-bold leading-tight tracking-tight sm:text-4xl"><Text>A tier for every size of business</Text></h2>
               <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-ink-600"><Text>Tier fees are separate from challenge budgets, which go into each challenge’s own locked pool.</Text></p>
             </Reveal>
-            <div className="mt-10 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            <div className="mt-10 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
               {PUBLIC_SPONSOR_TIERS.map((tier, i) => {
                 const info = SPONSOR_TIER_INFO[tier];
                 const top = PENERAJU_TIERS.includes(tier);
@@ -170,7 +170,7 @@ export default async function SponsorshipPage() {
                       {top && <span className="absolute right-5 top-5 rounded-full bg-gold-300 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-brand-950"><Text>One per category</Text></span>}
                       <p className={`text-xs font-bold uppercase tracking-[0.18em] ${top ? 'text-gold-300' : 'text-brand-700'}`}>0{i + 1}</p>
                       <h3 className={`mt-2 text-xl font-bold ${top ? 'text-white' : ''}`}><Text>{info.label}</Text></h3>
-                      <p className={`mt-4 font-display text-3xl font-bold ${top ? 'text-white' : 'text-ink-900'}`}>{rm(info.feeSen)}{info.feeToSen ? `–${rm(info.feeToSen)}` : ''}<span className={`text-sm font-medium ${top ? 'text-white/70' : 'text-ink-500'}`}> <Text>a year</Text></span></p>
+                      <p className={`mt-4 font-display text-2xl font-bold sm:text-3xl ${top ? 'text-white' : 'text-ink-900'}`}>{rm(info.feeSen)}{info.feeToSen ? `–${rm(info.feeToSen)}` : ''}<span className={`text-sm font-medium ${top ? 'text-white/70' : 'text-ink-500'}`}> <Text>a year</Text></span></p>
                       <p className={`mt-1 text-sm ${top ? 'text-white/70' : 'text-ink-500'}`}><Text>{info.challenges === null ? 'Unlimited challenges' : info.challenges === 1 ? 'One challenge a year' : `${info.challenges} challenges a year`}</Text></p>
                       <ul className={`mt-5 flex-1 space-y-2.5 border-t pt-5 text-sm ${top ? 'border-white/15 text-white/85' : 'border-ink-100 text-ink-700'}`}>
                         {info.benefits.map((benefit) => (

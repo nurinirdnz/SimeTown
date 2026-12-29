@@ -11,6 +11,7 @@ import { Badge } from '@/components/ui/card';
 import { Modal } from '@/components/ui/dialog';
 import { Async } from '@/components/ui/feedback';
 import { Select, Textarea } from '@/components/ui/field';
+import { DemoNote } from '@/components/ui/demo-note';
 import { api } from '@/lib/api';
 import { formatDate, formatDateTime, timeAgo } from '@/lib/format';
 import { useAction, useApi } from '@/lib/hooks';
@@ -47,7 +48,7 @@ interface Detail {
   moderated_by_name: string | null;
   responders: { user_id: string; name: string; status: string; due_back: string | null; overdue: boolean }[];
   reports: { user_id: string; reporter_name: string; category: PostFlagCategory; reason: string | null; status: string; created_at: string }[];
-  author: { posts: number; removed: number; upheld_reports: number; suspension: { until: string; reason: string } | null };
+  author: { posts: number; removed: number; upheld_reports: number; shared_demo: boolean; suspension: { until: string; reason: string } | null };
 }
 
 type Decision = 'KEEP' | 'HIDE' | 'REMOVE';
@@ -204,7 +205,8 @@ function SuspendAuthor({ post, onChanged }: { post: Detail; onChanged: () => voi
         </Select>
         <Textarea label="Reason (they see this)" name="reason" maxLength={300} required error={suspend.fields.reason} />
       </div>
-      <Button size="sm" variant="danger" type="submit" pending={suspend.pending}><Text>Suspend</Text></Button>
+      <Button size="sm" variant="danger" type="submit" pending={suspend.pending} disabled={post.author.shared_demo}><Text>Suspend</Text></Button>
+      {post.author.shared_demo && <DemoNote kind="item" />}
     </form>
   );
 }

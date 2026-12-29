@@ -65,7 +65,7 @@ export function ParcelDesk() {
         <GuardhouseOverview />
         <CounterDropOffs />
         {/* The two counter jobs side by side, the same height, so neither leaves an empty gap. */}
-        <div className="grid gap-6 lg:grid-cols-2 lg:items-stretch">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:items-stretch">
           <GuardhouseHandover fill />
           <Card className="ops-panel">
             <CardHeader title="Log a parcel" description="A courier left a parcel with you. The household is told at once, with the shelf and their code." />

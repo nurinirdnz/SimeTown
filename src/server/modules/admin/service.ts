@@ -76,11 +76,12 @@ export async function listAudit(db: Db, actor: Actor, page: PageQuery & AuditFil
     actor.townshipId, since, page.actor ?? null, q ? likeTerm(q) : null,
     RULE_ACTIONS, RULE_ENTITIES, MONEY_ACTIONS, AREA_ENTITIES.MONEY, AREA_ENTITIES.PEOPLE, AREA_ENTITIES.PARCELS, AREA_ENTITIES.REPORTS, AREA_ENTITIES.PLACES,
   ];
+  // By time, then id. The cursor is the last entry's id, and its exact time is read back from the entry.
   const rows = await db.query<{ id: number }>(
     `${matched}
      SELECT id, action, entity_type, entity_id, detail, created_at, actor_name, actor_role, subject, area FROM matched
-      WHERE ($13::text IS NULL OR area = $13) AND ($14::bigint IS NULL OR ${oldest ? 'id > $14::bigint' : 'id < $14::bigint'})
-      ORDER BY id ${oldest ? 'ASC' : 'DESC'} LIMIT $15`,
+      WHERE ($13::text IS NULL OR area = $13) AND ($14::bigint IS NULL OR (created_at, id) ${oldest ? '>' : '<'} (SELECT l.created_at, l.id FROM audit_log l WHERE l.id = $14::bigint))
+      ORDER BY created_at ${oldest ? 'ASC, id ASC' : 'DESC, id DESC'} LIMIT $15`,
     [...params, page.area ?? null, afterId, page.limit + 1],
   );
   const result = toPage(rows, page.limit, (r) => ['', r.id]);

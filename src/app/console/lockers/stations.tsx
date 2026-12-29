@@ -11,6 +11,7 @@ import { ConfirmDialog, Modal } from '@/components/ui/dialog';
 import { Async, EmptyState, SkeletonList } from '@/components/ui/feedback';
 import { Checkbox, Input, Select } from '@/components/ui/field';
 import { FilterBar, FilterChips, FilterSegmented, FilterSummary, SearchField } from '@/components/ui/filter-bar';
+import { DemoNote, useHostedDemo } from '@/components/ui/demo-note';
 import { api } from '@/lib/api';
 import { formatDate, timeAgo } from '@/lib/format';
 import { useAction, useApi } from '@/lib/hooks';
@@ -37,6 +38,7 @@ interface Log {
 export function StationsTab() {
   const data = useApi<Overview>('/admin/lockers');
   const isAdmin = useIsAdmin();
+  const fixed = useHostedDemo();
   const [adding, setAdding] = useState(false);
   const [log, setLog] = useState<string | null>(null);
   const [doors, setDoors] = useState<string | null>(null);
@@ -83,9 +85,10 @@ export function StationsTab() {
                     {s.adapter === 'SIMULATED' ? (
                       <Button size="sm" variant="secondary" href={`/console/lockers/simulator?station=${s.id}`}><MonitorPlay className="size-4" aria-hidden /><Text>Simulator</Text></Button>
                     ) : isAdmin && (
-                      <Button size="sm" variant="ghost" onClick={() => void rotate.run(s.id)} pending={rotate.pending}><KeyRound className="size-4" aria-hidden /><Text>New device secret</Text></Button>
+                      <Button size="sm" variant="ghost" onClick={() => void rotate.run(s.id)} pending={rotate.pending} disabled={fixed}><KeyRound className="size-4" aria-hidden /><Text>New device secret</Text></Button>
                     )}
                     </div>
+                    {isAdmin && fixed && s.adapter !== 'SIMULATED' && <DemoNote kind="setting" />}
                   </div>
                 </Card>
               </li>

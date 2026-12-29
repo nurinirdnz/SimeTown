@@ -225,7 +225,7 @@ function Kiosks({ onPoster }: { onPoster: (poster: Poster) => void }) {
           list.length === 0 ? (
             <EmptyState title="No kiosks yet">{canSetUp && <Text>Add the first recycling kiosk above.</Text>}</EmptyState>
           ) : (
-            <div className="stagger-in grid gap-4 md:grid-cols-2">
+            <div className="stagger-in grid grid-cols-1 gap-4 md:grid-cols-2">
               {list.map((k) => (
                 <Card key={k.id} className="flex items-center justify-between gap-4 p-5">
                   <div className="min-w-0">
@@ -461,7 +461,7 @@ function Loops({ onPoster }: { onPoster: (poster: Poster) => void }) {
           ) : (
             <div className="space-y-8">
               <LoopsMap loops={list} focusId={focusId} focusKey={focusKey} onClear={() => setFocusId(null)} />
-              <div className="stagger-in grid gap-4 lg:grid-cols-2">
+              <div className="stagger-in grid grid-cols-1 gap-4 lg:grid-cols-2">
                 {list.filter((l) => l.active).map((loop) => (
                   <LoopCard key={loop.id} loop={loop} onPoster={onPoster} onView={() => viewOnMap(loop.id)} onToggle={canToggle ? () => setToggling(loop) : undefined} focused={focusId === loop.id} />
                 ))}
@@ -472,7 +472,7 @@ function Loops({ onPoster }: { onPoster: (poster: Poster) => void }) {
                     <h2 id="hidden-loops" className="text-base font-semibold text-ink-900"><Text>Hidden from residents</Text></h2>
                     <p className="text-sm text-ink-500"><Text>Kept for the record. Residents do not see these on Gerak, and their checkpoints cannot be scanned or tracked, so there are no posters to print.</Text></p>
                   </div>
-                  <div className="grid gap-4 lg:grid-cols-2">
+                  <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
                     {list.filter((l) => !l.active).map((loop) => (
                       <LoopCard key={loop.id} loop={loop} onPoster={onPoster} onView={() => viewOnMap(loop.id)} onToggle={canToggle ? () => setToggling(loop) : undefined} focused={focusId === loop.id} />
                     ))}
@@ -533,7 +533,7 @@ function Machines() {
         list.length === 0 ? (
           <EmptyState icon={Cpu} title="No kiosk bins yet"><Text>An admin puts a bin at a kiosk. Its signing key is made on the server and never shown here.</Text></EmptyState>
         ) : (
-          <div className="stagger-in grid gap-4 md:grid-cols-2">
+          <div className="stagger-in grid grid-cols-1 gap-4 md:grid-cols-2">
             {list.map((m) => (
               <Card key={m.id} className="p-5">
                 <div className="flex items-start justify-between gap-3">

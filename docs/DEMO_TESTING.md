@@ -52,10 +52,30 @@ npm run dev           # http://localhost:3000
 | Courier via company sign-in | staff no. `SPX-3001` | Lim Wei Jie, Shopee Express (simulated sign-in); `SPX-3002` (Rosli Osman) is refused by the company |
 | Township staff | `staff`, `staff2` | Ravi Kumar, Mei Chen |
 | Township admin | `admin`, `admin2` | Nurul Huda, Jason Lee (the second approver) |
-| SDP HQ admin | `hq` | Farah Aziz, all townships |
+| SDP HQ admin | `hq`, `hq2` | Farah Aziz, all townships; Azman Yusoff, who asked for a new admin account that waits for `hq` |
 
 Aisyah's member code is printed by `db:setup`, and shown in her wallet under **Show my code**.
 Kiosk, checkpoint and patrol codes are in the console under *Kiosks, trails & patrol points* (each has a poster).
+
+---
+
+## Already filled in
+
+`db:seed` also adds a history, so no main screen starts empty. Everything is made up, and money still balances to the sen.
+
+| Screen | What is there |
+| --- | --- |
+| Flood dashboard → Events and reports | A real flood in Elmina Gardens (warning, danger, help reached, all clear) and a false alarm, both reviewed |
+| Campaigns, and the sponsor's page | *Helping Hands Fortnight*, closed, with visible results because at least 10 residents took part |
+| Float & payments → Corrections | One waiting for a second admin, one approved, one rejected; weekly statements for `kafe` and `kemas` |
+| People | A rejected registration (Kelvin Ong), and an admin account waiting for a second HQ admin |
+| Assistant questions | Two to answer, one answered |
+| Komuniti | Two reported posts to review, one removed, one suspended resident (`arjun`, 90 days) |
+| Home service reports, and each company's bookings | Reports that are new, being checked and closed; open bookings for `plumber`, `aircon` and `kemas` |
+| Parcels → door requests | Locker doors that staff asked to open, for `admin` to decide |
+
+Two screens stay empty on purpose: **Priority help** fills only during a live flood alert (start one with the sensor test
+controls), and a courier **manager** has no deliveries of their own.
 
 ---
 

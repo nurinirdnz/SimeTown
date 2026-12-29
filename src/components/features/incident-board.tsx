@@ -162,7 +162,7 @@ export function IncidentBoard({ modules, showLapor = false, openRef, initialArea
               <CardHeader
                 title="Cases"
                 description="Select a case to view its history, update progress or assign someone."
-                action={<span className="text-right text-xs leading-5 text-ink-500">
+                action={<span className="text-xs leading-5 text-ink-500 sm:text-right">
                   <span className="block"><Text>{`${b.metrics.resolved_30d} resolved in the last 30 days`}</Text></span>
                   {!modules?.every((m) => COMMUNITY_MODULES.includes(m)) && <span className="block"><Text>{`${b.metrics.courierReferrals30d} sent to courier companies, not counted`}</Text></span>}
                 </span>}

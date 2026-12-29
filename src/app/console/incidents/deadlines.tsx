@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardHeader } from '@/components/ui/card';
 import { Async, SkeletonForm } from '@/components/ui/feedback';
 import { Checkbox, Input } from '@/components/ui/field';
+import { DemoNote, useHostedDemo } from '@/components/ui/demo-note';
 import { api } from '@/lib/api';
 import { useAction, useApi } from '@/lib/hooks';
 import type { Me } from '@/lib/types';
@@ -30,6 +31,7 @@ export function Deadlines() {
   const data = useApi<{ policy: Policy }>('/admin/incidents/policy');
   const me = useApi<Me>('/me');
   const isAdmin = me.data ? ADMINS.includes(me.data.role) : false;
+  const fixed = useHostedDemo();
   const save = useAction((body: Policy) => api.patch('/admin/incidents/policy', body), { success: 'Deadlines saved.', onSuccess: () => void data.mutate() });
   const run = useAction(() => api.post<{ unassignedEscalated: number; overdueEscalated: number; closed: number }>('/admin/incidents/run-checks'), {
     success: (r) => `Checked: ${r.unassignedEscalated + r.overdueEscalated} escalated, ${r.closed} closed.`,
@@ -77,10 +79,11 @@ export function Deadlines() {
           </Card>
           {isAdmin ? (
             <div className="flex flex-wrap gap-2">
-              <Button type="submit" pending={save.pending}><Text>Save deadlines</Text></Button>
+              <Button type="submit" pending={save.pending} disabled={fixed}><Text>Save deadlines</Text></Button>
               <Button type="button" variant="secondary" onClick={() => void run.run()} pending={run.pending}><PlayCircle className="size-4" aria-hidden /><Text>Run the deadline checks now</Text></Button>
             </div>
           ) : <p className="text-sm text-ink-500"><Text>Only a township admin can change the deadlines.</Text></p>}
+          {isAdmin && fixed && <DemoNote kind="setting" />}
           <p className="text-sm text-ink-500"><Text>The scheduler runs the deadline checks every 5 minutes (the “incidents” job); the button runs them at once, for a demonstration.</Text></p>
         </form>
       )}

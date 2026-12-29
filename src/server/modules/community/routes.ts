@@ -3,6 +3,7 @@ import { ADMINS, POST_FLAG_CATEGORIES, POST_STATUSES, POST_TYPES, STAFF } from '
 import { AppError } from '../../errors';
 import { pageQuery } from '../../http/pagination';
 import { emptyBody, route, zText } from '../../http/router';
+import { demoGuards } from '../../demo';
 import { readForm, readPhoto } from '../../http/uploads';
 import * as moderation from './moderation';
 import * as posts from './posts';
@@ -145,6 +146,7 @@ export const communityRoutes = [
   route({
     method: 'POST', path: '/admin/komuniti/suspensions/:userId', tag: TAG, summary: 'Suspend a resident from Komuniti for some days (replaces an earlier suspension)', auth: 'session', roles: ADMINS,
     body: z.object({ days: z.number().int().min(1).max(365), reason: zText(300, 3) }),
+    demoGuard: demoGuards.user,
     handler: (c) => moderation.suspendResident(c.db, c.actor, c.params.userId!, c.body, c.now),
   }),
   route({

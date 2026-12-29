@@ -12,6 +12,7 @@ import { Modal } from '@/components/ui/dialog';
 import { Async, EmptyState, SkeletonList } from '@/components/ui/feedback';
 import { Checkbox, Input, Select, Textarea } from '@/components/ui/field';
 import { FilterBar, FilterChips, FilterMenu, FilterSummary, SearchField } from '@/components/ui/filter-bar';
+import { DemoNote } from '@/components/ui/demo-note';
 import { api } from '@/lib/api';
 import { formatDate, formatDateTime, timeAgo } from '@/lib/format';
 import { useAction, useApi } from '@/lib/hooks';
@@ -59,6 +60,7 @@ interface Company {
   couriers_active: number;
   couriers_inactive: number;
   deliveries_30d: number;
+  shared_demo: boolean;
   history: { action: string; note: string | null; at: string; actor: string | null }[];
 }
 
@@ -213,16 +215,17 @@ export function CompaniesTab() {
                       <div className="space-y-3 border-t border-ink-100 pt-4">
                         <div className="flex flex-wrap gap-2">
                         {c.status !== 'ACTIVE' && c.status !== 'REVOKED' && <Button size="sm" onClick={() => setDeciding({ company: c, status: 'ACTIVE' })}><CheckCircle2 className="size-4" aria-hidden /><Text>Approve</Text></Button>}
-                        {c.status === 'ACTIVE' && <Button size="sm" variant="secondary" onClick={() => setDeciding({ company: c, status: 'ACTIVE' })}><Text>Terms</Text></Button>}
-                        {c.status && <Button size="sm" variant="secondary" onClick={() => setStations(c)}><Warehouse className="size-4" aria-hidden /><Text>Stations</Text></Button>}
+                        {c.status === 'ACTIVE' && <Button size="sm" variant="secondary" disabled={c.shared_demo} onClick={() => setDeciding({ company: c, status: 'ACTIVE' })}><Text>Terms</Text></Button>}
+                        {c.status && <Button size="sm" variant="secondary" disabled={c.shared_demo} onClick={() => setStations(c)}><Warehouse className="size-4" aria-hidden /><Text>Stations</Text></Button>}
                         {c.status === 'ACTIVE' && c.auth_method !== 'MANUAL' && <Button size="sm" variant="secondary" onClick={() => setInviting(c)}><UserPlus className="size-4" aria-hidden /><Text>Add representative</Text></Button>}
                         <Button size="sm" variant="secondary" onClick={() => setIntegration(c)}><Plug className="size-4" aria-hidden /><Text>Integration</Text></Button>
                         </div>
+                        {c.shared_demo && <DemoNote kind="item" />}
                         {((c.status && c.status !== 'REVOKED') || c.provider_mode === 'SIMULATED') && <details className="rounded-lg border border-ink-100 bg-ink-50/50 p-3">
                           <summary className="cursor-pointer text-sm font-semibold text-ink-600"><Text>Access controls & demo tools</Text></summary>
                           <div className="mt-3 flex flex-wrap gap-2">
-                            {c.status === 'ACTIVE' && <Button size="sm" variant="secondary" onClick={() => setDeciding({ company: c, status: 'SUSPENDED' })}><ShieldOff className="size-4" aria-hidden /><Text>Suspend</Text></Button>}
-                            {c.status && c.status !== 'REVOKED' && <Button size="sm" variant="danger" onClick={() => setDeciding({ company: c, status: 'REVOKED' })}><XCircle className="size-4" aria-hidden /><Text>Revoke</Text></Button>}
+                            {c.status === 'ACTIVE' && <Button size="sm" variant="secondary" disabled={c.shared_demo} onClick={() => setDeciding({ company: c, status: 'SUSPENDED' })}><ShieldOff className="size-4" aria-hidden /><Text>Suspend</Text></Button>}
+                            {c.status && c.status !== 'REVOKED' && <Button size="sm" variant="danger" disabled={c.shared_demo} onClick={() => setDeciding({ company: c, status: 'REVOKED' })}><XCircle className="size-4" aria-hidden /><Text>Revoke</Text></Button>}
                             {c.provider_mode === 'SIMULATED' && <Button size="sm" variant="secondary" onClick={() => void outage.run(c.id, !c.sim_outage)} disabled={outage.pending}><Text>{c.sim_outage ? 'Bring simulated system back' : 'Simulate an outage'}</Text></Button>}
                           </div>
                         </details>}
@@ -235,7 +238,7 @@ export function CompaniesTab() {
                       {c.managers.map((m) => (
                         <span key={m.userId} className="inline-flex items-center gap-1 rounded-full bg-ink-50 px-2.5 py-0.5">
                           {m.fullName}{m.status !== 'ACTIVE' && <> · <Text>removed</Text></>}
-                          {isAdmin && m.status === 'ACTIVE' && <LocalizedButton type="button" className="text-ink-500 hover:text-accent-700" onClick={() => void removeRep.run(c.id, m.userId)} aria-label={`Remove ${m.fullName}`}>×</LocalizedButton>}
+                          {isAdmin && m.status === 'ACTIVE' && <LocalizedButton type="button" className="text-ink-500 hover:text-accent-700 disabled:pointer-events-none disabled:opacity-50" disabled={/[@.]demo\.kita\.test$/i.test(m.email) && c.shared_demo} onClick={() => void removeRep.run(c.id, m.userId)} aria-label={`Remove ${m.fullName}`}>×</LocalizedButton>}
                         </span>
                       ))}
                     </p>
@@ -365,7 +368,8 @@ function Integration({ company, onClose, onDone }: { company: Company; onClose: 
     onSuccess: onDone,
   });
   return (
-    <Modal open onClose={onClose} title={`${company.name}: integration`} wide description="No courier company’s real system is connected unless it has agreed to integrate and its credentials are in the server’s settings." footer={isAdmin ? <><Button variant="secondary" onClick={onClose}><Text>Cancel</Text></Button><Button onClick={() => void save.run()} pending={save.pending}><Text>Save</Text></Button></> : undefined}>
+    <Modal open onClose={onClose} title={`${company.name}: integration`} wide description="No courier company’s real system is connected unless it has agreed to integrate and its credentials are in the server’s settings." footer={isAdmin ? <><Button variant="secondary" onClick={onClose}><Text>Cancel</Text></Button><Button onClick={() => void save.run()} pending={save.pending} disabled={company.shared_demo}><Text>Save</Text></Button></> : undefined}>
+      {isAdmin && company.shared_demo && <DemoNote kind="item" className="mb-4" />}
       <CourierConnectionDetails companyId={company.id} />
       <div className="grid gap-4 sm:grid-cols-2"><IntegrationFields value={value} onChange={setValue} /></div>
       <div className="mt-6 space-y-3 border-t border-ink-100 pt-5">

@@ -93,7 +93,7 @@ export default function RequestsPage() {
                   const l = lines(item);
                   return (
                     <li key={`${item.kind}:${item.id}`}>
-                      <Link href={item.link} className="lift flex items-start gap-4 rounded-lg border border-ink-200 bg-white p-5 shadow-xs">
+                      <Link href={item.link} className="lift flex items-start gap-3 rounded-lg border border-ink-200 bg-white p-4 shadow-xs sm:gap-4 sm:p-5">
                         <span className={item.open ? 'grid size-10 shrink-0 place-items-center rounded-full bg-brand-50 text-brand-700' : 'grid size-10 shrink-0 place-items-center rounded-full bg-ink-100 text-ink-500'}>
                           <Icon className="size-5" aria-hidden />
                         </span>
@@ -104,12 +104,14 @@ export default function RequestsPage() {
                             {item.kind === 'REPORT' && !item.mine && <Badge tone="neutral"><Text>Following</Text></Badge>}
                             {item.kind === 'REPORT' && <AffectedBadge affected={item.affected} />}
                           </span>
+                          {/* On phones the time sits here, so the text below gets the full width of the card. */}
+                          <span className="block text-xs text-ink-500 sm:hidden"><Text>{timeAgo(item.at)}</Text></span>
                           {item.kind === 'REPORT' && <span className="block text-sm text-ink-500">{item.place}</span>}
                           <span className="mt-1 block text-[15px] text-ink-800"><Text>{l.now}</Text></span>
                           {l.next && <span className="block text-sm text-ink-500"><Text>{l.next}</Text></span>}
                         </span>
                         <span className="flex shrink-0 flex-col items-end gap-2 text-xs text-ink-500">
-                          <Text>{timeAgo(item.at)}</Text>
+                          <span className="hidden sm:inline"><Text>{timeAgo(item.at)}</Text></span>
                           <ChevronRight className="size-4" aria-hidden />
                         </span>
                       </Link>

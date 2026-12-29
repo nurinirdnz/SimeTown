@@ -6,6 +6,7 @@ import { redirect } from 'next/navigation';
 import { AuthFrame, LoginForm } from '@/components/features/auth';
 import { CourierSignIn } from '@/components/features/courier-sso';
 import { currentActor } from '@/server/auth/guard';
+import { publicDemoPassword } from '@/server/demo';
 import { ROLE_HOME } from '@/shared/domain';
 
 export const metadata: Metadata = { title: 'Sign in' };
@@ -23,6 +24,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         ? 'Your sign-in has ended. Please sign in again.'
         : null;
   const ssoError = sso === 'failed' ? (message?.slice(0, 200) || 'The sign-in could not be completed.') : sso === 'cancelled' ? 'The sign-in was cancelled.' : null;
+  const demoPassword = publicDemoPassword();
   return (
     <AuthFrame
       title="Welcome back"
@@ -39,7 +41,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
       }
     >
       {ended && <p role="status" className="mb-5 rounded-lg border border-gold-300 bg-gold-50 px-4 py-3 text-sm text-gold-700"><Text>{ended}</Text></p>}
-      <LoginForm next={next} />
+      <LoginForm next={next} demoPassword={demoPassword} />
       <CourierSignIn next={next} error={ssoError} />
     </AuthFrame>
   );

@@ -178,9 +178,9 @@ function LockerParcelList({ view, children }: { view: 'doors' | 'guardhouse'; ch
       {live.length === 0 && completed.length === 0 ? (
         <EmptyState icon={Package} title="Nothing in your locker"><Text>When a courier puts a parcel in your home’s locker door, you are told at once and the code appears here.</Text></EmptyState>
       ) : live.length === 0 && <p className="text-[15px] text-ink-600"><Text>Nothing in your locker right now.</Text></p>}
-      {/* One column beside the How to collect guide; two only on very wide screens. */}
+      {/* One column beside the How to collect guide. Very wide screens pair the cards; one without a partner takes the full width. */}
       <div className="stagger-in grid gap-4 2xl:grid-cols-2">
-        {live.map((p) => <div key={p.id} id={`parcel-${p.id}`} className={`scroll-mt-20 rounded-xl ${parcelId === p.id ? 'ring-2 ring-brand-400' : ''}`}><LockerCard parcel={p} policy={data.policy} atStation={station} onChange={() => void mine.mutate()} /></div>)}
+        {live.map((p) => <div key={p.id} id={`parcel-${p.id}`} className={cn('scroll-mt-20 rounded-xl 2xl:last:odd:col-span-2', parcelId === p.id && 'ring-2 ring-brand-400')}><LockerCard parcel={p} policy={data.policy} atStation={station} onChange={() => void mine.mutate()} /></div>)}
       </div>
       {done.length > 0 && (
         <Card>
@@ -270,6 +270,19 @@ function LockerCard({ parcel: p, policy, atStation, onChange }: { parcel: Locker
   });
   const inLocker = ['READY_FOR_COLLECTION', 'OVERDUE', 'RELOCATION_PENDING'].includes(p.state);
   const atCounter = p.state === 'RELOCATED_TO_STORAGE' || p.state === 'RETURN_PENDING';
+  const pickupCode = p.pin && p.qr && (
+    <div className="flex flex-wrap items-center gap-5">
+      <QrCode value={p.qr} size={124} label="Pickup QR code" />
+      <div className="min-w-0 flex-1 basis-36">
+        <p className="text-xs font-semibold uppercase tracking-wide text-ink-500"><Text>{atCounter ? 'Show to the guard' : 'Locker PIN'}</Text></p>
+        <p className="parcel-code text-3xl font-bold text-ink-900">{p.pin}</p>
+        <p className="mt-1 max-w-56 text-xs text-ink-500"><Text>{atCounter ? 'The guard checks this code and your ID.' : 'Type it on the locker keypad or show the QR code. It works once.'}</Text></p>
+        {p.canRenewCode && <Button size="sm" variant="ghost" className="mt-1 -ml-3" onClick={() => setRenewOpen(true)}><RefreshCw className="size-4" aria-hidden /><Text>Get a new code</Text></Button>}
+      </div>
+    </div>
+  );
+  // In a wide card, what to do sits beside where the parcel is; in a narrow one it follows below.
+  const hasActions = inLocker || p.state === 'COLLECTION_IN_PROGRESS' || (atCounter && Boolean(pickupCode));
 
   return (
     <Card className="h-full overflow-hidden">
@@ -283,86 +296,82 @@ function LockerCard({ parcel: p, policy, atStation, onChange }: { parcel: Locker
           <Badge tone={TONE[p.state] ?? 'neutral'}><Text>{atCounter && p.state === 'RELOCATED_TO_STORAGE' ? 'At the guardhouse' : inLocker ? 'In your locker' : PARCEL_STATE_LABELS[p.state]}</Text></Badge>
         </div>
       </div>
-      <div className="space-y-4 p-5">
-        {atCounter && p.counter ? (
-          <div className="space-y-2 rounded-lg bg-gold-50 p-4 text-[15px] text-ink-800">
-            <p className="flex items-center gap-2 font-semibold text-gold-700"><Store className="size-4" aria-hidden /><Text>{`At ${p.counter.name}`}</Text></p>
-            {p.reason && <p className="text-sm"><Text>{p.reason}</Text></p>}
-            <p className="text-sm"><Text>{p.counter.location}</Text> · <span className={cn('font-semibold', p.counter.open ? 'text-success-700' : 'text-ink-700')}><Text>{p.counter.open ? 'Open now' : 'Closed now'}</Text></span> · <Text>{`Open ${formatHour(p.counter.openFromHour)} to ${formatHour(p.counter.openToHour)}`}</Text></p>
-            <p className="text-sm"><Text>{p.counter.instructions}</Text></p>
-            {p.state === 'RETURN_PENDING' && <p className="text-sm font-semibold text-accent-700"><Text>It is due to go back to the courier. Collect it before they take it.</Text></p>}
-          </div>
-        ) : (
-          <p className="flex items-start gap-2 text-[15px] text-ink-800">
-            <MapPin className="mt-0.5 size-4 shrink-0 text-ink-400" aria-hidden />
-            <span><strong>{p.station.name}</strong>{p.compartment && <> · <Text>{`door ${p.compartment}`}</Text></>}<br /><span className="text-sm text-ink-500">{p.station.location} · <Text>open 24 hours</Text></span></span>
-          </p>
-        )}
-        {p.readyAt && (inLocker || atCounter) && (
-          <p className={cn('inline-flex flex-wrap items-center gap-1.5 text-sm font-semibold', atCounter && p.overdue ? 'text-warning-700' : 'text-ink-700')}>
-            <Clock className="size-4" aria-hidden />
-            <Text>{p.days === 0 ? 'Under a day' : atCounter ? `${dayCount(p.days)} uncollected` : `Waiting ${dayCount(p.days)}`}</Text>
-            <span className="font-normal text-ink-500"> · <Text>{`since ${formatDateTime(p.readyAt)}`}</Text></span>
-          </p>
-        )}
-        {atCounter && p.state === 'RELOCATED_TO_STORAGE' && (
-          <p className="text-sm text-ink-600"><Text>{p.overdue
-            ? 'Please collect it soon: the guardhouse keeps it for you, and you are reminded once a week. The days it waits are kept in your parcel record.'
-            : `It stays here until you collect it. After ${dayCount(policy.overdueAfterDays)} it is marked overdue and you are reminded once a week.`}</Text></p>
-        )}
-
-        {p.pin && p.qr && (
-          <div className="flex flex-wrap items-center gap-5">
-            <QrCode value={p.qr} size={124} label="Pickup QR code" />
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-ink-500"><Text>{atCounter ? 'Show to the guard' : 'Locker PIN'}</Text></p>
-              <p className="parcel-code text-3xl font-bold text-ink-900">{p.pin}</p>
-              <p className="mt-1 max-w-56 text-xs text-ink-500"><Text>{atCounter ? 'The guard checks this code and your ID.' : 'Type it on the locker keypad or show the QR code. It works once.'}</Text></p>
-              {p.canRenewCode && <Button size="sm" variant="ghost" className="mt-1 -ml-3" onClick={() => setRenewOpen(true)}><RefreshCw className="size-4" aria-hidden /><Text>Get a new code</Text></Button>}
-            </div>
-          </div>
-        )}
-
-        {inLocker && p.keypad?.locked && (
-          <div className="space-y-2 rounded-lg bg-warning-50 p-4" role="status">
-            <p className="flex items-center gap-2 font-semibold text-warning-700"><LockKeyhole className="size-4" aria-hidden /><Text>The keypad at this locker is locked for safety</Text></p>
-            <p className="text-sm text-ink-700"><Text>Too many wrong codes were typed there. You can still open your door below with the station code.</Text></p>
-            {p.keypad.staffTold ? (
-              <p className="flex items-center gap-2 text-sm font-semibold text-ink-800"><CheckCircle2 className="size-4 text-success-700" aria-hidden /><Text>Staff have been told and will unlock it.</Text></p>
+      <div className="@container">
+        <div className={cn('grid items-start gap-x-8 gap-y-4 p-5', hasActions && '@2xl:grid-cols-2')}>
+          <div className="min-w-0 space-y-4">
+            {atCounter && p.counter ? (
+              <div className="space-y-2 rounded-lg bg-gold-50 p-4 text-[15px] text-ink-800">
+                <p className="flex items-center gap-2 font-semibold text-gold-700"><Store className="size-4" aria-hidden /><Text>{`At ${p.counter.name}`}</Text></p>
+                {p.reason && <p className="text-sm"><Text>{p.reason}</Text></p>}
+                <p className="text-sm"><Text>{p.counter.location}</Text> · <span className={cn('font-semibold', p.counter.open ? 'text-success-700' : 'text-ink-700')}><Text>{p.counter.open ? 'Open now' : 'Closed now'}</Text></span> · <Text>{`Open ${formatHour(p.counter.openFromHour)} to ${formatHour(p.counter.openToHour)}`}</Text></p>
+                <p className="text-sm"><Text>{p.counter.instructions}</Text></p>
+                {p.state === 'RETURN_PENDING' && <p className="text-sm font-semibold text-accent-700"><Text>It is due to go back to the courier. Collect it before they take it.</Text></p>}
+              </div>
             ) : (
-              <Button size="sm" variant="secondary" onClick={() => void askHelp.run()} pending={askHelp.pending}><BellRing className="size-4" aria-hidden /><Text>Ask staff to unlock it</Text></Button>
+              <p className="flex items-start gap-2 text-[15px] text-ink-800">
+                <MapPin className="mt-0.5 size-4 shrink-0 text-ink-400" aria-hidden />
+                <span><strong>{p.station.name}</strong>{p.compartment && <> · <Text>{`door ${p.compartment}`}</Text></>}<br /><span className="text-sm text-ink-500">{p.station.location} · <Text>open 24 hours</Text></span></span>
+              </p>
             )}
+            {p.readyAt && (inLocker || atCounter) && (
+              <p className={cn('inline-flex flex-wrap items-center gap-1.5 text-sm font-semibold', atCounter && p.overdue ? 'text-warning-700' : 'text-ink-700')}>
+                <Clock className="size-4" aria-hidden />
+                <Text>{p.days === 0 ? 'Under a day' : atCounter ? `${dayCount(p.days)} uncollected` : `Waiting ${dayCount(p.days)}`}</Text>
+                <span className="font-normal text-ink-500"> · <Text>{`since ${formatDateTime(p.readyAt)}`}</Text></span>
+              </p>
+            )}
+            {atCounter && p.state === 'RELOCATED_TO_STORAGE' && (
+              <p className="text-sm text-ink-600"><Text>{p.overdue
+                ? 'Please collect it soon: the guardhouse keeps it for you, and you are reminded once a week. The days it waits are kept in your parcel record.'
+                : `It stays here until you collect it. After ${dayCount(policy.overdueAfterDays)} it is marked overdue and you are reminded once a week.`}</Text></p>
+            )}
+
+            {!atCounter && pickupCode}
           </div>
-        )}
-        {inLocker && (
-          <div className="space-y-2 rounded-lg border border-ink-200 p-4">
-            <p className="text-sm font-semibold text-ink-900"><Text>At the locker? Open the door from here</Text></p>
-            <div className="flex flex-wrap items-end gap-2">
-              <Input label="Station code (under its QR code)" value={code} onChange={(event) => setCode(event.target.value.toUpperCase())} maxLength={12} autoComplete="off" className="min-w-0 flex-1 basis-40" />
-              <Button onClick={() => void open.run()} pending={open.pending} disabled={code.trim().length < 6}><DoorOpen className="size-4" aria-hidden /><Text>Open my door</Text></Button>
-            </div>
-          </div>
-        )}
-        {p.state === 'COLLECTION_IN_PROGRESS' && (
-          <div className="space-y-2 rounded-lg bg-brand-50 p-4">
-            <p className="font-semibold text-brand-800"><Text>{`Door ${p.compartment} is open. Take your parcel and shut the door.`}</Text></p>
-            {p.simulated && !p.needsConfirmation && (
-              <div className="flex flex-wrap gap-2">
-                <span className="w-full text-xs font-semibold uppercase tracking-wide text-ink-500"><Text>Simulated station</Text></span>
-                <Button size="sm" onClick={() => void close.run(false)} pending={close.pending}><Text>Take it and shut the door</Text></Button>
-                <Button size="sm" variant="secondary" onClick={() => void close.run(true)} disabled={close.pending}><Text>Shut it with the parcel still inside</Text></Button>
+          <div className="min-w-0 space-y-4 empty:hidden">
+            {atCounter && pickupCode}
+            {inLocker && p.keypad?.locked && (
+              <div className="space-y-2 rounded-lg bg-warning-50 p-4" role="status">
+                <p className="flex items-center gap-2 font-semibold text-warning-700"><LockKeyhole className="size-4" aria-hidden /><Text>The keypad at this locker is locked for safety</Text></p>
+                <p className="text-sm text-ink-700"><Text>Too many wrong codes were typed there. You can still open your door below with the station code.</Text></p>
+                {p.keypad.staffTold ? (
+                  <p className="flex items-center gap-2 text-sm font-semibold text-ink-800"><CheckCircle2 className="size-4 text-success-700" aria-hidden /><Text>Staff have been told and will unlock it.</Text></p>
+                ) : (
+                  <Button size="sm" variant="secondary" onClick={() => void askHelp.run()} pending={askHelp.pending}><BellRing className="size-4" aria-hidden /><Text>Ask staff to unlock it</Text></Button>
+                )}
               </div>
             )}
-            {p.needsConfirmation && <Button size="sm" onClick={() => void confirm.run()} pending={confirm.pending}><Text>I have my parcel and the door is shut</Text></Button>}
+            {inLocker && (
+              <div className="space-y-2 rounded-lg border border-ink-200 p-4">
+                <p className="text-sm font-semibold text-ink-900"><Text>At the locker? Open the door from here</Text></p>
+                <div className="flex flex-wrap items-end gap-2">
+                  <Input label="Station code (under its QR code)" value={code} onChange={(event) => setCode(event.target.value.toUpperCase())} maxLength={12} autoComplete="off" className="min-w-0 flex-1 basis-40" />
+                  <Button onClick={() => void open.run()} pending={open.pending} disabled={code.trim().length < 6}><DoorOpen className="size-4" aria-hidden /><Text>Open my door</Text></Button>
+                </div>
+              </div>
+            )}
+            {p.state === 'COLLECTION_IN_PROGRESS' && (
+              <div className="space-y-2 rounded-lg bg-brand-50 p-4">
+                <p className="font-semibold text-brand-800"><Text>{`Door ${p.compartment} is open. Take your parcel and shut the door.`}</Text></p>
+                {p.simulated && !p.needsConfirmation && (
+                  <div className="flex flex-wrap gap-2">
+                    <span className="w-full text-xs font-semibold uppercase tracking-wide text-ink-500"><Text>Simulated station</Text></span>
+                    <Button size="sm" onClick={() => void close.run(false)} pending={close.pending}><Text>Take it and shut the door</Text></Button>
+                    <Button size="sm" variant="secondary" onClick={() => void close.run(true)} disabled={close.pending}><Text>Shut it with the parcel still inside</Text></Button>
+                  </div>
+                )}
+                {p.needsConfirmation && <Button size="sm" onClick={() => void confirm.run()} pending={confirm.pending}><Text>I have my parcel and the door is shut</Text></Button>}
+              </div>
+            )}
+            {p.canReportLive && (
+              p.reported
+                ? <Badge tone="warning"><Text>Reported to the township office</Text></Badge>
+                : <Button size="sm" variant="ghost" onClick={() => setReporting(true)}><Flag className="size-4" aria-hidden /><Text>Report a problem</Text></Button>
+            )}
           </div>
-        )}
-        {p.canReportLive && (
-          p.reported
-            ? <Badge tone="warning"><Text>Reported to the township office</Text></Badge>
-            : <Button size="sm" variant="ghost" onClick={() => setReporting(true)}><Flag className="size-4" aria-hidden /><Text>Report a problem</Text></Button>
-        )}
-        <ReportProblemDialog open={reporting} onClose={() => setReporting(false)} context="LOCKER_WAITING" lockerParcelId={p.id} subtitle={`${p.company} · ${p.trackingNo}`} onFiled={onChange} />
+        </div>
       </div>
+      <ReportProblemDialog open={reporting} onClose={() => setReporting(false)} context="LOCKER_WAITING" lockerParcelId={p.id} subtitle={`${p.company} · ${p.trackingNo}`} onFiled={onChange} />
       <ConfirmDialog
         open={renewOpen}
         onClose={() => setRenewOpen(false)}

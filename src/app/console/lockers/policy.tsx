@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Badge, Card, CardHeader } from '@/components/ui/card';
 import { Async, SkeletonForm } from '@/components/ui/feedback';
 import { Checkbox, Input } from '@/components/ui/field';
+import { DemoNote, useHostedDemo } from '@/components/ui/demo-note';
 import { api } from '@/lib/api';
 import { useAction, useApi } from '@/lib/hooks';
 import { useIsAdmin } from './overview';
@@ -36,6 +37,7 @@ interface Policy {
 export function PolicyTab() {
   const policy = useApi<Policy>('/admin/lockers/policy');
   const isAdmin = useIsAdmin();
+  const fixed = useHostedDemo();
   const save = useAction((body: Policy) => api.patch('/admin/lockers/policy', body), { success: 'Reminder timings saved.', onSuccess: () => void policy.mutate() });
   return (
     <Async state={policy} skeleton={<SkeletonForm />}>
@@ -55,7 +57,7 @@ export function PolicyTab() {
         };
         return (
           <form method="post" onSubmit={submit} className="space-y-6" noValidate>
-            <fieldset disabled={!isAdmin} className="space-y-6">
+            <fieldset disabled={!isAdmin || fixed} className="space-y-6">
               <Card>
                 <CardHeader title="Parcels in a home’s own door" description="The door belongs to the home, so the parcel waits as long as it needs to. It is never overdue and never moved." />
                 <div className="grid gap-4 p-5 sm:grid-cols-3">
@@ -88,7 +90,8 @@ export function PolicyTab() {
             </fieldset>
             <PlannedCharge />
             <PlannedImprovements />
-            {isAdmin ? <Button type="submit" pending={save.pending}><Text>Save reminder timings</Text></Button> : <p className="text-sm text-ink-500"><Text>Only a township admin can change these timings.</Text></p>}
+            {isAdmin ? <Button type="submit" pending={save.pending} disabled={fixed}><Text>Save reminder timings</Text></Button> : <p className="text-sm text-ink-500"><Text>Only a township admin can change these timings.</Text></p>}
+            {isAdmin && fixed && <DemoNote kind="setting" />}
           </form>
         );
       }}

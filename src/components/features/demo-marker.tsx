@@ -12,7 +12,7 @@ import { isSignedInFrame } from '@/lib/navigate';
 /**
  * The one marker of the demo environment, in place of explanations on every
  * screen: a small chip that opens a short note. It sits above the phone's bottom
- * bar in the signed-in app.
+ * bar in the signed-in app, and beside the sidebar on larger screens so the person's name stays visible.
  */
 export function DemoMarker() {
   const pathname = usePathname();
@@ -35,7 +35,7 @@ export function DemoMarker() {
   const signedArea = isSignedInFrame(pathname);
 
   return (
-    <div ref={ref} className={cn('no-print fixed left-3 z-[60] sm:left-4', signedArea ? 'bottom-[5.25rem] lg:bottom-4' : 'bottom-4')}>
+    <div ref={ref} className={cn('no-print fixed z-[60]', signedArea ? 'bottom-[5.25rem] left-3 sm:left-4 md:bottom-4 md:left-24 lg:left-[17rem]' : 'bottom-4 left-3 sm:left-4')}>
       {open && (
         <div role="dialog" aria-labelledby="demo-marker-title" className="demo-pop absolute bottom-full left-0 mb-2 w-72 rounded-2xl border border-ink-200 bg-white p-4 text-sm text-ink-700 shadow-lg">
           <div className="flex items-start justify-between gap-3">

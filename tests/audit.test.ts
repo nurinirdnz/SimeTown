@@ -11,7 +11,7 @@ let w: World;
 let other: World;
 let handle: (req: Request) => Promise<Response>;
 
-interface Entry { id: number; action: string; area: string | null; actor_name: string | null }
+interface Entry { id: number; created_at: string; action: string; area: string | null; actor_name: string | null }
 interface AuditPage { items: Entry[]; nextCursor: string | null; counts?: Record<string, number> }
 
 async function get(actor: Actor, query = '') {
@@ -85,15 +85,19 @@ describe('audit trail search and filters', () => {
   it('pages through every entry exactly once, newest or oldest first', async () => {
     for (const sort of ['NEWEST', 'OLDEST']) {
       const ids: number[] = [];
+      const times: number[] = [];
       let cursor: string | null = null;
       do {
         const page: AuditPage = (await get(w.admin, `?limit=2&sort=${sort}${cursor ? `&cursor=${cursor}` : ''}`)).data;
         if (cursor) expect(page.counts).toBeUndefined();
         ids.push(...page.items.map((e) => Number(e.id)));
+        times.push(...page.items.map((e) => new Date(e.created_at).getTime()));
         cursor = page.nextCursor;
       } while (cursor);
       expect(ids).toHaveLength(5);
-      expect(ids).toEqual([...ids].sort((a, b) => (sort === 'OLDEST' ? a - b : b - a)));
+      expect(new Set(ids).size).toBe(5);
+      // By when it happened, not by the order the entries were written.
+      expect(times).toEqual([...times].sort((a, b) => (sort === 'OLDEST' ? a - b : b - a)));
     }
   });
 

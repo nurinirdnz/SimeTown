@@ -259,7 +259,7 @@ export default function AssistantPage() {
                   </details>
                 )}
                 {m.from !== 'me' && (
-                  <LocalizedButton type="button" onClick={() => speak(m.text, lang)} className="mt-1 flex items-center gap-1 text-xs text-ink-600 hover:text-ink-900" aria-label="Read this aloud">
+                  <LocalizedButton type="button" onClick={() => speak(m.text, lang)} className="mt-1 flex min-h-8 items-center gap-1 text-xs in-data-akses-view:min-h-10 text-ink-600 hover:text-ink-900" aria-label="Read this aloud">
                     <Volume2 className="size-3.5" aria-hidden /><Text> Read aloud</Text></LocalizedButton>
                 )}
               </div>

@@ -4,6 +4,7 @@ import { FIELD_MESSAGES } from '@/shared/validation';
 import { townshipOf } from '../../auth/actor';
 import { pageQuery } from '../../http/pagination';
 import { emptyBody, route, zAcceptTerms, zChoice, zEmail, zFullName, zId, zPassword, zPhone, zPostcode, zSen, zState, zText } from '../../http/router';
+import { demoGuards } from '../../demo';
 import { recordMerchantDeposit } from '../ledger/finance';
 import * as admin from './admin';
 import * as merchant from './service';
@@ -24,6 +25,7 @@ export const merchantRoutes = [
   route({
     method: 'PATCH', path: '/merchant/profile', tag: 'SimeTown Merchant', summary: "Update the shop's business address", auth: 'session', roles: ['MERCHANT'],
     body: z.object({ addressLine: zText(160, 5), postcode: zPostcode, city: zText(60, 2), state: zState }),
+    demoGuard: demoGuards.shopAddress,
     handler: (c) => merchant.updateShopAddress(c.db, c.actor, c.body),
   }),
   route({
@@ -79,6 +81,7 @@ export const merchantRoutes = [
   route({
     method: 'POST', path: '/admin/merchants/:merchantId/status', tag: 'SimeTown Merchant', summary: 'Approve, suspend or restore a shop', auth: 'session', roles: ADMINS,
     body: z.object({ status: z.enum(['ACTIVE', 'SUSPENDED']) }),
+    demoGuard: demoGuards.merchantStatus,
     handler: (c) => admin.setMerchantStatus(c.db, c.actor, c.params.merchantId!, c.body.status, c.now),
   }),
   route({

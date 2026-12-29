@@ -12,6 +12,7 @@ import { Modal } from '@/components/ui/dialog';
 import { Async, Skeleton } from '@/components/ui/feedback';
 import { Input, Select } from '@/components/ui/field';
 import { Switch } from '@/components/ui/switch';
+import { DemoNote } from '@/components/ui/demo-note';
 import { api } from '@/lib/api';
 import { formatDate } from '@/lib/format';
 import { useAction, useApi } from '@/lib/hooks';
@@ -100,9 +101,10 @@ function HomeCard({ me, onChanged }: { me: Me; onChanged: () => void }) {
         ) : (
           <p className="rounded-md border border-warning-600/30 bg-warning-50 p-3 text-sm text-warning-700"><Text>Your address is incomplete. Please choose your home from the list.</Text></p>
         )}
-        <Button variant={incomplete ? 'primary' : 'secondary'} onClick={() => setChanging(true)}>
+        <Button variant={incomplete ? 'primary' : 'secondary'} onClick={() => setChanging(true)} disabled={me.sharedDemo && !incomplete}>
           <Text>{incomplete ? 'Choose my address' : 'Change address'}</Text>
         </Button>
+        {me.sharedDemo && !incomplete && <p className="text-sm text-ink-500"><Text>This is a shared demo account, so its home address stays the same for the next visitor.</Text></p>}
       </div>
       <Modal
         open={changing}
@@ -145,6 +147,7 @@ function HomeCard({ me, onChanged }: { me: Me; onChanged: () => void }) {
 /** A shop's business address, shown to residents in the shop directory. */
 function ShopAddressCard({ me, onChanged }: { me: Me; onChanged: () => void }) {
   const save = useAction((body: Record<string, unknown>) => api.patch('/merchant/profile', body), { success: 'Shop address saved.', onSuccess: onChanged });
+  const fixed = me.sharedDemo && !me.missing.includes('shopAddress');
   return (
     <Card>
       <CardHeader title="Shop address" description="Shown to residents in the shop directory." />
@@ -157,8 +160,11 @@ function ShopAddressCard({ me, onChanged }: { me: Me; onChanged: () => void }) {
           void save.run(Object.fromEntries(new FormData(event.currentTarget)));
         }}
       >
-        <ShopAddressFields fields={save.fields} initial={me.shop ?? undefined} />
-        <Button type="submit" pending={save.pending}><Text>Save shop address</Text></Button>
+        <fieldset disabled={fixed} className="space-y-4">
+          <ShopAddressFields fields={save.fields} initial={me.shop ?? undefined} />
+        </fieldset>
+        <Button type="submit" pending={save.pending} disabled={fixed}><Text>Save shop address</Text></Button>
+        {fixed && <DemoNote kind="item" />}
       </form>
     </Card>
   );
@@ -209,12 +215,13 @@ export function AccountPanel({ accessible = false }: { accessible?: boolean }) {
                   <p className="text-lg"><strong><Text>Email</Text>:</strong> {user.email}</p>
                   <p className="text-lg"><strong><Text>Full name</Text>:</strong> {user.fullName}</p>
                   <p className="text-lg"><strong><Text>Phone</Text>:</strong> {user.phone ? formatPhone(user.phone) : <Text>Not set</Text>}</p>
-                  <Button size="lg" className="min-h-20 w-full text-xl" onClick={() => {
+                  <Button size="lg" className="min-h-20 w-full text-xl" disabled={user.sharedDemo && Boolean(user.phone)} onClick={() => {
                     setFullName(user.fullName);
                     setPhoneNumber(user.phone ? formatPhone(user.phone) : '');
                     setProfileStep(0);
                     setProfileOpen(true);
                   }}><Text>Edit profile one step at a time</Text></Button>
+                  {user.sharedDemo && user.phone && <p className="text-lg text-ink-600"><Text>This is a shared demo account, so its name and phone number stay the same for the next visitor.</Text></p>}
                 </div>
               ) : (
               <form method="post" onSubmit={onProfile} className="space-y-4 p-5" noValidate>
@@ -223,7 +230,7 @@ export function AccountPanel({ accessible = false }: { accessible?: boolean }) {
                   {user.role === 'RESIDENT' && <Badge tone={user.residencyStatus === 'VERIFIED' ? 'success' : 'warning'}><Text>{user.residencyStatus === 'VERIFIED' ? 'Home confirmed' : 'Home not confirmed yet'}</Text></Badge>}
                 </div>
                 <Input label="Email" value={user.email} readOnly disabled hint="Contact the township office to change your email." />
-                <Input label="Full name" name="fullName" defaultValue={user.fullName} autoComplete="name" required error={save.fields.fullName} />
+                <Input label="Full name" name="fullName" defaultValue={user.fullName} autoComplete="name" disabled={user.sharedDemo && Boolean(user.phone)} required error={save.fields.fullName} />
                 <Input
                   label="Phone"
                   name="phone"
@@ -231,11 +238,13 @@ export function AccountPanel({ accessible = false }: { accessible?: boolean }) {
                   inputMode="tel"
                   defaultValue={user.phone ? formatPhone(user.phone) : ''}
                   autoComplete="tel"
+                  disabled={user.sharedDemo && Boolean(user.phone)}
                   required
                   hint={user.phone ? 'Used for urgent alerts and by the township office.' : 'Required. A Malaysian mobile number, such as 012-345 6789.'}
                   error={save.fields.phone}
                 />
-                <Button type="submit" pending={save.pending}><Text>Save profile</Text></Button>
+                <Button type="submit" pending={save.pending} disabled={user.sharedDemo && Boolean(user.phone)}><Text>Save profile</Text></Button>
+                {user.sharedDemo && user.phone && <p className="text-sm text-ink-500"><Text>This is a shared demo account, so its name and phone number stay the same for the next visitor.</Text></p>}
               </form>
               )}
           </Async>
@@ -247,7 +256,12 @@ export function AccountPanel({ accessible = false }: { accessible?: boolean }) {
 
         <Card>
           <CardHeader title="Password" description="Changing it signs you out everywhere else." />
-          {accessible ? (
+          {me.data?.sharedDemo ? (
+            <div className="space-y-4 p-5">
+              <Button disabled><Text>Change password</Text></Button>
+              <p className="text-sm text-ink-500"><Text>This is a shared demo account. Its password cannot be changed and it cannot be deleted, so the next visitor can use it.</Text></p>
+            </div>
+          ) : accessible ? (
             <div className="p-5">
               <Button size="lg" className="min-h-20 w-full text-xl" onClick={() => { setPasswordStep(0); setCurrentPassword(''); setNewPassword(''); setPasswordOpen(true); }}><Text>Change password one step at a time</Text></Button>
             </div>
@@ -265,8 +279,9 @@ export function AccountPanel({ accessible = false }: { accessible?: boolean }) {
           <div className="flex flex-wrap gap-3 p-5">
             <a href="/api/v1/me/export" download className="inline-flex min-h-11 items-center gap-2 rounded-md border border-ink-200 bg-white px-4 text-[15px] font-semibold text-ink-800 shadow-xs transition-colors duration-200 hover:border-ink-300 hover:bg-ink-25">
               <Download className="size-4" aria-hidden /><Text>Download my data</Text></a>
-            <Button variant="ghost" className="text-accent-600 hover:bg-accent-50" onClick={() => setDeleting(true)}>
+            <Button variant="ghost" className="text-accent-600 hover:bg-accent-50" onClick={() => setDeleting(true)} disabled={me.data?.sharedDemo}>
               <Trash2 className="size-4" aria-hidden /><Text>Delete my account</Text></Button>
+            {me.data?.sharedDemo && <p className="w-full text-sm text-ink-500"><Text>A shared demo account cannot be deleted.</Text></p>}
           </div>
         </Card>
 

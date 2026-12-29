@@ -2,6 +2,7 @@ import { one, type Db, type Queryable } from '../../db/client';
 import { assertTownshipAccess, type Actor } from '../../auth/actor';
 import { hashPassword } from '../../auth/password';
 import { sessionsChanged } from '../../auth/session';
+import { isSharedDemo } from '../../demo';
 import { conflict, forbidden, notFound, ruleViolation } from '../../errors';
 import { audit } from '../audit';
 import { notify } from '../notifications';
@@ -146,7 +147,7 @@ export async function requireCourierAt(q: Queryable, actor: Actor, stationId: st
 }
 
 export async function listCouriers(db: Db, actor: Actor) {
-  return db.query(
+  const rows = await db.query<{ email: string }>(
     `SELECT a.user_id, u.full_name, u.email, u.phone, c.name AS company, a.status, a.kind, a.managed_by, a.employee_ref, a.last_verified_at, a.applied_at, a.decided_at,
             coalesce((SELECT json_agg(json_build_object('id', s.id, 'name', s.name) ORDER BY s.name)
                         FROM locker_stations s WHERE s.id IN (${COURIER_STATIONS_SQL.replaceAll('$1', 'a.user_id')})), '[]') AS stations,
@@ -156,6 +157,7 @@ export async function listCouriers(db: Db, actor: Actor) {
       ORDER BY (a.status = 'PENDING') DESC, a.applied_at DESC`,
     [actor.townshipId],
   );
+  return rows.map((r) => ({ ...r, shared_demo: isSharedDemo(r.email) }));
 }
 
 async function loadAccount(tx: Queryable, actor: Actor, userId: string) {

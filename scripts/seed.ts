@@ -30,6 +30,7 @@ import { seedAroundReports } from './seed-around';
 import { demoReportPhoto, seedReportPhotos } from './seed-report-photos';
 import { seedCollectionsShowcase } from './seed-collections-showcase';
 import { seedGerakChallenges } from './seed-gerak-challenges';
+import { seedFullDemo } from './seed-full-demo';
 
 /**
  * Demo data for local development and the hackathon demo. Everything here is
@@ -71,6 +72,7 @@ async function main() {
     await seedReportPhotos(db, { log: (line) => console.log(`  ${line}`) });
     await seedCollectionsShowcase(db, { now, log: (line) => console.log(`  ${line}`) });
     await seedGerakChallenges(db, { now, log: (line) => console.log(`  ${line}`) });
+    await seedFullDemo(db, { passwordHash, now, log: (line) => console.log(`  ${line}`) });
     const check = await runFloatCheck(db, null, now);
     console.log(`\n  Float check: ${check.ok ? 'OK' : `FAILED: ${check.issues.join(' ')}`}`);
     if (!process.env.SEED_DEMO_PASSWORD) console.log(`  A new account (if any was added) uses the password: ${password}`);
@@ -296,6 +298,7 @@ async function main() {
   await seedReportPhotos(db, { log: () => undefined });
   await seedCollectionsShowcase(db, { now, log: () => undefined });
   await seedGerakChallenges(db, { now, log: () => undefined });
+  await seedFullDemo(db, { passwordHash, now, log: () => undefined });
 
   const check = await runFloatCheck(db, admin2.id, now);
   if (!check.ok) throw new Error(`Seed left the float out of balance: ${check.issues.join(' ')}`);
@@ -324,6 +327,7 @@ async function main() {
     ['Township admin', `admin@${DOMAIN}`, ''],
     ['Township admin (second approver)', `admin2@${DOMAIN}`, ''],
     ['SDP HQ admin', `hq@${DOMAIN}`, ''],
+    ['SDP HQ admin (second approver)', `hq2@${DOMAIN}`, ''],
   ];
   console.log('\nDemo data created. Float check: OK.\n');
   for (const [role, email, note] of rows) console.log(`  ${role!.padEnd(34)} ${email!.padEnd(28)} ${note}`);

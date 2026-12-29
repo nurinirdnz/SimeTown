@@ -27,6 +27,9 @@ Items marked **(simulated)**, **(preview)** or **(planned)** are labelled the sa
   - Profile: the email is read-only.
   - Change password: other devices are signed out, and an email alert goes to the account's owner.
   - *Download my data* and *Delete my account* (PDPA).
+  - On the hosted demo (`APP_ENV=staging`), the sign-in page shows a **Try the demo** box: choosing a role fills in that demo account's email and password, and the visitor presses Sign in. It appears only when `DEMO_LOGIN_PASSWORD` is set.
+  - On the hosted demo (`APP_ENV=staging`), the shared demo sign-ins cannot change their password, name, phone or address, delete their Akses+ needs, end a carer link, or be deleted: those buttons are greyed out. Accounts people register themselves can.
+  - Admins there also cannot suspend or cut off the demo residents, shops, couriers and courier companies, or change programme-wide settings (programme rules, locker reminders, case deadlines, Akses+ assignment rules and service levels, device secrets). Shops and companies a visitor adds stay fully usable. The guards are in `src/server/demo.ts`; seeding and scheduled jobs are not affected.
   - Terms status, and sign out.
 - **Forgot password**: an emailed single-use link that lasts 30 min. The same answer is given whether or not the account exists, and every device is signed out after the reset, with an email saying the password changed.
 - **"See how it works" walkthroughs**: short animated guides. They pause on hover or focus, never play under reduced motion, and never change data.
@@ -529,6 +532,7 @@ what is summarised at the end of this section.
 - **Resident verification**: waiting, confirmed and rejected. Confirm, or reject with a reason.
 - **Staff & partner access** (admins):
   - Create accounts with a one-time set-password link, resend an invite, or reset a password.
+  - **Disable or enable** a staff, guard, guardhouse, shop or sponsor account. Disabling signs the person out at once; their past work stays on record. Admin accounts cannot be disabled here, and on the hosted demo neither can the shared demo sign-ins.
   - *Waiting for a second admin*: new admin accounts and resets of accounts already in use. Nobody can approve their own request.
 
 ### Float & payments (`/console/finance`)
@@ -537,7 +541,8 @@ what is summarised at the end of this section.
 - **Corrections** (admins): add or take away points with a reason. A **second admin** must approve.
 
 ### Audit trail (`/console/audit`, admins)
-- Search, filter by area (Money, People, Parcels, Reports, Places, Rules), who and period, with readable detail.
+- Search, filter by area (Money, People, Parcels, Reports, Places, Rules), who and period, sorted by when it happened.
+- Details are written in plain words ("Low battery: 20% → 15%"), never codes or ids.
 
 ### Rules (`/console/settings`)
 - **Programme rules**: earning and spending rates, limits and expiry, Shop Offers, and safety and privacy (e.g. the 5-resident threshold for public reports).

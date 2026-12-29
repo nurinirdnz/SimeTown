@@ -3,6 +3,7 @@ import { ADMINS, STAFF, type Role } from '@/shared/domain';
 import { COURIER_PROBLEMS, DELIVERY_PROBLEMS, LOCKER_SIZES, PARCEL_STATES } from '@/shared/lockers';
 import { badRequest } from '../../errors';
 import { emptyBody, route, zEmail, zId, zPassword, zPhone, zText } from '../../http/router';
+import { demoGuards } from '../../demo';
 import * as admin from './admin';
 import * as accessSessions from './access-sessions';
 import * as collection from './collection';
@@ -205,6 +206,7 @@ export const lockerRoutes = [
   }),
   route({
     method: 'POST', path: '/admin/lockers/stations/:stationId/secret', tag: 'Smart lockers', summary: 'Issue a new device secret (the old one stops working)', auth: 'session', roles: ADMINS, body: emptyBody,
+    demoGuard: demoGuards.setting,
     handler: (c) => admin.rotateDeviceSecret(c.db, c.actor, c.params.stationId!),
   }),
   route({
@@ -315,11 +317,13 @@ export const lockerRoutes = [
   route({
     method: 'POST', path: '/admin/lockers/couriers/:userId/approve', tag: 'Smart lockers', summary: 'Approve a courier for the chosen stations', auth: 'session', roles: ADMINS,
     body: z.object({ stationIds: z.array(zId).min(1).max(50) }),
+    demoGuard: demoGuards.courierStations,
     handler: (c) => couriers.approveCourier(c.db, c.actor, c.params.userId!, c.body.stationIds, c.now),
   }),
   route({
     method: 'POST', path: '/admin/lockers/couriers/:userId/revoke', tag: 'Smart lockers', summary: "Withdraw a courier's access at once", auth: 'session', roles: ADMINS,
     body: z.object({ note: z.string().trim().max(200).optional() }),
+    demoGuard: demoGuards.user,
     handler: (c) => couriers.revokeCourier(c.db, c.actor, c.params.userId!, c.body.note, c.now),
   }),
   route({
@@ -334,6 +338,7 @@ export const lockerRoutes = [
   route({
     method: 'POST', path: '/admin/lockers/companies/:companyId/active', tag: 'Smart lockers', summary: 'Pause or resume a courier company', auth: 'session', roles: ADMINS,
     body: z.object({ active: z.boolean() }),
+    demoGuard: demoGuards.companyActive,
     handler: (c) => couriers.setCompanyActive(c.db, c.actor, c.params.companyId!, c.body.active),
   }),
   route({
@@ -396,6 +401,7 @@ export const lockerRoutes = [
   route({
     method: 'PATCH', path: '/admin/lockers/policy', tag: 'Smart lockers', summary: 'Change the reminder timings (no fees are ever charged)', auth: 'session', roles: ADMINS,
     body: zPolicy,
+    demoGuard: demoGuards.setting,
     handler: (c) => overflow.saveTownshipPolicy(c.db, c.actor, c.body, c.now),
   }),
 

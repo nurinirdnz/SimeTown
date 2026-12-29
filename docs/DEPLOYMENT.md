@@ -115,6 +115,7 @@ npm start                 # listens on $PORT (3000 if unset)
 4. Never run `db:seed` in production. It refuses when `APP_ENV=production`. A public hackathon demo with demo
    accounts runs as `APP_ENV=staging`: the hosted checks still apply (https, proxy, database SSL, real
    `VISITOR_DATA_KEY` and `LOCKER_CREDENTIAL_SECRET`). `development` refuses to start on a public address.
+   On that demo, run `db:seed` again after a release that adds demo data: it only adds what is missing.
 
 ### Continuous deployment (GitHub Actions)
 

@@ -290,9 +290,9 @@ function Attention({ state, scope, hq, onHistory }: { state: ReturnType<typeof u
                       <div className="grid gap-2 py-4 pl-7 pr-5 sm:pr-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_15rem] lg:items-center lg:gap-4">
                         {t.kind === 'review' ? <>
                           <div className="min-w-0">
-                            <p className="truncate text-[15px] font-semibold text-ink-900">{t.r.collector}</p>
-                            <p className="truncate text-sm text-ink-600"><Text>{t.r.house}</Text>{hq && <> · {t.r.township}</>}</p>
-                            <p className="truncate text-xs text-ink-500"><Text>{formatDate(t.r.day)}</Text> · <Text>{SLOT_LABEL[t.r.slot]}</Text> · {t.r.items}</p>
+                            <p className="sm:truncate text-[15px] font-semibold text-ink-900">{t.r.collector}</p>
+                            <p className="sm:truncate text-sm text-ink-600"><Text>{t.r.house}</Text>{hq && <> · {t.r.township}</>}</p>
+                            <p className="text-xs text-ink-500 sm:truncate"><Text>{formatDate(t.r.day)}</Text> · <Text>{SLOT_LABEL[t.r.slot]}</Text> · {t.r.items}</p>
                           </div>
                           <div className="min-w-0 text-sm">
                             <p className="font-semibold text-accent-700"><Text>{REASON[t.r.review_reason].title}</Text></p>
@@ -314,8 +314,8 @@ function Attention({ state, scope, hq, onHistory }: { state: ReturnType<typeof u
                           </div>
                         </> : t.kind === 'collector' ? <>
                           <div className="min-w-0">
-                            <p className="truncate text-[15px] font-semibold text-ink-900">{t.c.collector}</p>
-                            <p className="truncate text-sm text-ink-600"><Text>Collector</Text>{hq && <> · {t.c.township}</>}{t.c.phone && <> · {t.c.phone}</>}</p>
+                            <p className="sm:truncate text-[15px] font-semibold text-ink-900">{t.c.collector}</p>
+                            <p className="sm:truncate text-sm text-ink-600"><Text>Collector</Text>{hq && <> · {t.c.township}</>}{t.c.phone && <> · {t.c.phone}</>}</p>
                           </div>
                           <div className="min-w-0 text-sm">
                             <p className="font-semibold text-warning-700"><Text>{`${t.c.events} missed collections in 30 days`}</Text></p>
@@ -327,8 +327,8 @@ function Attention({ state, scope, hq, onHistory }: { state: ReturnType<typeof u
                           </div>
                         </> : <>
                           <div className="min-w-0">
-                            <p className="truncate text-[15px] font-semibold text-ink-900"><Text>{t.h.house}</Text></p>
-                            <p className="truncate text-sm text-ink-600"><Text>Household</Text>{hq && <> · {t.h.township}</>}</p>
+                            <p className="sm:truncate text-[15px] font-semibold text-ink-900"><Text>{t.h.house}</Text></p>
+                            <p className="sm:truncate text-sm text-ink-600"><Text>Household</Text>{hq && <> · {t.h.township}</>}</p>
                           </div>
                           <div className="min-w-0 text-sm">
                             <p className="font-semibold text-warning-700"><Text>{`${t.h.events} large weights or reward limit hits in 30 days`}</Text></p>
@@ -357,7 +357,7 @@ function Attention({ state, scope, hq, onHistory }: { state: ReturnType<typeof u
             type="button"
             aria-expanded={showHandled}
             onClick={() => setShowHandled((v) => !v)}
-            className="flex min-w-0 flex-1 items-center justify-between gap-3 px-5 py-4 text-left sm:px-6"
+            className="flex min-w-0 flex-1 basis-64 items-center justify-between gap-3 px-5 py-4 text-left sm:px-6"
           >
             <span>
               <span className="block font-semibold text-ink-900"><Text>Handled automatically</Text></span>
@@ -429,8 +429,8 @@ function HandledList({ rows, hq }: { rows: Collection[]; hq: boolean }) {
       {rows.map((x) => (
         <li key={x.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-3 sm:px-6">
           <div className="min-w-0">
-            <p className="truncate text-sm font-semibold text-ink-900">{x.collector} <span className="font-normal text-ink-500">· <Text>{x.house}</Text>{hq && <> · {x.township}</>}</span></p>
-            <p className="truncate text-xs text-ink-500">
+            <p className="text-sm font-semibold text-ink-900 sm:truncate">{x.collector} <span className="font-normal text-ink-500">· <Text>{x.house}</Text>{hq && <> · {x.township}</>}</span></p>
+            <p className="text-xs text-ink-500 sm:truncate">
               <Text>{formatDate(x.day)}</Text> · <Text>{SLOT_LABEL[x.slot]}</Text> · <Text>{handledBy(x)}</Text>
               {x.weight_g ? <> · <Text>{formatKg(x.weight_g)}</Text></> : null}
             </p>

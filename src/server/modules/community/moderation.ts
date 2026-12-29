@@ -1,6 +1,7 @@
 import type { PostFlagCategory, PostStatus, PostType } from '@/shared/domain';
 import { one, type Db, type Queryable } from '../../db/client';
 import { assertTownshipAccess, requireVerifiedResident, type Actor } from '../../auth/actor';
+import { isSharedDemo } from '../../demo';
 import { conflict, forbidden, notFound, ruleViolation } from '../../errors';
 import { decodeCursor, toPage, type PageQuery } from '../../http/pagination';
 import { audit } from '../audit';
@@ -149,17 +150,19 @@ export async function listPosts(
 
 /** One post in full: who responded, every report and decision, and the author's record. */
 export async function getPost(db: Db, actor: Actor, postId: string, now: Date) {
-  const post = await one<{ township_id: string; author_id: string }>(
+  const row = await one<{ township_id: string; author_id: string; author_email: string | null }>(
     db,
     `SELECT p.id, p.type, p.title, p.body, p.location, p.starts_at, p.capacity, p.status, p.created_at, (p.photo_id IS NOT NULL) AS has_photo,
             ${photoHeldSql('$2')} AS photo_held, p.township_id, t.name AS township_name,
-            p.author_id, a.full_name AS author_name, (a.role <> 'RESIDENT') AS by_township,
+            p.author_id, a.full_name AS author_name, a.email AS author_email, (a.role <> 'RESIDENT') AS by_township,
             p.moderated_at, p.moderation_note, m.full_name AS moderated_by_name
        FROM posts p JOIN users a ON a.id = p.author_id JOIN townships t ON t.id = p.township_id LEFT JOIN users m ON m.id = p.moderated_by
       WHERE p.id = $1`,
     [postId, PHOTO_HOLD_REPORTS],
   );
-  if (!post) throw notFound('Post');
+  if (!row) throw notFound('Post');
+  // The email only decides the flag; moderators are not shown it.
+  const { author_email, ...post } = row;
   assertTownshipAccess(actor, post.township_id);
   const [responders, reports, author] = await Promise.all([
     db.query(
@@ -182,7 +185,7 @@ export async function getPost(db: Db, actor: Actor, postId: string, now: Date) {
       [post.author_id, now],
     ),
   ]);
-  return { ...post, responders, reports, author };
+  return { ...post, responders, reports, author: { ...author, shared_demo: isSharedDemo(author_email) } };
 }
 
 export type ModerationAction = 'KEEP' | 'HIDE' | 'REMOVE';

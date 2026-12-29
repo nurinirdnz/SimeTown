@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardHeader, PageHeader } from '@/components/ui/card';
 import { Async } from '@/components/ui/feedback';
 import { Input } from '@/components/ui/field';
+import { DemoNote, useHostedDemo } from '@/components/ui/demo-note';
 import { api } from '@/lib/api';
 import { useAction, useApi } from '@/lib/hooks';
 import type { Me } from '@/lib/types';
@@ -64,6 +65,7 @@ export default function SettingsPage() {
   const me = useApi<Me>('/me');
   const settings = useApi<Settings>('/admin/settings');
   const canEdit = me.data?.role === 'HQ_ADMIN';
+  const fixed = useHostedDemo();
   const save = useAction((body: Settings) => api.patch('/admin/settings', body), { success: 'Rules saved. The change is in the audit trail.', onSuccess: () => void settings.mutate() });
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
@@ -94,14 +96,15 @@ export default function SettingsPage() {
                 <CardHeader title={group.title} description={group.description} />
                 <div className="grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-3">
                   {group.fields.map((field) => (
-                    <Input key={field.key} label={field.label} name={field.key} type="number" step="any" defaultValue={Number(s[field.key]) / (field.scale ?? 1)} hint={field.hint} disabled={!canEdit} error={save.fields[field.key]} required />
+                    <Input key={field.key} label={field.label} name={field.key} type="number" step="any" defaultValue={Number(s[field.key]) / (field.scale ?? 1)} hint={field.hint} disabled={!canEdit || fixed} error={save.fields[field.key]} required />
                   ))}
                 </div>
               </Card>
             ))}
             {canEdit && (
-              <Button type="submit" size="lg" pending={save.pending}><Text>Save rules</Text></Button>
+              <Button type="submit" size="lg" pending={save.pending} disabled={fixed}><Text>Save rules</Text></Button>
             )}
+            {canEdit && fixed && <DemoNote kind="setting" />}
           </form>
         )}
       </Async>

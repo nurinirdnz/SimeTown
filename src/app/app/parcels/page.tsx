@@ -266,7 +266,7 @@ function ParcelsScreen() {
                     </div>
                     <div className="flex flex-wrap items-center gap-5 p-5">
                       <QrCode value={`KITAPARCEL:${p.code}`} size={132} label="Collection code as a QR code" />
-                      <div className="min-w-0 flex-1 space-y-3">
+                      <div className="min-w-0 flex-1 basis-40 space-y-3 in-data-akses-view:basis-48">
                         <div>
                           <p className="text-xs font-semibold uppercase tracking-wide text-ink-500"><Text>Collection code</Text></p>
                           <p className="parcel-code text-3xl font-bold text-ink-900">{p.code}</p>

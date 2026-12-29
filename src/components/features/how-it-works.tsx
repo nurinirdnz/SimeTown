@@ -112,7 +112,7 @@ function SettleScreen() {
         <p className="text-xs font-semibold uppercase tracking-[0.14em] text-white/60"><Text>Weekly settlement</Text></p>
         <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-success-600/20 px-2.5 py-1 text-[11px] font-semibold text-[#7fe0b0]"><ShieldCheck className="size-3.5" aria-hidden /><Text>Matched to the sen</Text></span>
       </div>
-      <div className="mt-5 grid grid-cols-2 gap-3">
+      <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div className="hiw-row rounded-2xl bg-white/[0.07] p-4" style={{ '--i': 0 } as CSSProperties}>
           <p className="text-xs text-white/60"><Text>Reward float holds</Text></p>
           <p className="mt-1 font-display text-2xl font-bold text-white">{formatRM(269251)}</p>

@@ -6,6 +6,7 @@ import { getConfig } from '../../config';
 import { one } from '../../db/client';
 import { AppError, notFound, unauthorized } from '../../errors';
 import { emptyBody, json, route, zEmail, zId, zPhone, zText } from '../../http/router';
+import { demoGuards } from '../../demo';
 import * as companies from './companies';
 import { deliverShipment } from '../lockers/delivery';
 import * as federation from './federation';
@@ -69,6 +70,7 @@ export const carrierRoutes = [
   route({
     method: 'POST', path: '/courier/team/:userId/status', tag: 'Courier platform', summary: 'Suspend, reactivate or remove one of the company’s couriers (sessions end at once)', auth: 'session', roles: ['COURIER'],
     body: z.object({ status: z.enum(['ACTIVE', 'SUSPENDED', 'REVOKED']), note: z.string().trim().max(200).optional() }),
+    demoGuard: demoGuards.teamMember,
     handler: (c) => team.setTeamMember(c.db, c.actor, c.params.userId!, c.body, c.now),
   }),
   route({
@@ -178,6 +180,7 @@ export const carrierRoutes = [
   route({
     method: 'PATCH', path: '/admin/couriers/companies/:companyId/integration', tag: 'Courier platform', summary: 'How the company’s couriers sign in and how its shipments are checked', auth: 'session', roles: ADMINS,
     body: zIntegration,
+    demoGuard: demoGuards.company,
     handler: (c) => companies.updateIntegration(c.db, c.actor, c.params.companyId!, c.body, c.now),
   }),
   route({
@@ -186,11 +189,13 @@ export const carrierRoutes = [
       status: z.enum(['ACTIVE', 'SUSPENDED', 'REVOKED']), reason: z.string().trim().max(300).optional(), verifiedNote: z.string().trim().max(300).optional(),
       agreementRef: z.string().trim().max(80).optional(), agreementUntil: z.iso.date().nullable().optional(), minAssurance: z.enum(['HIGH', 'MEDIUM']).optional(), allowFallback: z.boolean().optional(),
     }),
+    demoGuard: demoGuards.companyDecision,
     handler: (c) => companies.decideCompany(c.db, c.actor, c.params.companyId!, c.body, c.now),
   }),
   route({
     method: 'POST', path: '/admin/couriers/companies/:companyId/stations', tag: 'Courier platform', summary: 'The stations the company’s couriers may use', auth: 'session', roles: ADMINS,
     body: z.object({ stationIds: z.array(zId).max(100) }),
+    demoGuard: demoGuards.company,
     handler: (c) => companies.setCompanyStations(c.db, c.actor, c.params.companyId!, c.body.stationIds, c.now),
   }),
   route({
@@ -200,6 +205,7 @@ export const carrierRoutes = [
   }),
   route({
     method: 'POST', path: '/admin/couriers/companies/:companyId/representatives/:userId/remove', tag: 'Courier platform', summary: 'Remove a company representative', auth: 'session', roles: ADMINS, body: emptyBody,
+    demoGuard: demoGuards.user,
     handler: (c) => companies.removeRepresentative(c.db, c.actor, c.params.companyId!, c.params.userId!, c.now),
   }),
   route({

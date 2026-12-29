@@ -1,6 +1,7 @@
 import { randomInt } from 'node:crypto';
 import { formatAddress, isCompleteAddress, type HomeAddress, type Role } from '@/shared/domain';
 import { LEGAL } from '@/shared/legal';
+import { isHostedDemo, isSharedDemo } from '../../demo';
 import { one, type Db, type Queryable } from '../../db/client';
 import { assertTownshipAccess, type Actor } from '../../auth/actor';
 import { hashPassword, verifyPassword } from '../../auth/password';
@@ -90,7 +91,13 @@ export async function login(db: Db, input: { email: string; password: string }, 
   return { token: await createSession(db, row.id, now, row.role === 'COURIER' ? COURIER_SESSION_HOURS : undefined), actor: toActor(row) };
 }
 
+/** On the public demo everyone shares the seeded sign-ins, so no visitor may lock the next one out of them. */
+const refuseSharedDemo = (email: string) => {
+  if (isSharedDemo(email)) throw ruleViolation('DEMO_ACCOUNT', 'This is a shared demo account. Its password cannot be changed and it cannot be deleted, so the next visitor can use it.');
+};
+
 export async function changePassword(db: Db, actor: Actor, input: { current: string; next: string }, now: Date): Promise<string> {
+  refuseSharedDemo(actor.email);
   const row = await one<{ password_hash: string | null }>(db, 'SELECT password_hash FROM users WHERE id = $1', [actor.id]);
   if (!(await verifyPassword(input.current, row?.password_hash ?? null))) {
     throw ruleViolation('WRONG_PASSWORD', 'Your current password is not correct.');
@@ -160,6 +167,7 @@ export async function resetPassword(db: Db, input: { token: string; password: st
     if (!reset) throw ruleViolation('RESET_LINK_INVALID', 'This link has expired or was already used. Ask for a new one from the sign-in page.');
     const row = await one<Parameters<typeof toActor>[0]>(tx, `SELECT ${ACTOR_COLUMNS} FROM users u WHERE u.id = $1 AND u.status = 'ACTIVE'`, [reset.user_id]);
     if (!row) throw ruleViolation('RESET_LINK_INVALID', 'This account is no longer active.');
+    refuseSharedDemo(row.email);
     await tx.query('UPDATE password_resets SET used_at = $2 WHERE token_hash = $1', [hashToken(input.token), now]);
     await tx.query('DELETE FROM password_resets WHERE user_id = $1 AND used_at IS NULL', [row.id]);
     await tx.query('UPDATE users SET password_hash = $2, updated_at = $3 WHERE id = $1', [row.id, passwordHash, now]);
@@ -227,6 +235,8 @@ export async function profile(db: Db, actor: Actor) {
   if (r.terms_version !== LEGAL.version) missing.push('terms');
   return {
     ...actor,
+    sharedDemo: isSharedDemo(actor.email),
+    hostedDemo: isHostedDemo(),
     phone: r.phone,
     language: r.language,
     // Residents get parcel emails unless they switch them off; security alerts are always sent.
@@ -287,6 +297,8 @@ async function leaveHome(tx: Queryable, userId: string, homeId: string, now: Dat
 
 export async function changeHome(db: Db, actor: Actor, input: { homeId: string; occupancy: 'OWNER' | 'TENANT' }, now: Date) {
   if (actor.role !== 'RESIDENT' || !actor.townshipId) throw forbidden();
+  // A move would leave the account unconfirmed and end its visitor passes for everyone after.
+  if (actor.homeId && isSharedDemo(actor.email)) throw ruleViolation('DEMO_ACCOUNT', 'This is a shared demo account, so its home address stays the same for the next visitor.');
   return db.tx(async (tx) => {
     const home = await addressableHome(tx, actor.townshipId!, input.homeId);
     const current = await one<{ occupancy: string | null }>(tx, 'SELECT occupancy FROM users WHERE id = $1 FOR UPDATE', [actor.id]);
@@ -521,6 +533,9 @@ export async function acceptInvite(db: Db, input: { token: string; password: str
       [hashToken(input.token), now],
     );
     if (!invite) throw ruleViolation('INVITE_INVALID', 'This link has expired or was already used. Ask your admin for a new one.');
+    // Two demo admins can approve a new link for a demo account; it may be shown, but not used to change the password.
+    const inUse = await one<{ email: string }>(tx, 'SELECT email FROM users WHERE id = $1 AND password_hash IS NOT NULL', [invite.user_id]);
+    if (inUse) refuseSharedDemo(inUse.email);
     await tx.query('UPDATE user_invites SET used_at = $2 WHERE token_hash = $1', [hashToken(input.token), now]);
     // Setting a password through the link also means accepting the Terms and Privacy Notice on the form.
     await tx.query('UPDATE users SET password_hash = $2, terms_version = $4, terms_accepted_at = $3, updated_at = $3 WHERE id = $1', [
@@ -538,9 +553,37 @@ export async function acceptInvite(db: Db, input: { token: string; password: str
   });
 }
 
+/** Accounts an admin can switch off. Admins are left out, so one stolen admin login cannot lock out the others. */
+const CAN_DISABLE: readonly Role[] = ['TOWNSHIP_STAFF', 'GUARD', 'GUARDHOUSE', 'MERCHANT', 'SPONSOR'];
+
+/**
+ * Switches a staff, guard, shop or sponsor account off or on. Off signs the person out everywhere at once and stops
+ * their password, reset links and unused invitation. Everything they did stays on record.
+ */
+export async function setAccountAccess(db: Db, actor: Actor, userId: string, enabled: boolean, now: Date) {
+  return db.tx(async (tx) => {
+    const user = await one<{ role: Role; township_id: string | null; email: string; status: string }>(
+      tx, `SELECT role, township_id, email, status FROM users WHERE id = $1 AND status <> 'DELETED' FOR UPDATE`, [userId],
+    );
+    if (!user) throw notFound('User');
+    if (!CAN_DISABLE.includes(user.role) || !canManage(actor, user)) throw forbidden();
+    if (!enabled && isSharedDemo(user.email)) throw ruleViolation('DEMO_ACCOUNT', 'This is a shared demo account, so it stays on for the next visitor.');
+    const status = enabled ? ('ACTIVE' as const) : ('DISABLED' as const);
+    if (user.status === status) return { status };
+    await tx.query('UPDATE users SET status = $2, updated_at = $3 WHERE id = $1', [userId, status, now]);
+    if (!enabled) {
+      await tx.query('DELETE FROM sessions WHERE user_id = $1', [userId]);
+      await tx.query('DELETE FROM user_invites WHERE user_id = $1 AND used_at IS NULL', [userId]);
+      await sessionsChanged(tx);
+    }
+    await audit(tx, actor.id, enabled ? 'ACCOUNT_ENABLED' : 'ACCOUNT_DISABLED', 'user', userId, { role: user.role });
+    return { status };
+  });
+}
+
 export async function listAccounts(db: Db, actor: Actor) {
-  return db.query(
-    `SELECT u.id, u.email, u.full_name, u.role, u.status, u.created_at, (u.password_hash IS NOT NULL) AS active,
+  const rows = await db.query<{ email: string; role: Role; township_id: string | null }>(
+    `SELECT u.id, u.email, u.full_name, u.role, u.status, u.township_id, u.created_at, (u.password_hash IS NOT NULL) AS active,
             m.name AS merchant_name, s.name AS sponsor_name
        FROM users u LEFT JOIN merchants m ON m.id = u.merchant_id LEFT JOIN sponsors s ON s.id = u.sponsor_id
       WHERE u.role <> 'RESIDENT' AND u.status <> 'DELETED'
@@ -548,6 +591,7 @@ export async function listAccounts(db: Db, actor: Actor) {
       ORDER BY u.role, u.full_name LIMIT 500`,
     [actor.townshipId],
   );
+  return rows.map(({ township_id, ...a }) => ({ ...a, can_disable: CAN_DISABLE.includes(a.role) && canManage(actor, { role: a.role, township_id }) && !isSharedDemo(a.email) }));
 }
 
 // --- Confirming homes (BR1) -------------------------------------------------
@@ -744,6 +788,7 @@ export async function exportMyData(db: Db, actor: Actor) {
  * Any points left are released back to whoever funded them.
  */
 export async function deleteAccount(db: Db, actor: Actor, password: string, now: Date) {
+  refuseSharedDemo(actor.email);
   const row = await one<{ password_hash: string | null }>(db, 'SELECT password_hash FROM users WHERE id = $1', [actor.id]);
   if (!(await verifyPassword(password, row?.password_hash ?? null))) {
     throw ruleViolation('WRONG_PASSWORD', 'Your password is not correct.');

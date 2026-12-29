@@ -18,8 +18,9 @@ const { assertPublicUrl, isPrivateAddress, safeFetch } = await import('@/server/
 const { createPost } = await import('@/server/modules/community/posts');
 const { acceptResponse, confirmResponse, respondToPost } = await import('@/server/modules/community/responses');
 const { moderatePost } = await import('@/server/modules/community/moderation');
-const { changeHome, deleteAccount } = await import('@/server/modules/identity/service');
+const { acceptInvite, changeHome, changePassword, deleteAccount, issueInvite, profile, setAccountAccess } = await import('@/server/modules/identity/service');
 const { createPass, scanPass } = await import('@/server/modules/tamu/service');
+const { publicDemoPassword } = await import('@/server/demo');
 const { retentionCleanup } = await import('@/server/modules/retention');
 const home = await import('@/server/modules/home-services/service');
 const { ssoCookie } = await import('@/server/auth/session');
@@ -147,6 +148,130 @@ describe('someone who has left a home', () => {
     expect(await statusOf('service_bookings', booking.id)).toBe('CANCELLED');
     expect(await one(db, `SELECT 1 FROM notifications WHERE user_id = $1 AND title = 'Booking cancelled by resident'`, [company.id])).toBeDefined();
     expect((await one<{ description: string }>(db, 'SELECT description FROM service_reports WHERE booking_id = $1', [booking.id]))!.description).not.toContain('private');
+  });
+});
+
+describe('switching an account off', () => {
+  const access = (as: Actor, id: string, enabled: boolean) => call('POST', `/admin/accounts/${id}/access`, { as, body: { enabled } });
+  const login = (email: string) => call('POST', '/auth/login', { body: { email, password: 'a-long-password-1' } });
+
+  it('signs the person out at once and stops their password, until it is switched on again', async () => {
+    const guard = await makeGateWorker(w, 'GUARD');
+    await db.query('UPDATE users SET password_hash = $2 WHERE id = $1', [guard.id, await hashPassword('a-long-password-1')]);
+    const cookie = `kita_session=${await createSession(db, guard.id, T0)}`;
+    const me = async () => (await handle(new Request(`${ORIGIN}/api/v1/me`, { headers: { cookie } }))).status;
+    expect(await me()).toBe(200);
+    expect((await access(w.admin, guard.id, false)).data).toEqual({ status: 'DISABLED' });
+    expect(await me()).toBe(401);
+    expect((await login(guard.email)).status).toBe(401);
+    const row = (await call('GET', '/admin/accounts', { as: w.admin })).data.find((a: { id: string }) => a.id === guard.id);
+    expect(row).toMatchObject({ status: 'DISABLED', can_disable: true });
+    expect((await access(w.admin, guard.id, true)).status).toBe(200);
+    expect((await login(guard.email)).status).toBe(200);
+  });
+
+  it('kills an unused invitation link', async () => {
+    const made = (await call('POST', '/admin/accounts', { as: w.admin, body: { email: 'new.guard@kita.test', fullName: 'New Guard', role: 'GUARD' } })).data;
+    await access(w.admin, made.id, false);
+    expect(await one(db, 'SELECT 1 FROM user_invites WHERE user_id = $1', [made.id])).toBeUndefined();
+  });
+
+  it('is refused for admins, residents, other townships and anyone who is not an admin', async () => {
+    const shop = await makeMerchant(w);
+    const elsewhere = await makeWorld(db);
+    for (const [as, id] of [[w.admin, w.admin2.id], [w.hq, w.admin.id], [w.admin, (await makeResident(w)).id], [elsewhere.admin, shop.id], [w.staff, shop.id]] as const) {
+      expect((await access(as, id, false)).status).toBe(403);
+    }
+    expect((await access(w.admin, shop.id, false)).status).toBe(200);
+  });
+
+  it('keeps the shared sign-ins working on the public demo', async () => {
+    const guard = await makeGateWorker(w, 'GUARD');
+    await db.query(`UPDATE users SET email = 'guard@demo.kita.test' WHERE id = $1`, [guard.id]);
+    config = { ...config, APP_ENV: 'staging' } as Config;
+    await expect(setAccountAccess(db, w.admin, guard.id, false, T0)).rejects.toMatchObject({ code: 'DEMO_ACCOUNT' });
+    config = parseConfig(process.env);
+    expect(await setAccountAccess(db, w.admin, guard.id, false, T0)).toEqual({ status: 'DISABLED' });
+  });
+
+  it('lets no visitor of the public demo change the password or home of a shared sign-in or delete it, only their own', async () => {
+    const password = 'a-long-password-1';
+    const hash = await hashPassword(password);
+    const [shared, own] = [await makeResident(w), await makeResident(w)];
+    await db.query('UPDATE users SET password_hash = $2 WHERE id = ANY($1)', [[shared.id, own.id], hash]);
+    shared.email = 'aisyah@demo.kita.test';
+    await db.query('UPDATE users SET email = $2 WHERE id = $1', [shared.id, shared.email]);
+    config = { ...config, APP_ENV: 'staging' } as Config;
+    const demo = { code: 'DEMO_ACCOUNT' };
+    await expect(changePassword(db, shared, { current: password, next: 'another-password-2' }, T0)).rejects.toMatchObject(demo);
+    await expect(deleteAccount(db, shared, password, T0)).rejects.toMatchObject(demo);
+    await expect(changeHome(db, shared, { homeId: await makeHome(w), occupancy: 'TENANT' }, T0)).rejects.toMatchObject(demo);
+    // Nor through a link two demo admins approved.
+    const token = await issueInvite(db, shared.id, w.admin.id, T0);
+    await expect(acceptInvite(db, { token, password: 'another-password-2' }, T0)).rejects.toMatchObject(demo);
+    expect((await one<{ password_hash: string; status: string }>(db, 'SELECT password_hash, status FROM users WHERE id = $1', [shared.id]))!).toEqual({ password_hash: hash, status: 'ACTIVE' });
+    expect((await profile(db, shared)).sharedDemo).toBe(true);
+    expect((await profile(db, own)).sharedDemo).toBe(false);
+    await changeHome(db, own, { homeId: await makeHome(w), occupancy: 'TENANT' }, T0);
+    await changePassword(db, own, { current: password, next: 'another-password-2' }, T0);
+    await deleteAccount(db, own, 'another-password-2', T0);
+  });
+});
+
+describe('the public demo stays usable for the next visitor', () => {
+  const staging = () => { config = { ...config, APP_ENV: 'staging' } as Config; };
+  const rename = (id: string, email: string) => db.query('UPDATE users SET email = $2 WHERE id = $1', [id, email]);
+
+  it('refuses suspending or renaming a shared sign-in, and allows it for one a visitor made', async () => {
+    const [sharedShop, ownShop, shared, own] = [await makeMerchant(w), await makeMerchant(w), await makeResident(w), await makeResident(w)];
+    await rename(sharedShop.id, 'kedai@demo.kita.test');
+    await rename(shared.id, 'farid@demo.kita.test');
+    await db.query(`UPDATE users SET phone = '+60123456789' WHERE id = ANY($1)`, [[shared.id, own.id]]);
+    const suspendShop = (shop: Actor) => call('POST', `/admin/merchants/${shop.merchantId}/status`, { as: w.admin, body: { status: 'SUSPENDED' } });
+    const suspendPoster = (r: Actor) => call('POST', `/admin/komuniti/suspensions/${r.id}`, { as: w.admin, body: { days: 7, reason: 'Testing' } });
+    const editName = (r: Actor) => call('PATCH', '/me', { as: r, body: { fullName: 'Someone Else', phone: '+60123456780' } });
+    staging();
+    for (const res of [await suspendShop(sharedShop), await suspendPoster(shared), await editName(shared), await call('POST', '/me/access/delete', { as: shared, body: {} })]) {
+      expect(res.status).toBe(422);
+      expect(res.error!.code).toBe('DEMO_ACCOUNT');
+    }
+    for (const res of [await suspendShop(ownShop), await suspendPoster(own), await editName(own), await call('POST', '/me/access/delete', { as: own, body: {} })]) expect(res.status).toBe(200);
+    config = parseConfig(process.env);
+    expect((await suspendShop(sharedShop)).status).toBe(200);
+  });
+
+  it('protects a courier company the shared sign-ins work for, not one a visitor onboards', async () => {
+    const onboard = async (code: string) => (await call('POST', '/admin/couriers/companies', { as: w.admin, body: { name: `Courier ${code}`, code, authMethod: 'COMPANY_MANAGED', providerMode: 'NONE' } })).data.id as string;
+    const decide = (id: string, status: string) => call('POST', `/admin/couriers/companies/${id}/decision`, { as: w.admin, body: { status, reason: 'Testing', verifiedNote: 'Checked' } });
+    const [demo, own] = [await onboard('DMO'), await onboard('OWN')];
+    await db.query(`INSERT INTO sim_directory (company_id, employee_ref, full_name, email, password_hash, active) VALUES ($1, 'D-1', 'Demo Courier', 'd@spx.demo.kita.test', 'x', true)`, [demo]);
+    staging();
+    expect((await decide(demo, 'ACTIVE')).status).toBe(200);
+    expect((await decide(own, 'ACTIVE')).status).toBe(200);
+    expect((await decide(demo, 'SUSPENDED')).error?.code).toBe('DEMO_ACCOUNT');
+    expect((await call('POST', `/admin/couriers/companies/${demo}/stations`, { as: w.admin, body: { stationIds: [] } })).error?.code).toBe('DEMO_ACCOUNT');
+    expect((await decide(own, 'SUSPENDED')).status).toBe(200);
+    const list = (await call('GET', '/admin/couriers/companies', { as: w.admin })).data as { id: string; shared_demo: boolean }[];
+    expect(list.filter((c) => c.shared_demo).map((c) => c.id)).toEqual([demo]);
+  });
+
+  it('shows the demo password on the sign-in page of the hosted demo only', () => {
+    const show = (APP_ENV: string, DEMO_LOGIN_PASSWORD?: string) => { config = { ...config, APP_ENV, DEMO_LOGIN_PASSWORD } as Config; return publicDemoPassword(); };
+    expect(show('staging', 'demo-password-1')).toBe('demo-password-1');
+    expect(show('staging')).toBeNull();
+    expect(show('production', 'demo-password-1')).toBeNull();
+    expect(show('development', 'demo-password-1')).toBeNull();
+  });
+
+  it('fixes programme-wide rules, but lets paused points be resumed', async () => {
+    const save = (body: object) => call('PATCH', '/admin/settings', { as: w.hq, body });
+    staging();
+    expect((await save({ min_group_size: 6 })).error?.code).toBe('DEMO_SETTING');
+    expect((await save({ issuance_paused: true })).error?.code).toBe('DEMO_SETTING');
+    expect((await save({ issuance_paused: false })).status).toBe(200);
+    expect((await call('POST', '/admin/access/policy', { as: w.admin, body: { disputeDays: 5 } })).error?.code).toBe('DEMO_SETTING');
+    config = parseConfig(process.env);
+    expect((await save({ min_group_size: 6 })).status).toBe(200);
   });
 });
 

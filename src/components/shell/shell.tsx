@@ -276,7 +276,7 @@ function ShellFrame({ area, user, children }: { area: Area; user: ShellUser; chi
         {primary.map((item) => {
           const active = isActive(pathname, item, root);
           return (
-            <Link key={item.href} href={item.href} aria-current={active ? 'page' : undefined} className={cn('group flex min-h-14 flex-col items-center justify-center gap-0.5 text-[11px] font-semibold transition-colors duration-200', active ? 'text-brand-700' : 'text-ink-500')}>
+            <Link key={item.href} href={item.href} aria-current={active ? 'page' : undefined} className={cn('group flex min-h-14 flex-col items-center gap-0.5 px-0.5 pb-1 pt-[5px] text-center text-[11px] font-semibold leading-tight transition-colors duration-200', active ? 'text-brand-700' : 'text-ink-500')}>
               <span aria-hidden className={cn('grid h-7 w-12 place-items-center rounded-full transition-[background-color,scale] duration-(--duration-base) ease-soft group-active:scale-90', active ? 'bg-brand-100/80' : 'bg-transparent')}>
                 <item.icon className="size-[22px]" aria-hidden />
               </span>
@@ -284,7 +284,7 @@ function ShellFrame({ area, user, children }: { area: Area; user: ShellUser; chi
             </Link>
           );
         })}
-        <button type="button" onClick={() => setMenuOpen(true)} className="group flex min-h-14 flex-col items-center justify-center gap-0.5 text-[11px] font-semibold text-ink-500">
+        <button type="button" onClick={() => setMenuOpen(true)} className="group flex min-h-14 flex-col items-center gap-0.5 px-0.5 pb-1 pt-[5px] text-center text-[11px] font-semibold leading-tight text-ink-500">
           <span aria-hidden className="grid h-7 w-12 place-items-center rounded-full transition-[scale] duration-(--duration-base) ease-soft group-active:scale-90">
             <Menu className="size-[22px]" aria-hidden />
           </span>

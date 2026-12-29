@@ -1,6 +1,7 @@
 import { one, type Db, type Queryable } from '../../db/client';
 import type { Actor } from '../../auth/actor';
 import { sessionsChanged } from '../../auth/session';
+import { isSharedDemo } from '../../demo';
 import { conflict, forbidden, notFound, ruleViolation } from '../../errors';
 import { audit } from '../audit';
 import { issueInvite } from '../identity/service';
@@ -53,7 +54,7 @@ export async function teamOverview(db: Db, actor: Actor, now: Date) {
        FROM courier_companies c JOIN courier_company_townships t ON t.company_id = c.id AND t.township_id = $2 WHERE c.id = $1`,
     [m.company_id, m.township_id],
   );
-  const couriers = await db.query(
+  const couriers = await db.query<{ email: string }>(
     `SELECT a.user_id, u.full_name, u.email, a.employee_ref, a.status, a.managed_by, a.last_verified_at,
             (a.last_verified_at < $3::timestamptz - make_interval(days => $4)) AS needs_reconfirming,
             (SELECT max(l.at) FROM courier_logins l WHERE l.user_id = a.user_id) AS last_sign_in,
@@ -64,7 +65,7 @@ export async function teamOverview(db: Db, actor: Actor, now: Date) {
       ORDER BY (a.status = 'ACTIVE') DESC, u.full_name`,
     [m.company_id, m.township_id, now, RECONFIRM_DAYS - 14],
   );
-  return { company, couriers, reconfirmDays: RECONFIRM_DAYS };
+  return { company, couriers: couriers.map((c) => ({ ...c, shared_demo: isSharedDemo(c.email) })), reconfirmDays: RECONFIRM_DAYS };
 }
 
 /** Adds one of the company's own couriers. They get a link to set a password; no township approval is needed. */

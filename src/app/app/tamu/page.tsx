@@ -94,7 +94,7 @@ function IdentityChoice({ value, onChange, large = false }: { value: IdentityBy;
   return (
     <div className="space-y-2">
       <p id="identity-choice" className={cn('font-medium text-ink-800', large ? 'text-3xl font-semibold text-ink-900' : 'text-sm')}><Text>Who fills in the visitor’s IC or passport number?</Text></p>
-      <div role="radiogroup" aria-labelledby="identity-choice" className="grid gap-2 sm:grid-cols-2">
+      <div role="radiogroup" aria-labelledby="identity-choice" className="akses-stack grid grid-cols-1 gap-2 sm:grid-cols-2">
         {IDENTITY_CHOICES.map((choice) => (
           <label
             key={choice.value}
@@ -272,7 +272,7 @@ export default function TamuPage() {
           </Card>
         ))}
 
-        <div className={akses.simple ? 'grid gap-6' : 'grid gap-6 lg:grid-cols-[1fr_1.1fr]'}>
+        <div className={akses.simple ? 'grid grid-cols-1 gap-6' : 'grid grid-cols-1 gap-6 lg:grid-cols-[1fr_1.1fr]'}>
           <Card>
             <CardHeader title={t('New visitor pass')} description="The gate needs your visitor’s citizenship, identity number, transport and reason for the visit. You can let your visitor give their identity on their pass link." />
             {akses.guided ? (
@@ -301,7 +301,7 @@ export default function TamuPage() {
                 {identityBy === 'HOST' && <VisitorDetailsFields form={visitor} onChange={setVisitor} parts={['identity', 'licence']} errors={create.fields} />}
                 <p className="text-xs text-ink-500"><Text>Only with your visitor’s permission. The number is stored encrypted, shown in full only to the guard at the gate, and deleted after 90 days. Your home sees its last 4 characters.</Text></p>
               </fieldset>
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="akses-stack grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <Input type="datetime-local" label={t('From')} value={from} onChange={(event) => setFrom(event.target.value)} error={create.fields.validFrom} />
                 <Input type="datetime-local" label={t('Until')} value={until} onChange={(event) => setUntil(event.target.value)} error={create.fields.validUntil} hint={`Up to ${PASS_TYPE_INFO[type].maxDays} day${PASS_TYPE_INFO[type].maxDays === 1 ? '' : 's'} for this kind of pass.`} />
               </div>
@@ -339,7 +339,7 @@ export default function TamuPage() {
                               <p className="mt-1 text-xs font-medium text-gold-700"><Text>Waiting for your visitor’s details: they can give them on their link, or the guard fills them in at the gate.</Text></p>
                             )}
                           </div>
-                          <div className="flex items-center gap-2">
+                          <div className="flex flex-wrap items-center gap-2">
                             <Badge tone={STATUS[p.status].tone}><Text>{STATUS[p.status].label}</Text></Badge>
                             {live && (
                               <>
@@ -468,7 +468,7 @@ export default function TamuPage() {
           {stepId === 'start' ? (
             <>
               <p className="text-center text-5xl font-bold text-ink-900"><Text>Is someone coming?</Text></p>
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="akses-stack grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <Button size="lg" variant="success" className="min-h-32 text-4xl" onClick={() => setGuidedStep(1)}><Text>Yes</Text></Button>
                 <Button size="lg" variant="danger" className="min-h-32 text-4xl" onClick={() => setGuidedOpen(false)}><Text>No</Text></Button>
               </div>

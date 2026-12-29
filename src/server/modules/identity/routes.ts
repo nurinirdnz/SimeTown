@@ -5,6 +5,7 @@ import { destroySession, markActive, readSessionToken, sessionCookie, sessionSta
 import { recordCourierLogin } from '../carriers/team';
 import { pageQuery } from '../../http/pagination';
 import { emptyBody, json, route, zAcceptTerms, zChoice, zEmail, zFullName, zId, zPassword, zPhone, zText } from '../../http/router';
+import { demoGuards } from '../../demo';
 import { addressOptions, homesOnStreet, listTownships } from '../townships';
 import * as identity from './service';
 
@@ -106,6 +107,7 @@ export const identityRoutes = [
   route({
     method: 'PATCH', path: '/me', tag: 'SimeTown ID', summary: 'Update name and phone (both required)', auth: 'session',
     body: z.object({ fullName: zFullName(), phone: zPhone }),
+    demoGuard: demoGuards.profile,
     handler: (c) => identity.updateProfile(c.db, c.actor, c.body, c.now),
   }),
   route({
@@ -188,6 +190,11 @@ export const identityRoutes = [
   route({
     method: 'POST', path: '/admin/accounts/:userId/invite', tag: 'SimeTown ID', summary: 'Issue a set-password link (a second admin approves it if the account is in use)', auth: 'session', roles: ADMINS, body: emptyBody,
     handler: (c) => identity.reinvite(c.db, c.actor, c.params.userId!, c.now),
+  }),
+  route({
+    method: 'POST', path: '/admin/accounts/:userId/access', tag: 'SimeTown ID', summary: 'Disable or enable a staff, guard, shop or sponsor account (disabling signs the person out at once)', auth: 'session', roles: ADMINS,
+    body: z.object({ enabled: z.boolean() }),
+    handler: (c) => identity.setAccountAccess(c.db, c.actor, c.params.userId!, c.body.enabled, c.now),
   }),
   route({
     method: 'GET', path: '/admin/account-requests', tag: 'SimeTown ID', summary: 'New admin accounts and password links waiting for a second admin', auth: 'session', roles: ADMINS,

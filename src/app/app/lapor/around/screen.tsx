@@ -323,7 +323,7 @@ function AroundRow({ report: r, index, onChange }: { report: AroundReport; index
       </div>
       </div>
       <div className="flex flex-wrap items-center gap-1.5 md:justify-end"><LateBadge late={r.late} /><StatusBadge status={r.status} /></div>
-      <div className="flex items-center justify-between gap-3 md:contents">
+      <div className="flex flex-wrap items-center justify-between gap-3 md:contents">
         <span className="inline-flex items-center gap-1.5 text-sm text-ink-600 md:justify-end" title={t(r.people === 1 ? 'person affected' : 'people affected')}>
           <Users className="size-4 text-ink-400" aria-hidden />
           <span className="font-semibold tabular-nums text-ink-900"><CountUp value={r.people} /></span>

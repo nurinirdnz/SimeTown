@@ -42,6 +42,7 @@ The machine-readable version is [openapi.json](openapi.json), also served at `/a
 | GET | `/admin/accounts` | TOWNSHIP_ADMIN, HQ_ADMIN | Shop, sponsor and staff accounts |
 | POST | `/admin/accounts` | TOWNSHIP_ADMIN, HQ_ADMIN | Create a shop, sponsor or staff account and get its invitation link |
 | POST | `/admin/accounts/:userId/invite` | TOWNSHIP_ADMIN, HQ_ADMIN | Issue a set-password link (a second admin approves it if the account is in use) |
+| POST | `/admin/accounts/:userId/access` | TOWNSHIP_ADMIN, HQ_ADMIN | Disable or enable a staff, guard, shop or sponsor account (disabling signs the person out at once) |
 | GET | `/admin/account-requests` | TOWNSHIP_ADMIN, HQ_ADMIN | New admin accounts and password links waiting for a second admin |
 | POST | `/admin/account-requests/:requestId/decision` | TOWNSHIP_ADMIN, HQ_ADMIN | Approve or reject an account request (not your own) |
 

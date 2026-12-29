@@ -13,6 +13,7 @@ import { ConfirmDialog, Drawer, Modal } from '@/components/ui/dialog';
 import { EmptyState, ErrorState, Skeleton, SkeletonStats } from '@/components/ui/feedback';
 import { Input, Select } from '@/components/ui/field';
 import { FilterBar, FilterChips, FilterMenu, FilterSummary, SearchField } from '@/components/ui/filter-bar';
+import { DemoNote } from '@/components/ui/demo-note';
 import { api, ApiError } from '@/lib/api';
 import { cn } from '@/lib/cn';
 import { formatDate, formatDateTime, parseRM, timeAgo } from '@/lib/format';
@@ -47,7 +48,7 @@ interface Shop {
 }
 interface Summary { pending: number; active: number; suspended: number; pool_sen: number; owed_sen: number; active_unfunded: number; deposits_30d_sen: number }
 interface Detail {
-  merchant: Shop & { address: string | null; plan: string; live_offers: number; service_trades: ServiceCategory[] };
+  merchant: Shop & { address: string | null; plan: string; live_offers: number; shared_demo: boolean; service_trades: ServiceCategory[] };
   contacts: { full_name: string; email: string; phone: string | null; status: string }[];
   deposits: { amount_sen: number; bank_ref: string; created_at: string; recorded_by: string | null }[];
   depositTotals: { count: number; total_sen: number };
@@ -343,8 +344,9 @@ function ShopPanel({ id, onClose, onDeposit, onChanged }: { id: string | null; o
               {m.status === 'PENDING' && <Button size="sm" onClick={() => setConfirm('ACTIVE')}><Text>Approve business</Text></Button>}
               {m.status === 'SUSPENDED' && <Button size="sm" onClick={() => setConfirm('ACTIVE')}><Text>Restore business</Text></Button>}
               {m.status === 'ACTIVE' && <Button size="sm" onClick={() => onDeposit(m)}><Text>Record deposit</Text></Button>}
-              {m.status === 'ACTIVE' && <Button size="sm" variant="ghost" onClick={() => setConfirm('SUSPENDED')}><Text>Suspend</Text></Button>}
+              {m.status === 'ACTIVE' && <Button size="sm" variant="ghost" onClick={() => setConfirm('SUSPENDED')} disabled={m.shared_demo}><Text>Suspend</Text></Button>}
             </div>
+            {m.status === 'ACTIVE' && m.shared_demo && <DemoNote kind="item" className="mt-2" />}
           </section>
 
           <section>
@@ -378,10 +380,10 @@ function ShopPanel({ id, onClose, onDeposit, onChanged }: { id: string | null; o
           <section>
             <h3 className="text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-500"><Text>What it offers</Text></h3>
             <form method="post" className="mt-2 flex flex-wrap items-end gap-2" onSubmit={(event: FormEvent) => { event.preventDefault(); if (offers && offers !== current) void saveOffers.run(offers); }}>
-              <Select label="Offers" labelClassName="sr-only" value={offers ?? current} onChange={(event) => setOffers(event.target.value as MerchantKind)} className="min-w-0 flex-1 basis-52">
+              <Select label="Offers" labelClassName="sr-only" disabled={m.shared_demo} value={offers ?? current} onChange={(event) => setOffers(event.target.value as MerchantKind)} className="min-w-0 flex-1 basis-52">
                 {MERCHANT_KINDS.map((k) => <option key={k} value={k}><Text>{MERCHANT_KIND_LABELS[k]}</Text></option>)}
               </Select>
-              <Button type="submit" size="sm" variant="secondary" disabled={!offers || offers === current} pending={saveOffers.pending}><Text>Save</Text></Button>
+              <Button type="submit" size="sm" variant="secondary" disabled={!offers || offers === current || m.shared_demo} pending={saveOffers.pending}><Text>Save</Text></Button>
             </form>
             <p className="mt-1.5 text-xs text-ink-500"><Text>A shop gives and accepts points at the counter. Home services take bookings. A change is refused while bookings or a Shop Offer are still open.</Text></p>
           </section>

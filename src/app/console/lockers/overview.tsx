@@ -95,33 +95,45 @@ export function OverviewTab({ showAlerts = true }: { showAlerts?: boolean }) {
             {o.stations.length === 0 ? (
               <EmptyState icon={Archive} title="No locker stations yet"><Text>Add one under Stations.</Text></EmptyState>
             ) : (
-              <div className="grid gap-4 lg:grid-cols-2">
+              // Each card shares four row tracks with its neighbours, so figures and buttons line up across the row.
+              <div className={cn('grid gap-4 lg:grid-cols-2', o.stations.length % 2 === 1 && o.stations.length > 1 && 'xl:grid-cols-3')}>
                 {o.stations.map((s) => (
-                  <Card key={s.id} className="space-y-4 p-5">
+                  <Card key={s.id} className={cn('row-span-4 grid grid-rows-subgrid gap-y-4 p-5', o.stations.length % 2 === 1 && 'lg:max-xl:last:col-span-2', o.stations.length === 1 && 'xl:col-span-2')}>
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
-                        <p className="flex flex-wrap items-center gap-2 font-display text-lg font-bold text-ink-900">
-                          {s.name}
+                        <p className="text-balance font-display text-lg font-bold text-ink-900">{s.name}</p>
+                        <p className="text-sm text-ink-500">{s.location} · <Text>{`code ${s.code}`}</Text></p>
+                        <p className="mt-2 flex flex-wrap items-center gap-2">
                           <Badge tone={s.status === 'ONLINE' ? 'success' : 'danger'}><Text>{s.status === 'ONLINE' ? 'Online' : s.status === 'OFFLINE' ? 'Offline' : 'Maintenance'}</Text></Badge>
                           {s.adapter === 'SIMULATED' && <Badge tone="neutral"><Text>Simulated</Text></Badge>}
                         </p>
-                        <p className="text-sm text-ink-500">{s.location} · <Text>{`code ${s.code}`}</Text></p>
                       </div>
                       <p className="shrink-0 text-right"><span className="font-display text-3xl font-bold tabular-nums text-ink-900">{s.utilisationPct}%</span><span className="block text-xs text-ink-500"><Text>in use</Text></span></p>
                     </div>
+                    <div className="space-y-3">
                     <LocalizedDiv className="flex h-3 overflow-hidden rounded-full bg-ink-100" role="img" aria-label={`${s.occupied} occupied, ${s.reserved} reserved, ${s.available} available, ${s.faulty} faulty, ${s.disabled} disabled`}>
                       {SEGMENTS.map((seg) => s[seg.key] > 0 && <span key={seg.key} className={seg.className} style={{ width: `${(s[seg.key] / Math.max(1, s.total)) * 100}%` }} />)}
                     </LocalizedDiv>
-                    <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-ink-700">
-                      {SEGMENTS.map((seg) => (
-                        <li key={seg.key} className="inline-flex items-center gap-1.5"><span aria-hidden className={cn('size-2.5 rounded-sm', seg.className)} /><Text>{seg.label}</Text> <strong className="tabular-nums">{s[seg.key]}</strong></li>
-                      ))}
-                    </ul>
-                    <div className="grid gap-2 text-sm sm:grid-cols-2">
-                      <p className="text-ink-600"><Text>{`Doors given to homes: ${s.assigned} of ${s.total}`}</Text>{s.waiting_long > 0 && <> · <Text>{`${s.waiting_long} waiting 2+ days`}</Text></>}</p>
-                      <p className="text-ink-600"><Text>{s.avg_collect_hours != null ? `Collected after ${s.avg_collect_hours} h on average` : 'No collections in 30 days'}</Text></p>
-                      <p className="text-ink-600 sm:col-span-2"><Text>Free by size: </Text>{LOCKER_SIZES.map((z) => `${z} ${s.free_by_size?.[z] ?? 0}`).join(' · ')}</p>
+                      <ul className="grid grid-cols-[repeat(auto-fill,minmax(6.75rem,1fr))] gap-x-2 gap-y-1.5 text-sm text-ink-700">
+                        {SEGMENTS.map((seg) => (
+                          <li key={seg.key} className="flex items-center gap-1.5"><span aria-hidden className={cn('size-2.5 shrink-0 rounded-sm', seg.className)} /><Text>{seg.label}</Text> <strong className="tabular-nums">{s[seg.key]}</strong></li>
+                        ))}
+                      </ul>
                     </div>
+                    <dl className="divide-y divide-ink-100/80 self-start border-y border-ink-100/80 text-sm">
+                      {[
+                        { label: 'Doors given to homes', value: `${s.assigned} / ${s.total}` },
+                        { label: 'Waiting 2+ days in a door', value: s.waiting_long },
+                        { label: 'Average hours to collect', value: s.avg_collect_hours ?? '–' },
+                        { label: 'Free doors by size', value: LOCKER_SIZES.map((z) => `${z} ${s.free_by_size?.[z] ?? 0}`).join(' · ') },
+                      ].map((row) => (
+                        <div key={row.label} className="flex items-baseline justify-between gap-3 py-2">
+                          <dt className="text-ink-600"><Text>{row.label}</Text></dt>
+                          <dd className="shrink-0 font-semibold tabular-nums text-ink-900">{row.value}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                    <div className="flex flex-col items-start gap-4">
                     {s.keypad_locked_at && (
                       <div className="space-y-2 rounded-lg bg-accent-50 p-4" role="alert">
                         <p className="flex items-center gap-2 font-semibold text-accent-700"><LockKeyhole className="size-4" aria-hidden /><Text>{`Keypad locked since ${formatDateTime(s.keypad_locked_at)}`}</Text></p>
@@ -132,14 +144,15 @@ export function OverviewTab({ showAlerts = true }: { showAlerts?: boolean }) {
                     )}
                     {!s.keypad_locked_at && s.wrong_codes_today > 0 && <p className="text-sm text-ink-600"><Text>{`Wrong pickup codes in the last day: ${s.wrong_codes_today}`}</Text></p>}
                     {s.adapter === 'SIMULATED' && (
-                      <Button size="sm" variant="secondary" href={`/console/lockers/simulator?station=${s.id}`}><MonitorPlay className="size-4" aria-hidden /><Text>Open the simulator</Text></Button>
+                      <Button size="sm" variant="secondary" className="mt-auto" href={`/console/lockers/simulator?station=${s.id}`}><MonitorPlay className="size-4" aria-hidden /><Text>Open the simulator</Text></Button>
                     )}
+                    </div>
                   </Card>
                 ))}
               </div>
             )}
-            <div className="grid gap-4 lg:grid-cols-[2fr_1fr]">
-              <Card>
+            <div className="grid gap-4 lg:grid-cols-3">
+              <Card className="lg:col-span-2">
                 <CardHeader title="Arrivals and collections, 14 days" description="Parcels ready to collect, and parcels collected, each day." />
                 <div className="p-5">
                   <BarChart

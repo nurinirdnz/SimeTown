@@ -3,6 +3,7 @@ import { ADMINS, MERCHANT_KINDS, SERVICE_CATEGORIES, SERVICE_PRICING, SERVICE_RE
 import { requireVerifiedResident } from '../../auth/actor';
 import { badRequest } from '../../errors';
 import { emptyBody, route, zId, zPhone, zText } from '../../http/router';
+import { demoGuards } from '../../demo';
 import { readForm, readPhoto } from '../../http/uploads';
 import * as home from './service';
 
@@ -188,6 +189,7 @@ export const homeServiceRoutes = [
   route({
     method: 'POST', path: '/admin/merchants/:merchantId/kind', tag: TAG, summary: 'Set what a business offers: shop, home services or both', auth: 'session', roles: ADMINS,
     body: z.object({ kind: z.enum(MERCHANT_KINDS) }),
+    demoGuard: demoGuards.merchant,
     handler: (c) => home.setMerchantKind(c.db, c.actor, c.params.merchantId!, c.body.kind),
   }),
   route({

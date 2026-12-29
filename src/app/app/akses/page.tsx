@@ -13,9 +13,11 @@ import { ConfirmDialog, Modal } from '@/components/ui/dialog';
 import { Async, EmptyState } from '@/components/ui/feedback';
 import { Checkbox, Input, Select, Textarea } from '@/components/ui/field';
 import { Switch } from '@/components/ui/switch';
+import { DemoNote } from '@/components/ui/demo-note';
 import { api } from '@/lib/api';
 import { formatDate, timeAgo } from '@/lib/format';
 import { useAction, useApi } from '@/lib/hooks';
+import type { Me } from '@/lib/types';
 import { speak, useLang } from '@/lib/i18n';
 import { ACCESS_CATEGORIES, ACCESS_CATEGORY_INFO, type AccessCategory, type AccessIncidentStatus, type Availability, type Verification } from '@/shared/akses';
 import { ACCESS_NEEDS, ACCESS_NEED_LABELS, PLACE_KINDS, PLACE_KIND_LABELS, type PlaceKind } from '@/shared/domain';
@@ -69,6 +71,7 @@ const newKey = () => (typeof crypto !== 'undefined' && 'randomUUID' in crypto ? 
 export default function AksesPage() {
   const lang = useLang();
   const profile = useApi<AksesProfile>('/me/access');
+  const shared = useApi<Me>('/me').data?.sharedDemo ?? false;
   const carers = useApi<Carers>('/carers');
   const places = useApi<Place[]>('/access-places');
   const reports = useApi<MyReport[]>('/me/access-reports');
@@ -199,7 +202,8 @@ export default function AksesPage() {
                     <Button size="lg" className="min-h-20 flex-1 text-xl" onClick={() => { setDraft(profile.data ?? null); setWizardStep(0); setWizardOpen(true); }}>
                       <Text>Update access needs one step at a time</Text>
                     </Button>
-                    {profile.data?.consentAt && <Button size="lg" variant="ghost" onClick={() => setConfirmDelete(true)}><Trash2 className="size-5" aria-hidden /><Text>Delete my access needs</Text></Button>}
+                    {profile.data?.consentAt && <Button size="lg" variant="ghost" onClick={() => setConfirmDelete(true)} disabled={shared}><Trash2 className="size-5" aria-hidden /><Text>Delete my access needs</Text></Button>}
+                    {profile.data?.consentAt && shared && <DemoNote kind="item" className="w-full" />}
                   </div>
                 ) : (
                 <>
@@ -240,9 +244,10 @@ export default function AksesPage() {
                   <div className="flex flex-wrap gap-2">
                     <Button onClick={() => void save.run()} pending={save.pending} disabled={!draft || (needsConsent && !consent)}><Text>Save</Text></Button>
                     {profile.data?.consentAt && (
-                      <Button variant="ghost" onClick={() => setConfirmDelete(true)}>
+                      <Button variant="ghost" onClick={() => setConfirmDelete(true)} disabled={shared}>
                         <Trash2 className="size-4" aria-hidden /><Text>Delete my access needs</Text></Button>
                     )}
+                    {profile.data?.consentAt && shared && <DemoNote kind="item" className="w-full" />}
                   </div>
                 </div>
                 </>
@@ -316,7 +321,7 @@ export default function AksesPage() {
                         </span>
                         <span className="flex items-center gap-2">
                           <Badge tone={m.status === 'ACTIVE' ? 'success' : 'gold'}><Text>{m.status === 'ACTIVE' ? 'Your carer' : 'Waiting'}</Text></Badge>
-                          <Button size="sm" variant="ghost" onClick={() => end.run(m.id)} disabled={end.pending}><Text>End</Text></Button>
+                          <Button size="sm" variant="ghost" onClick={() => end.run(m.id)} disabled={end.pending || (shared && m.status === 'ACTIVE')}><Text>End</Text></Button>
                         </span>
                       </li>
                     ))}

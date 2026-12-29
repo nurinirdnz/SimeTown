@@ -5,6 +5,7 @@ import { badRequest, forbidden, notFound } from '../../errors';
 import { readForm, readPhoto } from '../../http/uploads';
 import { pageQuery } from '../../http/pagination';
 import { emptyBody, route, zId, zText } from '../../http/router';
+import { demoGuards } from '../../demo';
 import { verifySupportChannel } from './courier-support';
 import { runIncidentChecks } from './checks';
 import * as engine from './engine';
@@ -97,6 +98,7 @@ export const incidentRoutes = [
       workday_start: z.number().int().min(0).max(23), workday_end: z.number().int().min(1).max(24), workdays: z.array(z.number().int().min(1).max(7)).min(1).max(7),
       holidays: z.array(z.iso.date()).max(60), dispute_days: z.number().int().min(1).max(60),
     }),
+    demoGuard: demoGuards.setting,
     handler: (c) => queries.saveIncidentPolicy(c.db, c.actor, c.body, c.now),
   }),
   route({

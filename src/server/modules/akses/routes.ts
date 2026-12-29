@@ -7,6 +7,7 @@ import type { Db } from '../../db/client';
 import { resolveTownship } from '../townships';
 import { badRequest } from '../../errors';
 import { emptyBody, route, zId, zText } from '../../http/router';
+import { demoGuards } from '../../demo';
 import { readForm, readPhoto } from '../../http/uploads';
 import * as akses from './service';
 import { runAccessChecks } from './automation';
@@ -62,6 +63,7 @@ export const aksesRoutes = [
   }),
   route({
     method: 'POST', path: '/me/access/delete', tag: 'Akses+', summary: 'Delete my access needs now (BR32)', auth: 'session', body: emptyBody,
+    demoGuard: demoGuards.self,
     handler: (c) => akses.deleteAccessProfile(c.db, c.actor),
   }),
   route({
@@ -81,6 +83,7 @@ export const aksesRoutes = [
   }),
   route({
     method: 'POST', path: '/carers/:linkId/end', tag: 'Akses+', summary: 'End a carer link (either side)', auth: 'session', roles: ['RESIDENT'], body: emptyBody,
+    demoGuard: demoGuards.carerLink,
     handler: (c) => akses.endCarerLink(c.db, c.actor, c.params.linkId!, c.now),
   }),
 
@@ -242,6 +245,7 @@ export const aksesRoutes = [
   route({
     method: 'POST', path: '/admin/access/parties/:partyId', tag: 'Akses+', summary: 'Change an organisation: active, members, simulated failures', auth: 'session', roles: ADMINS,
     body: z.object({ active: z.boolean().optional(), simulateFailures: z.number().int().min(0).max(10).optional(), addMember: zId.optional(), removeMember: zId.optional() }),
+    demoGuard: demoGuards.accessParty,
     handler: (c) => withReroute(c, () => config.updateParty(c.db, c.actor, c.params.partyId!, c.body)),
   }),
   route({
@@ -251,10 +255,12 @@ export const aksesRoutes = [
   route({
     method: 'POST', path: '/admin/access/rules', tag: 'Akses+', summary: 'Set where a kind of problem goes, and its priority', auth: 'session', roles: ADMINS,
     body: z.object({ category: z.enum(ACCESS_CATEGORIES), placeKind: z.enum(PLACE_KINDS).nullable(), target: z.enum(['PLACE', 'PARTY']), partyId: zId.nullable().optional(), priority: z.enum(PRIORITIES) }),
+    demoGuard: demoGuards.setting,
     handler: (c) => withReroute(c, () => config.saveRule(c.db, c.actor, c.body, c.now)),
   }),
   route({
     method: 'POST', path: '/admin/access/rules/:ruleId/delete', tag: 'Akses+', summary: 'Remove a township rule (the default applies again)', auth: 'session', roles: ADMINS, body: emptyBody,
+    demoGuard: demoGuards.setting,
     handler: (c) => withReroute(c, () => config.deleteRule(c.db, c.actor, c.params.ruleId!)),
   }),
   route({
@@ -272,6 +278,7 @@ export const aksesRoutes = [
       // The catch-all team for problems no rule can place; null turns it off.
       defaultPartyId: zId.nullable().optional(),
     }),
+    demoGuard: demoGuards.setting,
     handler: (c) => withReroute(c, () => config.saveAccessPolicy(c.db, c.actor, c.body as never, c.now)),
   }),
 ];

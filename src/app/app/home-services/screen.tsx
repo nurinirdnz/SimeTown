@@ -153,8 +153,10 @@ export function HomeServicesScreen({ initialBooking }: { initialBooking: string 
                           {b.scheduledAt ? <Text>{formatDateTime(b.scheduledAt)}</Text> : <><Text>{formatDate(b.preferredDate)}</Text>, <Text>{SLOT_SHORT[b.preferredSlot]}</Text></>}
                           {b.worker && <> · {b.worker.name}</>}
                         </span>
+                        {/* On phones the status sits under the company, so its name is not cut short. */}
+                        <span className="mt-1 block sm:hidden"><BookingStatusBadge status={b.status} /></span>
                       </span>
-                      <BookingStatusBadge status={b.status} />
+                      <span className="max-sm:hidden"><BookingStatusBadge status={b.status} /></span>
                       <ChevronRight className="size-4 shrink-0 text-ink-400" aria-hidden />
                     </button>
                   </li>
@@ -169,7 +171,7 @@ export function HomeServicesScreen({ initialBooking }: { initialBooking: string 
         <Card>
           <CardHeader title="Book a home service" description="Choose what you need, compare the companies serving the township, and send your request." />
           {/* Each category opens its own page with every company serving the township and their reviews. */}
-          <div className="stagger-in grid grid-cols-2 gap-3 p-5 sm:grid-cols-3">
+          <div className="stagger-in grid grid-cols-2 gap-3 p-5 max-sm:in-data-akses-view:grid-cols-1 sm:grid-cols-3">
             {categories.isLoading && <SkeletonList rows={2} className="col-span-full" />}
             {categories.data?.map((c) => {
               const Icon = SERVICE_ICONS[c.category];
@@ -258,7 +260,7 @@ function HomeLogbook({ data, onBook }: { data: Logbook; onBook: (r: Rebook) => v
             return (
               <li key={r.category} className={cn('flex flex-wrap items-center gap-3 rounded-lg border p-3', urgent ? 'border-gold-300 bg-gold-50' : 'border-ink-200')}>
                 <span className="grid size-10 shrink-0 place-items-center rounded-md bg-white text-brand-700">{urgent ? <BellRing className="size-5" aria-hidden /> : <Icon className="size-5" aria-hidden />}</span>
-                <span className="min-w-0 flex-1">
+                <span className="min-w-0 flex-1 basis-40">
                   <span className="flex flex-wrap items-center gap-2 text-[15px] font-semibold text-ink-900"><Text>{SERVICE_CATEGORY_LABELS[r.category]}</Text><Badge tone={tone}><Text>{label}</Text></Badge></span>
                   <span className="block text-sm text-ink-600">
                     <Text>Last done </Text><Text>{formatDate(r.lastAt)}</Text>
@@ -267,7 +269,7 @@ function HomeLogbook({ data, onBook }: { data: Logbook; onBook: (r: Rebook) => v
                     {r.state !== 'BOOKED' && <Text>{formatDate(r.dueAt)}</Text>}
                   </span>
                 </span>
-                {r.rebook && r.state !== 'BOOKED' && <Button size="sm" variant={urgent ? 'primary' : 'secondary'} onClick={() => onBook(r.rebook!)}><Text>Book again</Text></Button>}
+                {r.rebook && r.state !== 'BOOKED' && <Button size="sm" className="max-sm:ml-13" variant={urgent ? 'primary' : 'secondary'} onClick={() => onBook(r.rebook!)}><Text>Book again</Text></Button>}
               </li>
             );
           })}
@@ -284,7 +286,7 @@ function HomeLogbook({ data, onBook }: { data: Logbook; onBook: (r: Rebook) => v
             return (
               <li key={e.id} className="flex flex-wrap items-start gap-3 px-5 py-3.5">
                 <span className="grid size-10 shrink-0 place-items-center rounded-md bg-brand-50 text-brand-700"><Icon className="size-5" aria-hidden /></span>
-                <span className="min-w-0 flex-1">
+                <span className="min-w-0 flex-1 basis-40">
                   <span className="block text-[15px] font-semibold text-ink-900"><Text>{SERVICE_CATEGORY_LABELS[e.category]}</Text>{e.problem && <span className="font-normal text-ink-600">: {e.problem}</span>}</span>
                   <span className="block text-sm text-ink-500">
                     {e.merchantName}{e.workerName && <> · {e.workerName}</>} · <Text>{formatDate(e.completedAt)}</Text>
@@ -293,7 +295,7 @@ function HomeLogbook({ data, onBook }: { data: Logbook; onBook: (r: Rebook) => v
                   {e.providerNote && <span className="block text-sm text-ink-700">{e.providerNote}</span>}
                   {e.rating !== null && <Stars rating={e.rating} />}
                 </span>
-                {e.rebook && <Button size="sm" variant="ghost" onClick={() => onBook(e.rebook!)}><Text>Book again</Text></Button>}
+                {e.rebook && <Button size="sm" variant="ghost" className="max-sm:ml-10" onClick={() => onBook(e.rebook!)}><Text>Book again</Text></Button>}
               </li>
             );
           })}
@@ -432,7 +434,7 @@ export function BookForm({ provider, onClose, onBooked }: { provider: Bookable |
             </GuidedStep>
             <GuidedStep steps={steps} index={2} guided={guided} className="space-y-4">
               <label className="flex min-h-12 cursor-pointer items-center gap-3 rounded-md border border-dashed border-ink-300 px-4 py-3 text-[15px] text-ink-700 transition-colors duration-200 hover:border-brand-500 hover:bg-brand-50/40 focus-within:border-brand-500">
-                <Camera className="size-5 shrink-0 text-ink-500" aria-hidden /><span className="min-w-0 flex-1"><span className="block truncate"><Text>{photoName ?? 'Add a photo of the problem (optional)'}</Text></span><span className="block text-xs text-ink-500"><Text>{PHOTO_HINT}</Text></span></span>
+                <Camera className="size-5 shrink-0 text-ink-500" aria-hidden /><span className="min-w-0 flex-1"><span className="block break-words sm:truncate"><Text>{photoName ?? 'Add a photo of the problem (optional)'}</Text></span><span className="block text-xs text-ink-500"><Text>{PHOTO_HINT}</Text></span></span>
                 <LocalizedInput type="file" name="photo" accept={PHOTO_ACCEPT} capture="environment" className="sr-only" onChange={(event) => setPhotoName(pickPhoto(event.target)?.name ?? null)} />
               </label>
               <p className="text-sm text-ink-500"><Text>The company sees your first name and the problem. Your address and phone number are shared only once it accepts.</Text></p>

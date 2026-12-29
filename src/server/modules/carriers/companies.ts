@@ -2,6 +2,7 @@ import { ADMINS } from '@/shared/domain';
 import { one, type Db, type Queryable } from '../../db/client';
 import type { Actor } from '../../auth/actor';
 import { sessionsChanged } from '../../auth/session';
+import { demoCompanyIds } from '../../demo';
 import { conflict, forbidden, notFound, ruleViolation } from '../../errors';
 import { audit } from '../audit';
 import { issueInvite } from '../identity/service';
@@ -33,7 +34,8 @@ function requireAdmin(actor: Actor) {
 
 export async function listCourierCompanies(db: Db, actor: Actor, now: Date) {
   const townshipId = await resolveTownship(db, actor);
-  return db.query(
+  const demo = await demoCompanyIds(db);
+  const rows = await db.query<{ id: string }>(
     `SELECT c.id, c.name, c.code, c.active, c.auth_method, c.provider_mode, c.provider_url, c.provider_secret_env, c.can_confirm_assignment, c.tracking_pattern,
             c.idp_mode, c.idp_issuer, c.idp_client_id, c.idp_client_secret_env, c.webhook_secret_env, c.require_mfa, c.sim_outage,
             c.support_name, c.support_url, c.support_phone, c.support_verified_at,
@@ -54,6 +56,7 @@ export async function listCourierCompanies(db: Db, actor: Actor, now: Date) {
       ORDER BY (t.status = 'PENDING') DESC NULLS LAST, c.name`,
     [townshipId, now],
   );
+  return rows.map((r) => ({ ...r, shared_demo: demo.has(r.id) }));
 }
 
 export interface IntegrationInput {

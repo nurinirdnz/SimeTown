@@ -5,7 +5,7 @@ import { LocalizedNav } from '@/components/ui/localized-elements';
 
 import { MailCheck, ShieldCheck } from 'lucide-react';
 import { LocalizedLink as Link } from '@/components/ui/localized-elements';
-import { useState, type FormEvent, type ReactNode } from 'react';
+import { useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Logo } from '@/components/shell/logo';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/feedback';
@@ -17,13 +17,14 @@ import { useHydrated } from '@/lib/use-hydrated';
 import { MALAYSIAN_STATES, MERCHANT_KINDS, MERCHANT_KIND_LABELS, ROLE_HOME, type Role } from '@/shared/domain';
 import { FIELD_MESSAGES } from '@/shared/validation';
 import { AddressPicker } from './address';
+import { DemoLogins } from './demo-logins';
 import { reloadTo } from '@/lib/navigate';
 
 /** Two-column frame for the sign-in family of screens: form on the left, a calm brand panel on larger screens. */
 export function AuthFrame({ title, intro, children, footer }: { title: string; intro: string; children: ReactNode; footer?: ReactNode }) {
   return (
-    <div className="grid min-h-dvh bg-white lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-      <main className="flex flex-col px-6 py-8 sm:px-10">
+    <div className="grid min-h-dvh grid-cols-1 bg-white lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+      <main className="flex flex-col px-6 pb-20 pt-8 sm:px-10 sm:pb-8">
         <Link href="/" aria-label="SimeTown home" className="self-start rounded-md">
           <Logo />
         </Link>
@@ -68,18 +69,26 @@ interface SignedIn {
 /** Only ever send people to a path inside this site. */
 const safeNext = (next: string | undefined, role: Role) => (next && next.startsWith(ROLE_HOME[role]) && !next.startsWith('//') ? next : ROLE_HOME[role]);
 
-export function LoginForm({ next }: { next?: string }) {
+/** `demoPassword` is set only on the hosted demo, where visitors can fill in a demo account by choosing its role. */
+export function LoginForm({ next, demoPassword }: { next?: string; demoPassword?: string | null }) {
+  const form = useRef<HTMLFormElement>(null);
+  const fill = (name: string, value: string) => {
+    const field = form.current?.elements.namedItem(name);
+    if (field instanceof HTMLInputElement) field.value = value;
+  };
   const login = useAction((body: { email: string; password: string }) => api.post<SignedIn>('/auth/login', body), {
     showUnauthorizedError: true,
     onSuccess: (user) => reloadTo(safeNext(next, user.role)),
   });
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const form = new FormData(event.currentTarget);
-    void login.run({ email: String(form.get('email')), password: String(form.get('password')) });
+    const data = new FormData(event.currentTarget);
+    void login.run({ email: String(data.get('email')), password: String(data.get('password')) });
   };
   return (
-    <form onSubmit={submit} method="post" className="space-y-4" noValidate>
+    <>
+    {demoPassword && <DemoLogins onPick={(email) => { fill('email', email); fill('password', demoPassword); }} />}
+    <form ref={form} onSubmit={submit} method="post" className="space-y-4" noValidate>
       <Input label="Email" name="email" type="email" autoComplete="username" required error={login.fields.email} />
       <Input label="Password" name="password" type="password" autoComplete="current-password" required error={login.fields.password} />
       <p className="-mt-1 text-right text-sm">
@@ -87,6 +96,7 @@ export function LoginForm({ next }: { next?: string }) {
       </p>
       <Button type="submit" size="lg" className="w-full" pending={login.pending}><Text>Sign in</Text></Button>
     </form>
+    </>
   );
 }
 

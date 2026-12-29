@@ -5,6 +5,7 @@ import { one } from '../../db/client';
 import { AppError, notFound } from '../../errors';
 import { pageQuery } from '../../http/pagination';
 import { emptyBody, json, route, zSen, zText } from '../../http/router';
+import { demoGuards } from '../../demo';
 import { insightsOverview } from '../insights/service';
 import * as finance from '../ledger/finance';
 import { getSettings } from '../settings';
@@ -98,6 +99,7 @@ export const adminRoutes = [
   route({
     method: 'PATCH', path: '/admin/settings', tag: 'Admin', summary: 'Change programme rules (SDP HQ only)', auth: 'session', roles: ['HQ_ADMIN'],
     body: settingsBody,
+    demoGuard: demoGuards.programmeRules,
     handler: (c) => updateSettings(c.db, c.actor, c.body, c.now),
   }),
   route({

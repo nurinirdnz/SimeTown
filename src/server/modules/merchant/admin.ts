@@ -2,6 +2,7 @@ import type { MerchantKind } from '@/shared/domain';
 import { LEGAL } from '@/shared/legal';
 import { one, type Db } from '../../db/client';
 import { assertTownshipAccess, type Actor } from '../../auth/actor';
+import { isDemoMerchant } from '../../demo';
 import { hashPassword } from '../../auth/password';
 import { conflict, notFound } from '../../errors';
 import { audit } from '../audit';
@@ -156,7 +157,7 @@ export async function merchantDetail(db: Db, actor: Actor, merchantId: string) {
     db.query(`SELECT id, category, note, created_at FROM service_trade_requests WHERE merchant_id = $1 AND status = 'PENDING' ORDER BY created_at`, [merchantId]),
   ]);
   // The township id is only for the access check; it is not part of what the screen shows.
-  const merchant: Record<string, unknown> = { ...m };
+  const merchant: Record<string, unknown> = { ...m, shared_demo: await isDemoMerchant(db, merchantId) };
   delete merchant.township_id;
   return { merchant, contacts, deposits, depositTotals: totals, tradeRequests };
 }

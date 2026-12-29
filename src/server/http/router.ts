@@ -52,6 +52,8 @@ export interface RouteDef<B = unknown, Q = unknown> {
   query?: ZodType<Q>;
   /** Overrides the default write limit. `by: 'ip'` is for endpoints used before sign-in. */
   rateLimit?: { limit: number; windowSec: number; by: 'ip' | 'user' };
+  /** Refuses what would spoil the shared hosted demo for the next visitor (see server/demo.ts). */
+  demoGuard?: (c: Ctx<B, Q>) => void | Promise<void>;
   handler: (c: Ctx<B, Q>) => Promise<unknown>;
 }
 
@@ -251,10 +253,12 @@ export function createRouter(routes: RouteDef[], options: { prefix: string; db?:
       const query = def.query ? validate(def.query, Object.fromEntries(url.searchParams), 'query') : undefined;
       const body = def.body ? validate(def.body, await readJson(req), 'body') : undefined;
 
-      const result = await def.handler({
+      const ctx: Ctx = {
         db, actor: actor as Actor, params, body, query, req, now, ip,
         limit: (key, max, windowSec) => enforceRateLimit(db, key, max, windowSec, now),
-      });
+      };
+      await def.demoGuard?.(ctx);
+      const result = await def.handler(ctx);
       const response = result instanceof Response ? result : json({ data: result ?? null });
       status = response.status;
       response.headers.set('X-Request-Id', requestId);
