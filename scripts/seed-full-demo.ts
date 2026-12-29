@@ -16,11 +16,12 @@ import { createUser, randomCode, verifyResident } from '../src/server/modules/id
 import { reportProblem } from '../src/server/modules/incidents/triage';
 import { decideAdjustment, recordMerchantDeposit, requestAdjustment, runSettlement } from '../src/server/modules/ledger/finance';
 import { createAccount } from '../src/server/modules/ledger/ledger';
+import { simulateFinish, simulateItem, simulateStart } from '../src/server/modules/kitar/machine';
 import { requestAccessSession } from '../src/server/modules/lockers/access-sessions';
 import { decideException, requestException } from '../src/server/modules/lockers/exceptions';
-import { createSale, decideSale } from '../src/server/modules/merchant/service';
+import { createSale, decideSale, refundSale } from '../src/server/modules/merchant/service';
 import { notify } from '../src/server/modules/notifications';
-import { createOffer } from '../src/server/modules/offers/service';
+import { createOffer, offerBalance } from '../src/server/modules/offers/service';
 import { createReport, updateReport } from '../src/server/modules/reports/service';
 import { levelFor } from '../src/shared/domain';
 import { LEGAL } from '../src/shared/legal';
@@ -408,6 +409,77 @@ export async function seedFullDemo(db: Db, input: { passwordHash: string; now: D
       if (!who || !(await none('SELECT 1 FROM notifications WHERE user_id = $1', [who.id]))) continue;
       for (const [i, n] of items.entries()) await step(ago(i, -90), () => notify(db, [who.id], { ...n, dedupeKey: `full-demo:${login}:${i}` }));
       log(`Notifications: ${login}@ has some now.`);
+    }
+  });
+
+  // --- Shop Offers that were used, and one refund ---------------------------------------------------------------------------------
+  await part('Shop Offers used and a refund', async () => {
+    const live = async (shop: Actor) => one<{ discount_sen: number }>(db, `SELECT discount_sen FROM shop_offers WHERE merchant_id = $1 AND status = 'ACTIVE'`, [shop.merchantId]);
+    const unused = (shop: Actor) => none('SELECT 1 FROM sales WHERE merchant_id = $1 AND offer_id IS NOT NULL', [shop.merchantId]);
+    /** Offer points are only ever earned by a verified action, so the resident recycles at the smart bin until they have enough. */
+    const recycleFor = async (who: Actor, points: number, everyDays = 2) => {
+      const bin = await one<{ id: string; last_seen_at: Date | null }>(
+        db,
+        `SELECT m.id, m.last_seen_at FROM kitar_machines m WHERE m.township_id = $1 AND m.status = 'ONLINE' AND m.material IS NULL
+            AND NOT EXISTS (SELECT 1 FROM kitar_sessions s WHERE s.machine_id = m.id AND s.status = 'OPEN') ORDER BY m.name LIMIT 1`,
+        [townshipId],
+      );
+      if (!bin) throw new Error('no smart recycling bin is free');
+      for (let day = 18; day > 4 && (await offerBalance(db, who.id)) < points; day -= everyDays) {
+        // Two rewarded drop-offs a day is the limit, and a back-dated visit counts the later ones too: skip a day that would earn nothing.
+        const later = (await one<{ n: number }>(db, `SELECT count(*)::int AS n FROM xp_events WHERE user_id = $1 AND activity = 'KITAR_DROPOFF' AND created_at >= $2`, [who.id, ago(day + 1)]))!.n;
+        if (later >= 2) continue;
+        await step(ago(day, 15), async (at) => {
+          await simulateStart(db, p.staff, bin.id, { mode: 'MEMBER_QR', memberCode: who.memberCode! }, at);
+          for (const material of [...Array<'COOKING_OIL'>(7).fill('COOKING_OIL'), ...Array<'GLASS'>(4).fill('GLASS')]) await simulateItem(db, p.staff, bin.id, { material, outcome: 'ACCEPT' }, at);
+          await simulateFinish(db, p.staff, bin.id, at);
+        }, true);
+      }
+      // The visits are in the past; the bin itself was last heard from when it really was.
+      await db.query('UPDATE kitar_machines SET last_seen_at = $2 WHERE id = $1', [bin.id, bin.last_seen_at]);
+      if ((await offerBalance(db, who.id)) < points) throw new Error('not enough offer points were earned');
+    };
+    const sell = (shop: Actor, who: Actor, when: Date, sale: { billSen: number; redeemPoints?: number; useOffer?: boolean }) => step(when, async (at) => {
+      const s = await createSale(db, shop, { memberCode: who.memberCode!, redeemPoints: 0, idempotencyKey: randomUUID(), ...sale }, at);
+      if (s.status === 'PENDING') await decideSale(db, who, s.id, true, at);
+      return s.id;
+    });
+
+    const [izzah, rajesh] = await Promise.all([actorByLogin(db, 'izzah'), actorByLogin(db, 'rajesh')]);
+    if (!izzah || !rajesh) return;
+
+    // Kedai: two offers used, points accepted and one sale refunded, all since its last payment, then the next statement.
+    const kedaiOffer = await live(p.kedai);
+    if (kedaiOffer && (await unused(p.kedai))) {
+      const lastPaid = (await one<{ at: Date | null }>(db, 'SELECT max(created_at) AS at FROM settlements WHERE merchant_id = $1', [p.kedai.merchantId]))?.at;
+      const from = Math.max(ago(3).getTime(), lastPaid?.getTime() ?? 0);
+      const to = ago(0, -60).getTime();
+      if (to - from > 60 * MIN) {
+        // Shop hours over the last three days; if the shop was paid more recently than that, spread over the time since.
+        const hours = [[-3, '11:20'], [-2, '13:10'], [-2, '17:40'], [-1, '10:15'], [-1, '10:50']] as const;
+        const planned = hours.map(([day, time]) => new Date(`${dayFrom(day)}T${time}:00+08:00`));
+        const fits = planned[0]!.getTime() > (lastPaid?.getTime() ?? 0);
+        const moment = (i: number) => (fits ? planned[i]! : new Date(from + ((to - from) * (i + 1)) / 6));
+        await recycleFor(p.siti, kedaiOffer.discount_sen, 1);
+        await recycleFor(izzah, kedaiOffer.discount_sen);
+        await sell(p.kedai, p.siti, moment(0), { billSen: 2_450, useOffer: true });
+        await sell(p.kedai, p.arjun, moment(1), { billSen: 2_600, redeemPoints: 300 });
+        await sell(p.kedai, izzah, moment(2), { billSen: 3_180, useOffer: true });
+        const returned = await sell(p.kedai, p.meiling, moment(3), { billSen: 1_800, redeemPoints: 200 });
+        await step(moment(4), (at) => refundSale(db, p.kedai, returned, at));
+        await step(new Date(to), (at) => runSettlement(db, p.admin.id, at, townshipId));
+        log('Kedai Runcit Mesra: two Shop Offers used, one refund, and a statement that shows them.');
+      }
+    }
+
+    // Kafe: its offer runs on weekday afternoons, so the sale is on the latest one that has passed.
+    const kafeOffer = await live(p.kafe);
+    if (kafeOffer && (await unused(p.kafe))) {
+      let when = new Date(`${dayFrom(0)}T15:30:00+08:00`);
+      while (when.getTime() > now.getTime() - 60 * MIN || [0, 6].includes(when.getUTCDay())) when = new Date(when.getTime() - DAY);
+      await recycleFor(rajesh, kafeOffer.discount_sen);
+      await sell(p.kafe, rajesh, when, { billSen: 2_850, useOffer: true });
+      log('Kafe Seri Pagi: a Shop Offer used.');
     }
   });
 

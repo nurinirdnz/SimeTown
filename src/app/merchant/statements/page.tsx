@@ -45,10 +45,10 @@ export default function StatementsPage() {
                   {
                     header: 'Period',
                     cell: (s) => (
-                      <>
+                      <span>
                         <span className="whitespace-nowrap"><Text>{formatDate(s.period_start)}</Text> –</span>{' '}
                         <span className="whitespace-nowrap"><Text>{formatDate(s.period_end)}</Text></span>
-                      </>
+                      </span>
                     ),
                   },
                   { header: 'Sales', align: 'right', cell: (s) => s.sales },
@@ -63,13 +63,16 @@ export default function StatementsPage() {
                     cell: (s) => (
                       <span className="block">
                         <strong className="text-success-700"><Text>{formatRM(s.amount_sen)}</Text></strong>
-                        {s.taken_off_sen > 0 && <span className="block text-xs text-ink-500"><Text>{formatRM(s.taken_off_sen)}</Text> <Text>taken off for refunds and success fees</Text></span>}
+                        {s.taken_off_sen > 0 && <span className="block text-xs text-ink-500"><Text>{formatRM(s.taken_off_sen)}</Text> <Text>taken off</Text></span>}
                       </span>
                     ),
                   },
                   { header: 'Paid on', cell: (s) => <span className="inline-block min-w-12"><Text>{formatDate(s.paid_at)}</Text></span> },
                 ]}
               />
+            )}
+            {d.statements.some((s) => s.taken_off_sen > 0) && (
+              <p className="text-sm text-ink-500"><Text>Taken off: points returned on refunds, and success fees your reward pool could not cover.</Text></p>
             )}
             {DEMO_MODE && <p className="text-sm text-ink-500"><Text>Demo environment: payments are recorded, not sent.</Text></p>}
           </div>
