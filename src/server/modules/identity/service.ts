@@ -6,6 +6,7 @@ import { assertTownshipAccess, type Actor } from '../../auth/actor';
 import { hashPassword, verifyPassword } from '../../auth/password';
 import { ACTOR_COLUMNS, COURIER_SESSION_HOURS, createSession, hashToken, newToken, sessionsChanged, toActor } from '../../auth/session';
 import { conflict, forbidden, notFound, ruleViolation, unauthorized } from '../../errors';
+import { cancelBookingsAtHome } from '../home-services/service';
 import { decodeCursor, toPage, type PageQuery } from '../../http/pagination';
 import { audit } from '../audit';
 import { emailPasswordChanged, emailPasswordReset, emailWelcome } from '../email/account';
@@ -278,6 +279,12 @@ export async function acceptTerms(db: Db, actor: Actor, version: string, now: Da
  * A resident sets or corrects their address, for example after moving within the township.
  * A different home must be confirmed again, by staff or by the owner, before earning resumes (BR1).
  */
+/** Someone who has left a home can no longer let people in to it: their visitor passes and open service visits there end. */
+async function leaveHome(tx: Queryable, userId: string, homeId: string, now: Date) {
+  await tx.query(`UPDATE visitor_passes SET status = 'CANCELLED' WHERE host_user_id = $1 AND home_id = $2 AND status = 'ACTIVE'`, [userId, homeId]);
+  await cancelBookingsAtHome(tx, userId, homeId, now);
+}
+
 export async function changeHome(db: Db, actor: Actor, input: { homeId: string; occupancy: 'OWNER' | 'TENANT' }, now: Date) {
   if (actor.role !== 'RESIDENT' || !actor.townshipId) throw forbidden();
   return db.tx(async (tx) => {
@@ -288,6 +295,7 @@ export async function changeHome(db: Db, actor: Actor, input: { homeId: string; 
       `UPDATE users SET home_id = $2, occupancy = $3, residency_status = 'PENDING', verified_by = NULL, verified_at = NULL, updated_at = $4 WHERE id = $1`,
       [actor.id, home.id, input.occupancy, now],
     );
+    if (actor.homeId && actor.homeId !== home.id) await leaveHome(tx, actor.id, actor.homeId, now);
     await sessionsChanged(tx);
     await audit(tx, actor.id, 'HOME_CHANGED', 'user', actor.id, { from: actor.homeId, to: home.id, occupancy: input.occupancy });
     return { residencyStatus: 'PENDING' as const };
@@ -400,7 +408,7 @@ export async function reinvite(db: Db, actor: Actor, userId: string, now: Date):
   return db.tx(async (tx) => {
     const user = await one<{ role: Role; township_id: string | null; full_name: string; has_password: boolean }>(
       tx,
-      `SELECT role, township_id, full_name, password_hash IS NOT NULL AS has_password FROM users WHERE id = $1 AND status = 'ACTIVE'`,
+      `SELECT role, township_id, full_name, password_hash IS NOT NULL AS has_password FROM users WHERE id = $1 AND status = 'ACTIVE' FOR UPDATE`,
       [userId],
     );
     if (!user) throw notFound('User');
@@ -750,6 +758,12 @@ export async function deleteAccount(db: Db, actor: Actor, password: string, now:
     await tx.query('DELETE FROM post_responses WHERE user_id = $1', [id]);
     await tx.query(`UPDATE reports SET photo_id = NULL, description = '[removed at the reporter''s request]' WHERE reporter_id = $1`, [id]);
     await tx.query(`UPDATE wildlife_sightings SET photo_id = NULL, note = NULL WHERE user_id = $1`, [id]);
+    // Their own words in reports and reviews that others can still open.
+    await tx.query('UPDATE access_reports SET description = NULL WHERE reporter_id = $1', [id]);
+    await tx.query(`UPDATE service_reports SET description = '[removed at the reporter''s request]' WHERE resident_id = $1`, [id]);
+    await tx.query('UPDATE service_reviews SET comment = NULL WHERE resident_id = $1', [id]);
+    await tx.query('UPDATE incidents SET description = NULL WHERE user_id = $1', [id]);
+    if (actor.homeId) await leaveHome(tx, id, actor.homeId, now);
     await tx.query('DELETE FROM uploads WHERE owner_id = $1', [id]);
     // Third-edition features: access needs, carers, visitors, routes, bills, offer points, gardens.
     await tx.query('DELETE FROM access_profiles WHERE user_id = $1', [id]);

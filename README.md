@@ -354,8 +354,9 @@ To follow one feature end to end, open `src/server/modules/<feature>/routes.ts`,
   - A daily GitHub Action calls the Supabase project API and the app's readiness check, to help stop the database pausing. It needs two repository secrets ([DEPLOYMENT.md](docs/DEPLOYMENT.md#keeping-a-free-hosted-demo-awake)).
   - The repo includes no scheduler for the other background jobs, so parcel and visitor emails and reminders only go out where one is set up.
 - **Not yet done:**
-  - No penetration test, load test or real-phone testing.
-  - The live AI call has not been exercised without a key (its fallbacks are tested).
+  - No independent penetration test. We ran our own scripted attack test in December 2026 and fixed what it found ([SECURITY.md › What we tested ourselves](docs/SECURITY.md#what-we-tested-ourselves)).
+  - No load test on the hosted setup. On one laptop with the built-in test database, 200 simultaneous users caused no errors (about 160 requests a second; half the answers within 0.7 s, 95% within 2.7 s).
+  - No testing on real phones. Every role's main pages were checked at two phone sizes in Chrome only, not in Safari.
   - Rates such as 1 point per RM1 are the proposal's assumptions.
   - See [SECURITY.md › Known limits](docs/SECURITY.md#known-limits).
 

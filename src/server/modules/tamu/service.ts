@@ -371,7 +371,9 @@ export async function scanPass(db: Db, actor: Actor, rawCode: string, now: Date,
       [code, townshipId],
     );
     if (!p) throw notFound('Pass');
-    const status = passStatus(p, now);
+    // Defence in depth: whoever made it must still live there (moving out or closing the account also cancels it).
+    const hostThere = await one(tx, `SELECT 1 FROM users WHERE id = $1 AND home_id = $2 AND status = 'ACTIVE'`, [p.host_user_id, p.home_id]);
+    const status = hostThere ? passStatus(p, now) : 'CANCELLED';
     if (status !== 'ACTIVE') {
       const why: Record<Exclude<PassStatus, 'ACTIVE'>, string> = {
         CANCELLED: 'The host cancelled this pass.',

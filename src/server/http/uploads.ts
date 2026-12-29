@@ -51,6 +51,33 @@ const TOO_SMALL = 'The photo is too small to show the problem. Please take or ch
  * are scaled down. A file that does not decode as a real image is refused.
  */
 export async function rebuildImage(photo: Photo): Promise<Photo> {
+  return withDecodeSlot(() => decodeAgain(photo));
+}
+
+/**
+ * Unpacking a photo takes far more memory than the file, so only a few are unpacked at once and the rest wait.
+ * When too many are already waiting, the next is asked to try again, so a flood of uploads cannot stop the app.
+ */
+const MAX_DECODING = 3;
+const MAX_WAITING = 30;
+let decoding = 0;
+const waiting: (() => void)[] = [];
+
+async function withDecodeSlot<T>(work: () => Promise<T>): Promise<T> {
+  if (decoding >= MAX_DECODING) {
+    if (waiting.length >= MAX_WAITING) throw new AppError(503, 'BUSY', 'Many photos are being sent right now. Please try again in a moment.', { retryAfterSec: 10 });
+    await new Promise<void>((resolve) => waiting.push(resolve)); // the finished one hands its slot over
+  } else decoding++;
+  try {
+    return await work();
+  } finally {
+    const next = waiting.shift();
+    if (next) next();
+    else decoding--;
+  }
+}
+
+async function decodeAgain(photo: Photo): Promise<Photo> {
   // Loaded on first use: the image library is a native module, needed only by uploads.
   const { default: sharp } = await import('sharp');
   try {

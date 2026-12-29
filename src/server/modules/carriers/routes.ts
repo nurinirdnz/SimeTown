@@ -1,11 +1,11 @@
 import { z } from 'zod';
 import { ADMINS, STAFF } from '@/shared/domain';
 import { LOCKER_SIZES } from '@/shared/lockers';
-import { sessionCookie } from '../../auth/session';
+import { readCookie, sessionCookie, ssoCookie, ssoCookieName } from '../../auth/session';
 import { getConfig } from '../../config';
 import { one } from '../../db/client';
 import { AppError, notFound, unauthorized } from '../../errors';
-import { emptyBody, route, zEmail, zId, zPhone, zText } from '../../http/router';
+import { emptyBody, json, route, zEmail, zId, zPhone, zText } from '../../http/router';
 import * as companies from './companies';
 import { deliverShipment } from '../lockers/delivery';
 import * as federation from './federation';
@@ -86,7 +86,10 @@ export const carrierRoutes = [
     method: 'POST', path: '/auth/courier-sso/start', tag: 'Courier platform', summary: 'Start signing in through a courier company (OpenID Connect with PKCE)', auth: 'public',
     rateLimit: { limit: 20, windowSec: 600, by: 'ip' },
     body: z.object({ company: z.string().trim().regex(/^[A-Za-z0-9]{2,12}$/), returnTo: z.string().max(200).optional() }),
-    handler: (c) => federation.startCourierSso(c.db, c.body.company, c.body.returnTo, c.now),
+    handler: async (c) => {
+      const { url, binding } = await federation.startCourierSso(c.db, c.body.company, c.body.returnTo, c.now);
+      return json({ data: { url } }, { headers: { 'Set-Cookie': ssoCookie(binding) } });
+    },
   }),
   route({
     method: 'GET', path: '/auth/courier-sso/callback', tag: 'Courier platform', summary: 'Where the courier company sends the courier back; signs them in for one shift', auth: 'public',
@@ -96,7 +99,7 @@ export const carrierRoutes = [
       const back = (path: string, cookie?: string) => new Response(null, { status: 303, headers: { Location: `${getConfig().appOrigin}${path}`, ...(cookie ? { 'Set-Cookie': cookie } : {}) } });
       if (!c.query.code || !c.query.state) return back('/login?sso=cancelled');
       try {
-        const { token, returnTo } = await federation.completeCourierSso(c.db, { state: c.query.state, code: c.query.code, ip: c.ip, userAgent: c.req.headers.get('user-agent') }, c.now);
+        const { token, returnTo } = await federation.completeCourierSso(c.db, { state: c.query.state, binding: readCookie(c.req.headers.get('cookie'), ssoCookieName()), code: c.query.code, ip: c.ip, userAgent: c.req.headers.get('user-agent') }, c.now);
         return back(returnTo, sessionCookie(token));
       } catch (error) {
         const message = error instanceof AppError ? error.message : 'The sign-in could not be completed.';

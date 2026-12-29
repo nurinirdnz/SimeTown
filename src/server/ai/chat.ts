@@ -118,6 +118,18 @@ function readAnthropic(data: unknown): ChatReply {
   };
 }
 
+/** Models that refuse tools while they reason (some OpenAI ones, over Chat Completions): asked with reasoning off. */
+const toolsWithoutReasoning = new Set<string>();
+
+/** True when the provider refused only because of the reasoning setting, which is then remembered for this model. */
+async function refusedReasoning(response: Response, model: string): Promise<boolean> {
+  if (response.status !== 400) return false;
+  const reply = (await response.json().catch(() => null)) as { error?: { param?: string } } | null;
+  if (reply?.error?.param !== 'reasoning_effort') return false;
+  toolsWithoutReasoning.add(model);
+  return true;
+}
+
 /** Sends the conversation so far and returns the model's next turn. Throws ModelError on any failure. */
 export async function chat(system: string, messages: ChatMessage[], tools: ToolSpec[], signal?: AbortSignal): Promise<ChatReply> {
   const config = getConfig();
@@ -126,17 +138,20 @@ export async function chat(system: string, messages: ChatMessage[], tools: ToolS
   const openai = config.AI_PROVIDER === 'openai';
   const body = openai ? openaiBody(config.AI_MODEL!, system, messages, tools, maxTokens) : anthropicBody(config.AI_MODEL!, system, messages, tools, maxTokens);
   const timeout = AbortSignal.timeout(config.AI_TIMEOUT_SECONDS * 1000);
-  let response: Response;
-  try {
-    response = await fetch(config.AI_API_URL!, {
+  const send = () =>
+    fetch(config.AI_API_URL!, {
       method: 'POST',
       headers: {
         'content-type': 'application/json',
         ...(openai ? { authorization: `Bearer ${config.AI_API_KEY}` } : { 'x-api-key': config.AI_API_KEY!, 'anthropic-version': '2023-06-01' }),
       },
-      body: JSON.stringify(body),
+      body: JSON.stringify(openai && tools.length > 0 && toolsWithoutReasoning.has(config.AI_MODEL!) ? { ...body, reasoning_effort: 'none' } : body),
       signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
     });
+  let response: Response;
+  try {
+    response = await send();
+    if (openai && tools.length > 0 && (await refusedReasoning(response, config.AI_MODEL!))) response = await send();
   } catch (error) {
     throw new ModelError(`The AI service could not be reached: ${String(error)}`);
   }

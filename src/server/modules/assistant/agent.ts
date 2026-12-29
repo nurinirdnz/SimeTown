@@ -12,6 +12,8 @@ import { TOOL_SPECS, isActionTool, runTool, type ToolContext, type ToolResult } 
  */
 
 const MAX_STEPS = 5;
+/** Look-ups per question, however many the model asks for at once. */
+const MAX_TOOL_CALLS = 12;
 /** Earlier messages sent with each question, so follow-ups make sense. */
 export const CONTEXT_MESSAGES = 20;
 
@@ -78,16 +80,22 @@ export async function runAgent(ctx: ToolContext, input: { history: ChatMessage[]
     }
     messages.push({ role: 'assistant', text: reply.text, toolCalls: reply.toolCalls });
     for (const call of reply.toolCalls) {
-      const result = await callTool(ctx, call, actionId);
+      const result = used.length >= MAX_TOOL_CALLS ? { data: { error: 'Too many look-ups. Answer with what you have.' } } : await callTool(ctx, call, actionId);
       used.push(call.name);
       if (result.link) link = result.link;
       if (result.sources) sources = [...sources, ...result.sources];
       if (result.actionId) actionId = result.actionId;
-      messages.push({ role: 'tool', toolCallId: call.id, name: call.name, content: JSON.stringify(result.data).slice(0, 12_000) });
+      messages.push({ role: 'tool', toolCallId: call.id, name: call.name, content: JSON.stringify(result.data, localTimes(tz)).slice(0, 12_000) });
     }
   }
   throw new ModelError(`The AI did not finish within ${MAX_STEPS} steps.`);
 }
+
+/** Moments leave the database in UTC. The model repeats what it reads, so it is given township time, spelled out. */
+const localTimes = (tz: string) => (_key: string, value: unknown) =>
+  typeof value === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/.test(value)
+    ? new Date(value).toLocaleString('en-MY', { timeZone: tz, weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' })
+    : value;
 
 async function callTool(ctx: ToolContext, call: ToolCall, pendingAction: string | undefined): Promise<ToolResult> {
   if (isActionTool(call.name) && pendingAction) return { data: { error: 'One action at a time. The resident is already being asked to confirm another.' } };

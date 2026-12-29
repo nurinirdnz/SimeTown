@@ -316,6 +316,7 @@ export const homeServicesMalay: Record<string, string> = {
   'You can review a company once you have confirmed the job is done.': 'Anda boleh mengulas syarikat selepas mengesahkan kerja sudah siap.',
   'You have already reviewed this booking.': 'Anda sudah mengulas tempahan ini.',
   'New review received': 'Ulasan baharu diterima',
+  'The resident who made this booking is no longer registered at this home.': 'Penduduk yang membuat tempahan ini tidak lagi berdaftar di rumah ini.',
   'This booking can no longer be cancelled here. If something went wrong, report it.': 'Tempahan ini tidak lagi boleh dibatalkan di sini. Jika ada masalah, laporkannya.',
   'You can report a problem once a company has accepted the booking.': 'Anda boleh melaporkan masalah selepas syarikat menerima tempahan.',
   'You have already reported this booking. Township staff will contact you.': 'Anda sudah melaporkan tempahan ini. Kakitangan perbandaran akan menghubungi anda.',

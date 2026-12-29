@@ -1,3 +1,4 @@
+import { safeFetch } from '../../http/outbound';
 import { createHmac } from 'node:crypto';
 import { z } from 'zod';
 import { one, type Db } from '../../db/client';
@@ -93,7 +94,7 @@ async function signedPost(company: CompanyRow, path: string, payload: unknown) {
   if (!secret || secret.length < 32) throw new Error(`The secret ${company.provider_secret_env ?? '(none)'} is not set.`);
   const body = JSON.stringify(payload);
   const ts = new Date().toISOString();
-  return fetch(`${company.provider_url!.replace(/\/$/, '')}${path}`, {
+  return safeFetch(`${company.provider_url!.replace(/\/$/, '')}${path}`, {
     method: 'POST',
     headers: { 'content-type': 'application/json', 'x-simetown-timestamp': ts, 'x-simetown-signature': createHmac('sha256', secret).update(`${ts}.${body}`).digest('hex') },
     body,

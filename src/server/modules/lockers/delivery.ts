@@ -166,7 +166,8 @@ export async function registerParcel(db: Db, actor: Actor, input: ParcelInput, n
             WHERE u.home_id = $1 AND h.township_id = $2 AND u.role = 'RESIDENT' AND u.residency_status = 'VERIFIED' AND u.status = 'ACTIVE'`,
           [input.recipient.homeId, station.township_id],
         );
-        const match = people.find((p) => [...nameWords(p.full_name)].some((w) => label.has(w)));
+        // A label holds one name. A long list of names is someone guessing, so it matches nobody.
+        const match = label.size > 8 ? undefined : people.find((p) => [...nameWords(p.full_name)].some((w) => label.has(w)));
         if (match) home = { id: input.recipient.homeId, recipient: match.id };
       }
       const method = 'memberCode' in input.recipient ? 'DELIVERY_CODE' : 'LABEL_ADDRESS_NAME';

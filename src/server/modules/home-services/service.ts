@@ -89,6 +89,8 @@ async function issueVisitPass(
   workerName: string,
   now: Date,
 ): Promise<string> {
+  const live = await one(tx, `SELECT 1 FROM users WHERE id = $1 AND home_id = $2 AND status = 'ACTIVE'`, [b.resident_id, b.home_id]);
+  if (!live) throw conflict('BOOKING_PARTY', 'The resident who made this booking is no longer registered at this home.');
   const pass = await insertPass(
     tx,
     { townshipId: b.township_id, homeId: b.home_id, hostUserId: b.resident_id, type: 'CONTRACTOR', visitorName: `${workerName} (${b.merchant_name})`.slice(0, 80), ...visitPassWindow(b.scheduled_at, now), details: reasonOnly('MAINTENANCE') },
@@ -585,6 +587,20 @@ export async function getMyBooking(db: Db, actor: Actor, id: string, now: Date) 
       sendPass: PASS_STATUSES.includes(r.status) && !(r.pass_id && r.pass_live),
     },
   };
+}
+
+/** Ends the visits not yet started that a resident booked for a home they have left, and tells each company. */
+export async function cancelBookingsAtHome(tx: Queryable, residentId: string, homeId: string, now: Date) {
+  const open = await tx.query<{ id: string; merchant_id: string; status: BookingStatus; pass_id: string | null }>(
+    `SELECT id, merchant_id, status, pass_id FROM service_bookings WHERE resident_id = $1 AND home_id = $2 AND status = ANY($3) FOR UPDATE`,
+    [residentId, homeId, RESIDENT_CANCELLABLE],
+  );
+  for (const b of open) {
+    await tx.query(`UPDATE service_bookings SET status = 'CANCELLED', updated_at = $2 WHERE id = $1`, [b.id, now]);
+    await cancelVisitPass(tx, b.pass_id);
+    await logEvent(tx, b.id, residentId, { kind: 'STATUS', from: b.status, to: 'CANCELLED', note: null }, now);
+    await notify(tx, await merchantUserIds(tx, b.merchant_id), { title: 'Booking cancelled by resident', body: 'The resident has cancelled this booking. No further action is needed.', link: merchantBookingLink(b.id) });
+  }
 }
 
 export async function cancelByResident(db: Db, actor: Actor, id: string, reason: string | undefined, now: Date) {

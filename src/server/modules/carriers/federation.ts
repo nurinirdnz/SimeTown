@@ -1,3 +1,4 @@
+import { safeFetch } from '../../http/outbound';
 import { createHash, createHmac, randomBytes, timingSafeEqual, type JsonWebKey } from 'node:crypto';
 import { LEGAL } from '@/shared/legal';
 import { one, type Db } from '../../db/client';
@@ -37,7 +38,7 @@ interface Discovery {
 }
 
 async function fetchJson<T>(url: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(url, { ...init, signal: AbortSignal.timeout(5_000) });
+  const response = await safeFetch(url, { ...init, signal: AbortSignal.timeout(5_000) });
   if (!response.ok) throw new Error(`${url} answered ${response.status}`);
   return (await response.json()) as T;
 }
@@ -62,6 +63,9 @@ export async function federatedCompanies(db: Db) {
 
 const safeReturn = (path: string | undefined) => (path && /^\/courier(\/|\?|$)/.test(path) ? path : '/courier');
 
+/** What is stored for a sign-in under way: neither the state in the address nor the browser's cookie is enough alone. */
+const stateHash = (state: string, binding: string) => hashToken(`${state}.${binding}`);
+
 /** Starts a sign-in: remembers state, nonce and the PKCE verifier, and returns where to send the courier. */
 export async function startCourierSso(db: Db, companyCode: string, returnTo: string | undefined, now: Date) {
   const company = await one<CompanyRow>(db, `SELECT * FROM courier_companies WHERE code = $1 AND auth_method = 'FEDERATED' AND active`, [companyCode.toUpperCase()]);
@@ -70,9 +74,11 @@ export async function startCourierSso(db: Db, companyCode: string, returnTo: str
   const state = randomBytes(24).toString('base64url');
   const nonce = randomBytes(24).toString('base64url');
   const verifier = randomBytes(32).toString('base64url');
+  // Kept in a cookie by the browser that starts, so a link finished in another browser signs nobody in.
+  const binding = randomBytes(24).toString('base64url');
   await db.query(
     `INSERT INTO courier_login_states (state_hash, company_id, nonce, code_verifier, return_to, created_at, expires_at) VALUES ($1, $2, $3, $4, $5, $6, $7)`,
-    [hashToken(state), company.id, nonce, verifier, safeReturn(returnTo), now, new Date(now.getTime() + STATE_TTL_MS)],
+    [stateHash(state, binding), company.id, nonce, verifier, safeReturn(returnTo), now, new Date(now.getTime() + STATE_TTL_MS)],
   );
   const url = new URL(discovery.authorization_endpoint);
   url.searchParams.set('response_type', 'code');
@@ -83,7 +89,7 @@ export async function startCourierSso(db: Db, companyCode: string, returnTo: str
   url.searchParams.set('nonce', nonce);
   url.searchParams.set('code_challenge', s256(verifier));
   url.searchParams.set('code_challenge_method', 'S256');
-  return { url: url.toString() };
+  return { url: url.toString(), binding };
 }
 
 /** Checks everything about an ID token that the signature does not. */
@@ -105,12 +111,16 @@ export function checkClaims(claims: JwtClaims, expected: { issuer: string; clien
  * The company sends the courier back here with a code. Exchanges it, checks
  * the token, finds or creates the courier, and signs them in for one shift.
  */
-export async function completeCourierSso(db: Db, input: { state: string; code: string; ip: string; userAgent: string | null }, now: Date): Promise<{ token: string; actor: Actor; returnTo: string }> {
+export async function completeCourierSso(db: Db, input: { state: string; binding: string | null; code: string; ip: string; userAgent: string | null }, now: Date): Promise<{ token: string; actor: Actor; returnTo: string }> {
   const pending = await one<{ company_id: string; nonce: string; code_verifier: string; return_to: string; expires_at: Date }>(
-    db, 'UPDATE courier_login_states SET used_at = $2 WHERE state_hash = $1 AND used_at IS NULL RETURNING company_id, nonce, code_verifier, return_to, expires_at', [hashToken(input.state), now],
+    db, 'UPDATE courier_login_states SET used_at = $2 WHERE state_hash = $1 AND used_at IS NULL RETURNING company_id, nonce, code_verifier, return_to, expires_at', [stateHash(input.state, input.binding ?? ''), now],
   );
   if (!pending || pending.expires_at < now) throw unauthorized('This sign-in link has expired or was already used. Please start again.');
   const company = (await one<CompanyRow>(db, 'SELECT * FROM courier_companies WHERE id = $1', [pending.company_id]))!;
+  // Asked before anything is sent to the company's address: a company no township has approved gets no calls from us.
+  if (!(await one(db, `SELECT 1 FROM courier_company_townships WHERE company_id = $1 AND status = 'ACTIVE' LIMIT 1`, [company.id]))) {
+    throw forbidden(`${company.name} is not authorised at any township at the moment.`);
+  }
   const discovery = await discover(company);
   const clientId = clientIdOf(company);
 
@@ -175,7 +185,9 @@ export async function completeCourierSso(db: Db, input: { state: string; code: s
 export async function applyDirectoryChange(db: Db, company: Pick<CompanyRow, 'id' | 'name'>, input: { employeeRef: string; active: boolean | 'REMOVED'; eventId: string }, now: Date) {
   return db.tx(async (tx) => {
     const account = await one<{ user_id: string; township_id: string; status: string }>(
-      tx, 'SELECT user_id, township_id, status FROM courier_accounts WHERE company_id = $1 AND employee_ref = $2 FOR UPDATE', [company.id, input.employeeRef.trim().toUpperCase()],
+      tx, 'SELECT user_id, township_id, status FROM courier_accounts WHERE company_id = $1 AND employee_ref IN ($2, upper($2)) ORDER BY (employee_ref = $2) DESC LIMIT 1 FOR UPDATE',
+      // As sent first: a real provider's subject keeps its own case. Upper case is for staff numbers typed by people.
+      [company.id, input.employeeRef.trim()],
     );
     const action = input.active === 'REMOVED' ? 'COURIER_REVOKED' : input.active ? 'COURIER_ACTIVE' : 'COURIER_SUSPENDED';
     if (!(await companyEvent(tx, company.id, account?.township_id ?? null, action, null, `From ${company.name}’s own system: ${input.employeeRef}`, now, input.eventId))) return { duplicate: true };

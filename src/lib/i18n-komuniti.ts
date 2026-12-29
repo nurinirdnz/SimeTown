@@ -123,6 +123,7 @@ export const komunitiMalay: Record<string, string> = {
   'It does not break the community guidelines, so it stays up. Thank you for looking out for your neighbours.': 'Ia tidak melanggar garis panduan komuniti, jadi ia dikekalkan. Terima kasih kerana prihatin terhadap jiran anda.',
   'Township staff reviewed it.': 'Kakitangan perbandaran telah menyemaknya.',
   'Township staff are reviewing it.': 'Kakitangan perbandaran sedang menyemaknya.',
+  'This post is not available.': 'Siaran ini tidak tersedia.',
   'This post is already hidden or removed.': 'Siaran ini sudah disembunyikan atau dibuang.',
   'This post has already been removed.': 'Siaran ini sudah dibuang.',
   'Tell the author why it was removed.': 'Beritahu penyiar sebab ia dibuang.',

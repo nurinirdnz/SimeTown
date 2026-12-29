@@ -67,7 +67,7 @@ export async function giveOfferPoints(
   const home = await one<{ used: number }>(
     tx,
     `SELECT coalesce(sum(l.amount), 0)::int AS used FROM offer_point_lots l JOIN users u ON u.id = l.user_id
-      WHERE u.home_id = $1 AND l.source = 'ACTION' AND l.pledge_month = $2`,
+      WHERE u.home_id = $1 AND u.role = 'RESIDENT' AND u.residency_status = 'VERIFIED' AND u.status = 'ACTIVE' AND l.source = 'ACTION' AND l.pledge_month = $2`,
     [input.homeId, month],
   );
   const give = Math.max(0, Math.min(input.points, pledged!.total - issued!.issued_points, input.settings.offer_points_monthly_home - home!.used));

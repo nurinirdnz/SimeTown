@@ -11,7 +11,7 @@ import { notify } from '../notifications';
 import { reportSignal } from '../banjir/agent';
 import { recordAction, rewardUserById } from '../rewards';
 import { todayIn } from '../settings';
-import { afterJoin, cleanWording, issueFacts, refreshIssueWording, words } from './issue-core';
+import { afterJoin, cleanWording, issueFacts, publicThreshold, refreshIssueWording, words } from './issue-core';
 import { checkReportText, checkReportTextByModel } from './text-check';
 
 /**
@@ -427,7 +427,8 @@ export async function setMeToo(db: Db, actor: Actor, id: string, on: boolean, no
 /**
  * Open reports that look like the one a resident is about to send: the same
  * type, the same area or the same place words. Only the type, place and how many
- * people it affects are shown, never anyone's own words.
+ * people it affects are shown, never anyone's own words, and only once the issue is public: until enough
+ * residents are affected, a report stays between its reporter and the township.
  */
 export async function similarReports(db: Db, actor: Actor, input: { category?: ReportCategory; zoneId?: string; text: string }, now: Date) {
   const resident = requireVerifiedResident(actor);
@@ -438,11 +439,11 @@ export async function similarReports(db: Db, actor: Actor, input: { category?: R
     `SELECT r.id, r.category, r.zone_id, z.name AS zone_name, r.location_text, r.description, r.status, r.created_at, r.target_date::text AS target_date,
             1 + (SELECT count(*)::int FROM report_supporters s WHERE s.report_id = r.id) AS affected,
             EXISTS (SELECT 1 FROM report_supporters s WHERE s.report_id = r.id AND s.user_id = $2) AS following
-       FROM reports r LEFT JOIN flood_zones z ON z.id = r.zone_id
+       FROM reports r JOIN report_issue_facts f ON f.id = r.issue_id LEFT JOIN flood_zones z ON z.id = r.zone_id
       WHERE r.township_id = $1 AND r.reporter_id <> $2 AND r.status IN ('NEW', 'IN_PROGRESS')
-        AND r.created_at > $3::timestamptz - interval '60 days'
+        AND f.people >= $4 AND f.status <> 'REJECTED' AND r.created_at > $3::timestamptz - interval '60 days'
       ORDER BY r.created_at DESC LIMIT 200`,
-    [resident.townshipId, resident.id, now],
+    [resident.townshipId, resident.id, now, await publicThreshold(db)],
   );
   const mine = words(input.text);
   return rows

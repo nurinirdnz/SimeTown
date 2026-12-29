@@ -32,6 +32,12 @@ const schema = z
     AI_TIMEOUT_SECONDS: z.coerce.number().int().min(2).max(120).default(8),
     // Questions each resident may ask the AI Assistant in 24 hours (cost control). Rule answers do not count.
     AI_ASSISTANT_DAILY_LIMIT: z.coerce.number().int().min(1).max(2_000).default(100),
+    // AI questions from everyone together in a day (UTC). Past it the Assistant answers by the rules, so many made-up
+    // accounts cannot run up the AI bill.
+    AI_TOTAL_DAILY_LIMIT: z.coerce.number().int().min(1).max(1_000_000).default(2_000),
+    // Hosts an admin-configured address may use although they are private, separated by commas (a locker gateway on
+    // a VPN). Everything else must be a public https address. See server/http/outbound.ts.
+    OUTBOUND_PRIVATE_HOSTS: z.string().default('').transform((v) => v.split(',').map((h) => h.trim().toLowerCase()).filter(Boolean)),
     // Optional: a water-level model server (for example a CNN trained on township CCTV frames). When set, it reads
     // drain camera photos instead of the hosted AI. Contract: POST JSON {image, mime} → {levelPct, confidence}.
     FLOOD_MODEL_URL: z.url().optional(),

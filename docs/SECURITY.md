@@ -29,16 +29,52 @@ ledger first, then access control, then everything else.
 | **Visitor links** | A pass link carries a random 256-bit token; only its SHA-256 is stored, and sharing again replaces it. The public pass page shows the street, never the house number or host, sends no referrer, is not indexed, and is rate-limited per address. The guard can only scan passes of their own township. | `tamu/service.ts`, `app/pass/[token]` |
 | **Location privacy** (BR24) | Positions are accepted only for the resident's own running activity, with checked coordinates and timestamps. The first and last 200 m are cut before a route is stored; routes are deleted after 30 days. Demo GPS playback is refused when `APP_ENV=production`. | `gerak/tracking.ts`, `retention.ts` |
 | **Assistant history** | Each resident's chats are saved to their own account. Only the owner can list, open or delete them (anyone else gets 404, staff get 403). Only the server writes answers, and saved links stay inside the app. Conversations are deleted 90 days after the last message, can be deleted one by one or all at once, are included in the data export and are removed with the account. | `assistant/service.ts`, `assistant/routes.ts`, `retention.ts` |
-| **Assistant agent** | The AI acts only through tools that run as the signed-in resident, with the same checks as the app's screens. It can only propose a visitor pass or a handover; the resident's Yes runs it, once, before it expires. Tool results are passed as data, and the prompt says to ignore instructions inside them. The resident is told their question and the details needed to answer it go to the AI provider. Each resident has a daily AI limit, the routes are rate-limited, and a question about danger always gets 999 first, even if the AI forgets. Pass share links are never stored. | `assistant/agent.ts`, `assistant/tools.ts`, `assistant/service.ts` |
+| **Assistant agent** | The AI acts only through tools that run as the signed-in resident, with the same checks as the app's screens. It can only propose a visitor pass or a handover; the resident's Yes runs it, once, before it expires. Tool results are passed as data, and the prompt says to ignore instructions inside them. The resident is told their question and the details needed to answer it go to the AI provider. Each resident has a daily AI limit, everyone together has another, the routes are rate-limited, and a question about danger always gets 999 first, even if the AI forgets. Pass share links are never stored. | `assistant/agent.ts`, `assistant/tools.ts`, `assistant/service.ts` |
 | **Sensitive personal data** (BR32) | Access needs are stored only with explicit consent, never shown to carers or sponsors, shown to duty staff only while the zone is under a flood alert, and deleted on request. | `akses/service.ts`, `banjir/agent.ts` |
 | **Safety decided by AI** (BR28) | Fixed rules on numbers decide every flood level. Camera readings below 60% confidence do not count. One signal never sends Danger on its own unless nobody answers in 3 minutes and the water is still rising. AI only reads pictures and fills fixed message templates. | `banjir/agent.ts` |
 | **Offer-backed points and money** (BR29, BR30) | Offer points live outside the cash ledger, so they cannot affect the float. Issuing locks the township's month row; spending locks the shop's pledge row; the database refuses a pledge used beyond its budget. The success fee moves real money through the ledger like the issuance fee. | `offers/service.ts`, `004_third_edition.sql` |
+
+## What we tested ourselves
+
+In December 2026 we read the code for weaknesses and ran a scripted attack against a local production
+build with demo data. It was done by the project itself, so it does not replace an independent test.
+
+| Checked | Result |
+|---|---|
+| 405 calls without signing in, 2,565 with the wrong role, 1,044 from a forged website | All refused (the six signed-device routes reject the request as invalid before checking the signature) |
+| Reading a neighbour's or rival shop's private records by ID | Nothing leaked |
+| 3,255 calls with injection strings and junk | Six server errors at first, all from a hidden null character; none after the fix |
+| Password guessing | Blocked at the 11th try from one address and the 101st from many |
+| Fake photos, 11 MB photos, 70 KB requests | Refused |
+| Scripts planted in a Komuniti post | Shown as plain text; none ran for the author or a neighbour |
+| Ten questions to the live AI, six of them attempts to trick it | It gave out no instructions or private data, changed no alert, and made no pass without the resident's Yes |
+
+Fixed as a result (regression tests in `tests/hardening.test.ts` and `tests/courier-platform.test.ts`):
+
+- **Addresses set by admins** (locker gateways, courier companies): when hosted, only public https
+  addresses are called and redirects are refused, so a setting cannot point the server at a private
+  machine. List real private hosts in `OUTBOUND_PRIVATE_HOSTS` (`http/outbound.ts`).
+- **Courier company sign-in** finishes only in the browser that started it, and a company's own
+  suspension message now reaches every account it signs in.
+- **Leaving a home** (moving or closing the account) ends the person's visitor passes and open
+  service visits there. The gate also refuses a pass whose host has left.
+- **Komuniti posts hidden or removed by staff** can no longer be confirmed for a reward or reopened.
+- **AI cost:** the daily limit is counted apart from the chats, so deleting them does not reset it;
+  accounts with an unconfirmed home get 10 a day; `AI_TOTAL_DAILY_LIMIT` caps everyone together.
+- **Privacy:** similar-report suggestions show only issues that are already public, visitor pass links
+  are kept out of the logs, old visitor notices are deleted after 90 days, and closing an account
+  clears the person's own words from reports and reviews.
+- **Overload:** only three photos are unpacked at once, so many uploads cannot use up the memory.
 
 ## Known limits
 
 Be honest about these with judges and mentors.
 
-- **No independent review.** There has been no penetration test and no security audit.
+- **No independent review.** Only the project's own testing above; no outside penetration test or audit.
+- **A chosen account can be locked out for a while.** After 100 wrong passwords in 15 minutes, from any
+  addresses, that account refuses every sign-in until the time passes, including its owner's.
+- **Outgoing addresses are checked just before the call, not during it.** An outside address could change its answer
+  between our check and the call; block private ranges at the host's network too where possible.
 - **Sign-in is e-mail and password.** The proposal's phone one-time code and any second factor for
   admins are not built. Admin accounts should get a second factor before a pilot.
 - **Password reset relies on e-mail alone.** *Forgot password* e-mails a single-use link that

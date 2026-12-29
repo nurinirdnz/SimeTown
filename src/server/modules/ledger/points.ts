@@ -31,7 +31,7 @@ export async function earnAllowance(tx: Queryable, user: PointsUser, now: Date, 
        coalesce(sum(l.amount) FILTER (WHERE l.user_id = $1), 0)::int AS month_person,
        coalesce(sum(l.amount), 0)::int AS month_home
      FROM point_lots l JOIN users u ON u.id = l.user_id
-     WHERE u.home_id = $2 AND l.source IN ('PURCHASE', 'CAMPAIGN') AND l.earned_at >= ${startOf('month', '$3', '$4')}`,
+     WHERE u.home_id = $2 AND u.role = 'RESIDENT' AND u.residency_status = 'VERIFIED' AND u.status = 'ACTIVE' AND l.source IN ('PURCHASE', 'CAMPAIGN') AND l.earned_at >= ${startOf('month', '$3', '$4')}`,
     [user.id, user.homeId, now, s.timezone],
   );
   return Math.max(

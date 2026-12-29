@@ -171,14 +171,14 @@ describe('Company-level authorisation', () => {
 describe('Signing in through the courier company (OpenID Connect, simulated provider)', () => {
   let spx: string;
   const flow = async (employeeRef: string, password: string) => {
-    const { url } = await startCourierSso(db, 'SPX', '/courier', T0);
+    const { url, binding } = await startCourierSso(db, 'SPX', '/courier', T0);
     const u = new URL(url);
     const auth = await simAuthorize(db, 'SPX', {
       clientId: u.searchParams.get('client_id')!, redirectUri: u.searchParams.get('redirect_uri')!, state: u.searchParams.get('state')!, nonce: u.searchParams.get('nonce')!,
       codeChallenge: u.searchParams.get('code_challenge')!, codeChallengeMethod: u.searchParams.get('code_challenge_method')!, employeeRef, password,
     }, T0);
     const back = new URL(auth.redirect);
-    return { state: back.searchParams.get('state')!, code: back.searchParams.get('code')! };
+    return { state: back.searchParams.get('state')!, code: back.searchParams.get('code')!, binding };
   };
 
   beforeAll(async () => {
@@ -216,7 +216,7 @@ describe('Signing in through the courier company (OpenID Connect, simulated prov
     expect(() => verifyJwtSignature(forged, keys)).toThrow(/not valid/);
     expect(() => verifyJwtSignature(forged.replace(/^[^.]+/, Buffer.from(JSON.stringify({ alg: 'none' })).toString('base64url')), keys)).toThrow(/RS256/);
     // A code exchanged with the wrong PKCE verifier is refused.
-    const { url } = await startCourierSso(db, 'SPX', undefined, T0);
+    const { url, binding } = await startCourierSso(db, 'SPX', undefined, T0);
     const u = new URL(url);
     const verifier = 'x'.repeat(43);
     const auth = await simAuthorize(db, 'SPX', {
@@ -224,7 +224,7 @@ describe('Signing in through the courier company (OpenID Connect, simulated prov
       codeChallenge: createHash('sha256').update(verifier).digest('base64url'), codeChallengeMethod: 'S256', employeeRef: 'SPX-3001', password: 'company-password-1',
     }, T0);
     const back = new URL(auth.redirect);
-    await expect(completeCourierSso(db, { state: back.searchParams.get('state')!, code: back.searchParams.get('code')!, ip: '10.1.1.1', userAgent: null }, T0)).rejects.toMatchObject({ status: 401 });
+    await expect(completeCourierSso(db, { state: back.searchParams.get('state')!, code: back.searchParams.get('code')!, binding, ip: '10.1.1.1', userAgent: null }, T0)).rejects.toMatchObject({ status: 401 });
   });
 
   it('applies the company’s own suspension message once, ending the session', async () => {

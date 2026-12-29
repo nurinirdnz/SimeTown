@@ -176,6 +176,8 @@ export const extraMalay: Record<string, string> = {
   'Its checkpoint posters can be scanned, and tracked trips count it, including distance on the loop.': 'Poster titik semaknya boleh diimbas, dan perjalanan yang dijejak mengiranya, termasuk jarak di laluan.',
   'Print its posters from this page once it is live.': 'Cetak posternya dari halaman ini setelah ia aktif.',
   'It disappears from the Gerak page and map for every resident at once.': 'Ia hilang dari halaman dan peta Gerak untuk setiap penduduk serta-merta.',
+  'Many photos are being sent right now. Please try again in a moment.': 'Banyak foto sedang dihantar sekarang. Sila cuba lagi sebentar lagi.',
+  'The request contains a character that is not allowed.': 'Permintaan ini mengandungi aksara yang tidak dibenarkan.',
   'Its posters stop working, and trips no longer count it. What residents already earned stays.': 'Posternya berhenti berfungsi, dan perjalanan tidak lagi mengiranya. Apa yang telah diperoleh penduduk kekal.',
   'This loop has no drawn route, so only its posters will work until the route is drawn.': 'Laluan ini belum dilukis, jadi hanya posternya akan berfungsi sehingga laluan dilukis.',
   'Kept in the audit log with your name.': 'Disimpan dalam log audit bersama nama anda.', 'Hidden in a data update, before changes were made here.': 'Disembunyikan dalam kemas kini data, sebelum perubahan dibuat di sini.',

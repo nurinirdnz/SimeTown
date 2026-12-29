@@ -74,7 +74,7 @@ export const ALLOWED = new Set([
   // Not shown to residents: developer errors, the machine API, the AI's own context, CSS.
   'Google Maps loaded without the maps library.', 'Google Maps could not be loaded.', 'An HMAC-SHA256 signature in hex.',
   'The AI service sent an empty answer.', 'The AI did not finish within {0} steps.',
-  'One action at a time. The resident is already being asked to confirm another.', '(The township office replied:) {0}',
+  'One action at a time. The resident is already being asked to confirm another.', 'Too many look-ups. Answer with what you have.', '(The township office replied:) {0}',
   '(prefers-reduced-motion: reduce)', '(min-width: 1024px) 64vw, 100vw', '(min-width: 1024px) 55vw, 100vw',
   // A regular expression shown as an example, a unit, and a developer error in the barcode encoder.
   'JT[0-9]{12}', 'ms', 'Code 128 B encodes printable ASCII only.',

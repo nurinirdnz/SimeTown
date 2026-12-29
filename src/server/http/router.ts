@@ -177,6 +177,8 @@ function errorResponse(error: unknown, requestId: string): Response {
   if (code === '23503') return json({ error: { code: 'BAD_REQUEST', message: 'Something this request refers to does not exist.', requestId } }, { status: 400 });
   if (code === '23505') return json({ error: { code: 'CONFLICT', message: 'This has already been recorded.', requestId } }, { status: 409 });
   if (code === '23514') return json({ error: { code: 'RULE_VIOLATION', message: 'This would break one of the programme rules.', requestId } }, { status: 422 });
+  // A hidden null character cannot be stored or searched for.
+  if (code === '22021' || code === '22P05') return json({ error: { code: 'BAD_REQUEST', message: 'The request contains a character that is not allowed.', requestId } }, { status: 400 });
   if (code === '22003' || code === '22007' || code === '22008') {
     return json({ error: { code: 'BAD_REQUEST', message: 'A value in the request is out of range.', requestId } }, { status: 400 });
   }
@@ -199,6 +201,7 @@ export function createRouter(routes: RouteDef[], options: { prefix: string; db?:
     const url = new URL(req.url);
     const path = url.pathname.slice(options.prefix.length).replace(/\/$/, '') || '/';
     let status = 500;
+    let logPath = path;
     let actorId: string | undefined;
 
     try {
@@ -209,6 +212,8 @@ export function createRouter(routes: RouteDef[], options: { prefix: string; db?:
       }
       const { def, keys } = found.r;
       const params = Object.fromEntries(keys.map((key, i) => [key, decodePathPart(found.match![i + 1]!)]));
+      // A visitor's pass link is a key to the pass: the log says which page, never which token.
+      if (keys.includes('token')) logPath = def.path;
       for (const [key, value] of Object.entries(params)) {
         if (/id$/i.test(key) && !UUID.test(value)) throw notFound();
       }
@@ -257,13 +262,13 @@ export function createRouter(routes: RouteDef[], options: { prefix: string; db?:
     } catch (error) {
       const response = errorResponse(error, requestId);
       status = response.status;
-      if (status >= 500) log.error('Request failed', error, { requestId, method: req.method, path });
+      if (status >= 500) log.error('Request failed', error, { requestId, method: req.method, path: logPath });
       // A database rule caught what a service check should have: answered politely, but kept visible.
-      else if (!(error instanceof AppError)) log.warn('Request refused by a database rule', { requestId, method: req.method, path, code: (error as { code?: string }).code });
+      else if (!(error instanceof AppError)) log.warn('Request refused by a database rule', { requestId, method: req.method, path: logPath, code: (error as { code?: string }).code });
       response.headers.set('X-Request-Id', requestId);
       return response;
     } finally {
-      log.info('request', { requestId, method: req.method, path, status, ms: Date.now() - started, actorId });
+      log.info('request', { requestId, method: req.method, path: logPath, status, ms: Date.now() - started, actorId });
     }
   }
 

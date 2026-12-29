@@ -67,7 +67,7 @@ export async function recordAction(tx: Queryable, input: ActionInput): Promise<A
     `SELECT count(*) FILTER (WHERE e.user_id = $1 AND e.created_at >= ${startOf('day', '$4', '$5')})::int AS today,
             count(*)::int AS month_home
        FROM xp_events e JOIN users u ON u.id = e.user_id
-      WHERE u.home_id = $2 AND e.activity = $3 AND e.created_at >= ${startOf('month', '$4', '$5')}`,
+      WHERE u.home_id = $2 AND u.role = 'RESIDENT' AND u.residency_status = 'VERIFIED' AND u.status = 'ACTIVE' AND e.activity = $3 AND e.created_at >= ${startOf('month', '$4', '$5')}`,
     [user.id, user.homeId, activity, now, settings.timezone],
   );
   if (used!.today >= rule.daily_cap_person) return { xp: 0, points: 0, offerPoints: 0, fundedBy: [], skipped: 'DAILY_LIMIT' };

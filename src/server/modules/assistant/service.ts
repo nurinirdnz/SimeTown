@@ -4,6 +4,7 @@ import { assertTownshipAccess, type Actor } from '../../auth/actor';
 import { getConfig } from '../../config';
 import { one, type Db, type Queryable } from '../../db/client';
 import { AppError, conflict, notFound, ruleViolation } from '../../errors';
+import { enforceRateLimit } from '../../http/rate-limit';
 import { log } from '../../logger';
 import { audit } from '../audit';
 import { notify } from '../notifications';
@@ -151,15 +152,38 @@ async function aiAnswersToday(db: Db, actor: Actor, now: Date) {
   ))!.n;
 }
 
+const DAY_SEC = 86_400;
+/** AI questions a day for someone whose home the township has not confirmed yet: anyone can make such an account. */
+const UNCONFIRMED_DAILY_LIMIT = 10;
+const dailyLimitFor = (actor: Actor) => {
+  const limit = getConfig().AI_ASSISTANT_DAILY_LIMIT;
+  return actor.residencyStatus === 'VERIFIED' ? limit : Math.min(limit, UNCONFIRMED_DAILY_LIMIT);
+};
+
+/**
+ * Takes one question from today's AI budget, for this person and for the whole app. Counted before the AI is asked
+ * and apart from the chats, so deleting conversations or making the AI fail does not give questions back.
+ */
+async function takeAiQuestion(db: Db, actor: Actor, now: Date): Promise<boolean> {
+  try {
+    await enforceRateLimit(db, `assistant-ai:${actor.id}`, dailyLimitFor(actor), DAY_SEC, now);
+    await enforceRateLimit(db, 'assistant-ai:everyone', getConfig().AI_TOTAL_DAILY_LIMIT, DAY_SEC, now);
+    return true;
+  } catch (error) {
+    if (error instanceof AppError && error.status === 429) return false;
+    throw error;
+  }
+}
+
 /** Whether answers come from the AI or the rules, and how much of today's AI limit is used. */
 export async function assistantStatus(db: Db, actor: Actor, now: Date) {
   const config = getConfig();
   const ai = config.AI_PROVIDER !== 'none';
   const used = ai ? await aiAnswersToday(db, actor, now) : 0;
   return {
-    mode: ai && used < config.AI_ASSISTANT_DAILY_LIMIT ? ('AI' as const) : ('RULES' as const),
+    mode: ai && used < dailyLimitFor(actor) ? ('AI' as const) : ('RULES' as const),
     provider: ai ? (config.AI_PROVIDER === 'openai' ? 'OpenAI' : 'Anthropic') : null,
-    dailyLimit: ai ? config.AI_ASSISTANT_DAILY_LIMIT : null,
+    dailyLimit: ai ? dailyLimitFor(actor) : null,
     usedToday: used,
     retentionDays: ASSISTANT_RETENTION_DAYS,
   };
@@ -188,7 +212,7 @@ export async function ask(db: Db, actor: Actor, input: { conversationId?: string
   const ctx = { db, actor, now, conversationId };
 
   const aiOn = config.AI_PROVIDER !== 'none';
-  const limited = aiOn && (await aiAnswersToday(db, actor, now)) >= config.AI_ASSISTANT_DAILY_LIMIT;
+  const limited = aiOn && ((await aiAnswersToday(db, actor, now)) >= dailyLimitFor(actor) || !(await takeAiQuestion(db, actor, now)));
   let reply: { text: string; link?: Link; sources?: Sources; actionId?: string; meta: Record<string, unknown> };
   if (aiOn && !limited) {
     try {

@@ -416,7 +416,7 @@ export async function reportIssue(db: Db, actor: Actor, placeId: string, input: 
       await insertReport(recent.id);
       const mine = await one<{ n: number }>(tx, 'SELECT count(*)::int AS n FROM access_reports WHERE incident_id = $1 AND reporter_id = $2', [recent.id, resident.id]);
       await tx.query(`UPDATE access_incidents SET report_count = report_count + 1, reporter_count = reporter_count + $2 WHERE id = $1`, [recent.id, mine!.n === 1 ? 1 : 0]);
-      await reopen(tx, recent, place, policy, { actorId: resident.id, reason: input.description?.trim() || 'Reported again after it was fixed.' }, now);
+      await reopen(tx, recent, place, policy, { actorId: resident.id, reason: 'Reported again after it was fixed.' }, now);
       return { reference: recent.reference, outcome: 'REOPENED' as const };
     }
 

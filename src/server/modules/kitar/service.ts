@@ -97,7 +97,7 @@ async function kitarLimits(db: Db, resident: RewardUser, now: Date, settings: Se
       `SELECT count(*) FILTER (WHERE e.user_id = $1 AND e.created_at >= ${startOf('day', '$3', '$4')})::int AS today,
               count(*)::int AS month_home
          FROM xp_events e JOIN users u ON u.id = e.user_id
-        WHERE u.home_id = $2 AND e.activity = 'KITAR_DROPOFF' AND e.created_at >= ${startOf('month', '$3', '$4')}`,
+        WHERE u.home_id = $2 AND u.role = 'RESIDENT' AND u.residency_status = 'VERIFIED' AND u.status = 'ACTIVE' AND e.activity = 'KITAR_DROPOFF' AND e.created_at >= ${startOf('month', '$3', '$4')}`,
       [resident.id, resident.homeId, now, settings.timezone],
     ),
     homeOfferPoints(db, resident.homeId, now, settings.timezone),
@@ -118,7 +118,7 @@ async function homeOfferPoints(q: Queryable, homeId: string, now: Date, tz: stri
   const row = await one<{ used: number }>(
     q,
     `SELECT coalesce(sum(l.amount), 0)::int AS used FROM offer_point_lots l JOIN users u ON u.id = l.user_id
-      WHERE u.home_id = $1 AND l.source = 'ACTION' AND l.pledge_month = $2`,
+      WHERE u.home_id = $1 AND u.role = 'RESIDENT' AND u.residency_status = 'VERIFIED' AND u.status = 'ACTIVE' AND l.source = 'ACTION' AND l.pledge_month = $2`,
     [homeId, month],
   );
   return row!.used;

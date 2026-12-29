@@ -1,6 +1,6 @@
 import { REPORT_REASONS, type ReportContext, type ReportReason } from '@/shared/incidents';
 import { one, type Db, type Queryable } from '../../db/client';
-import type { Actor } from '../../auth/actor';
+import { requireVerifiedResident, type Actor } from '../../auth/actor';
 import { forbidden, notFound, ruleViolation } from '../../errors';
 import { channelOf, companyForSupport, supportAdapterFor, type SupportChannel } from './courier-support';
 import { matchesPattern } from '../carriers/barcode';
@@ -134,6 +134,7 @@ export async function reportProblem(db: Db, actor: Actor, input: ReportInput, no
   if (reason.needsNote && (!note || note.length < 5)) throw ruleViolation('SAY_WHAT', 'Tell us what happened.');
   const isCourier = input.context === 'COURIER_STATION';
   if (isCourier ? actor.role !== 'COURIER' : actor.role !== 'RESIDENT' || !actor.homeId) throw forbidden();
+  if (!isCourier) requireVerifiedResident(actor); // a home someone only claims is not theirs to ask about
   const townshipId = actor.townshipId!;
   const base = { townshipId, module: reason.module, category: reason.category, priority: reason.priority, reporterId: actor.id, homeId: actor.homeId, description: note };
 

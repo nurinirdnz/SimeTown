@@ -36,6 +36,8 @@ export async function retentionCleanup(db: Db, now: Date): Promise<Record<string
     [now],
   );
   const conversations = await deleteOldConversations(db, now);
+  // Notices about visitors carry their names, so they go when the visitor records do.
+  await db.query(`DELETE FROM notifications WHERE created_at < $1::timestamptz - interval '90 days' AND (link LIKE '/app/tamu%' OR link LIKE '/guard%')`, [now]);
   const parcels = await deleteOldParcels(db, now);
   // Smart lockers: finished parcels (with their history) after 90 days; wrong-code counts after a day; unlocked keypad records after 90 days; device messages after 30 days.
   const lockerParcels = await db.query(`DELETE FROM locker_parcels WHERE state IN ('COLLECTED', 'RETURNED', 'DELIVERY_FAILED') AND state_changed_at < $1::timestamptz - interval '90 days' AND id NOT IN (SELECT parcel_id FROM locker_commands WHERE parcel_id IS NOT NULL AND status IN ('PENDING', 'SENT')) RETURNING id`, [now]);

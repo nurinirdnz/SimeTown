@@ -35,8 +35,14 @@ export function sessionCookie(token: string | null): string {
   return `${sessionCookieName()}=${token ?? ''}; ${attributes.join('; ')}`;
 }
 
-export function readSessionToken(cookieHeader: string | null): string | null {
-  const name = sessionCookieName();
+/** Held for the ten minutes of a courier-company sign-in, to finish it only in the browser that began it. */
+export const ssoCookieName = () => (getConfig().secureCookies ? '__Host-kita_sso' : 'kita_sso');
+export const ssoCookie = (binding: string) =>
+  `${ssoCookieName()}=${binding}; Path=/; HttpOnly; SameSite=Lax; Max-Age=600${getConfig().secureCookies ? '; Secure' : ''}`;
+
+export const readSessionToken = (cookieHeader: string | null) => readCookie(cookieHeader, sessionCookieName());
+
+export function readCookie(cookieHeader: string | null, name: string): string | null {
   for (const part of (cookieHeader ?? '').split(';')) {
     const [key, ...value] = part.trim().split('=');
     if (key === name) return value.join('=') || null;

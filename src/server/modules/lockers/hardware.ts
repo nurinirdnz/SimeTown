@@ -1,3 +1,4 @@
+import { safeFetch } from '../../http/outbound';
 import { createHmac, randomUUID, timingSafeEqual } from 'node:crypto';
 import type { ParcelState } from '@/shared/lockers';
 import { one, type Db, type Queryable } from '../../db/client';
@@ -162,7 +163,7 @@ const httpGatewayAdapter: LockerAdapter = {
     });
     const ts = new Date().toISOString();
     try {
-      const response = await fetch(`${station.gateway_url.replace(/\/$/, '')}/commands`, {
+      const response = await safeFetch(`${station.gateway_url.replace(/\/$/, '')}/commands`, {
         method: 'POST',
         headers: { 'content-type': 'application/json', 'x-simetown-timestamp': ts, 'x-simetown-signature': sign(station.device_secret, `${ts}.${body}`) },
         body,

@@ -32,9 +32,14 @@ describe('One reporting channel: live progress and "Me too"', () => {
     const neighbour = await makeResident(w);
     const { id } = await createReport(db, reporter, { photo: REPORT_PHOTO, description: 'Street light not working outside the playground', locationText: 'Jalan Satu playground', zoneId: w.zoneId, category: 'LIGHTING' }, T0);
 
+    // One person's report stays private; it is offered to neighbours once enough residents are affected.
+    const ask = { text: 'The light at the playground is broken', category: 'LIGHTING' as const, zoneId: w.zoneId };
+    expect(await similarReports(db, neighbour, ask, T0)).toEqual([]);
+    await db.query('UPDATE program_settings SET issue_public_threshold = 1');
     const similar = await similarReports(db, neighbour, { text: 'The light at the playground is broken', category: 'LIGHTING', zoneId: w.zoneId }, T0);
     expect(similar.map((s) => s.id)).toContain(id);
     expect(JSON.stringify(similar)).not.toContain('outside the playground'); // never anyone's own words
+    await db.query('UPDATE program_settings SET issue_public_threshold = DEFAULT');
     // A different type in a different place is not offered.
     expect(await similarReports(db, neighbour, { text: 'Pothole near the mosque', category: 'POTHOLE' }, T0)).toEqual([]);
 

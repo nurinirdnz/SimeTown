@@ -135,6 +135,8 @@ export async function confirmResponse(db: Db, actor: Actor, postId: string, resp
     const post = await lockPost(tx, actor, postId);
     const staffAtEvent = isStaff(actor) && post.type === 'EVENT';
     if (post.author_id !== actor.id && !staffAtEvent) throw forbidden('Only the person who posted this can confirm.');
+    // Hidden or removed by staff (or by neighbours' reports): only staff can bring it back.
+    if (post.status !== 'OPEN' && post.status !== 'CLOSED') throw conflict('POST_CLOSED', 'This post is not available.');
     const response = await lockResponse(tx, postId, responderId);
     const ready = post.type === 'EVENT' ? 'PENDING' : 'ACCEPTED';
     if (response.status !== ready) {
@@ -152,7 +154,7 @@ export async function confirmResponse(db: Db, actor: Actor, postId: string, resp
     const earner = await rewardUserById(tx, rule.to === 'responder' ? responderId : post.author_id);
     const reward = earner ? await recordAction(tx, { user: earner, activity: rule.activity, ref: `${postId}:${responderId}`, now }) : null;
     // An item can only be given once, and a favour is done once.
-    if (post.type === 'GIVE' || post.type === 'HELP') await tx.query(`UPDATE posts SET status = 'CLOSED' WHERE id = $1`, [postId]);
+    if (post.type === 'GIVE' || post.type === 'HELP') await tx.query(`UPDATE posts SET status = 'CLOSED' WHERE id = $1 AND status = 'OPEN'`, [postId]);
     await notify(tx, [responderId], { title: `Confirmed: ${post.title}`, body: rule.to === 'responder' ? 'Thank you. Your Impact XP has been added.' : 'The exchange is complete.', category: 'COMMUNITY', link: '/app/komuniti', dedupeKey: `community-confirmed:${postId}:${responderId}` });
     return { reward };
   });
