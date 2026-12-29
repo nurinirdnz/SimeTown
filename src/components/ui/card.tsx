@@ -70,6 +70,7 @@ export function Stat({ label, value, format, hint, icon: Icon, tone = 'brand', h
     `is-${tone}`,
     interactive && 'is-interactive w-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600',
   );
+  const shown = typeof value === 'number' && format ? format(value) : String(value);
   const body = (
     <>
       <div className="flex items-start justify-between gap-3">
@@ -80,9 +81,15 @@ export function Stat({ label, value, format, hint, icon: Icon, tone = 'brand', h
           </span>
         )}
       </div>
-      <p className="mt-2 font-display text-[28px] font-bold leading-none tracking-tight text-ink-900 tabular-nums">
-        {typeof value === 'number' ? <CountUp value={value} format={format} /> : value}
-      </p>
+      {/* A long amount shrinks to fit a narrow phone tile (about 0.6em a character) instead of being cut off. */}
+      <div className="@container mt-2">
+        <p
+          className="whitespace-nowrap font-display text-[28px] font-bold leading-none tracking-tight text-ink-900 tabular-nums"
+          style={typeof value === 'number' ? { fontSize: `clamp(14px, calc(100cqi / ${(shown.length * 0.6).toFixed(1)}), 28px)` } : { whiteSpace: 'normal' }}
+        >
+          {typeof value === 'number' ? <CountUp value={value} format={format} /> : value}
+        </p>
+      </div>
       {(hint || interactive) && (
         <p className="kpi-tile-hint mt-2 flex items-center justify-between gap-2 text-xs">
           <span className="line-clamp-2 min-w-0"><Text>{hint}</Text></span>

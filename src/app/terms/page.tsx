@@ -66,8 +66,9 @@ const sections: LegalSection[] = [
           <strong><Text>SimeTown Points</Text></strong><Text> have value only when spent at participating township shops, where 100 points are worth RM1. They are not money, not e-money and not a deposit.</Text></p>
         <Bullets
           items={[
-            'Points are given only when a shop, a sponsor or Sime Darby Property has already paid for them (“no pool, no points”). When a reward pool runs out, those rewards stop.',
-            'You can use points from 100 points, in whole ringgit, for up to 30% of one bill. You confirm every use on your own phone. No points are earned on the part of a bill paid with points.',
+            'Cash-backed points, from shopping and funded campaigns, are given only when a shop, a sponsor or Sime Darby Property has already paid for them (“no pool, no points”). When a reward pool runs out, those rewards stop.',
+            'Offer-backed points, from some verified actions, are backed by the discounts shops pledge for the month, not by money (“no pledge, no points”). They can be used only on a Shop Offer, on the terms the shop has set. When the month’s pledges are used up, no more are given that month.',
+            'You can use cash-backed points from 100 points, in whole ringgit, for up to 30% of one bill. You confirm every use of points on your own phone. No points are earned on the part of a bill paid with points.',
             'Points cannot be exchanged for cash, withdrawn, sold or transferred to another person.',
             'Points stay valid while you earn or spend at least once every 12 months, and for at most 24 months from when they were earned. We remind you 60 and 14 days before points expire.',
             'If a purchase is refunded, points earned on it are taken back, and points you spent on it are returned as points, never as cash.',
@@ -88,7 +89,8 @@ const sections: LegalSection[] = [
         items={[
           'Record only real sales, at the amount actually paid, for the resident whose member code you were shown.',
           'Points you give are paid from your prefunded reward pool, together with the service fee shown in your dashboard. Without enough money in the pool, no points are given.',
-          'Accept points within the rules above. You are paid 100% of the value of points you accept, in a weekly settlement. There is no fee for accepting points.',
+          'Accept points within the rules above. You are paid 100% of the value of cash-backed points you accept, in a weekly settlement, with no fee for accepting them.',
+          'A Shop Offer is your own discount, up to the monthly budget you set, so offer-backed points used on it are not paid back to you. The success fee shown in your dashboard applies each time an offer is used.',
           'Process refunds in SimeTown as well as at your till, so points are adjusted correctly.',
           'Keep your business details and address up to date. We may suspend a shop that breaks these Terms.',
         ]}

@@ -22,7 +22,7 @@ const STATS: { value: number; suffix?: string; label: string }[] = [
   { value: 17, label: 'modules in one app' },
   { value: 7, label: 'role views, one sign-in' },
   { value: 2, label: 'languages: English and Bahasa Malaysia' },
-  { value: 100, suffix: '%', label: 'of points paid for before they are given' },
+  { value: 100, suffix: '%', label: 'of points backed before they are given' },
 ];
 
 const LAYER_NOTES: Record<string, string> = {
@@ -33,7 +33,7 @@ const LAYER_NOTES: Record<string, string> = {
 
 const WHO: { icon: LucideIcon; title: string; gets: string[] }[] = [
   { icon: Wallet, title: 'Residents', gets: ['One account and one points balance', 'Savings at township shops', 'Flood warnings and visitor passes', 'Simple Mode and read-aloud if you need them'] },
-  { icon: Store, title: 'Township shops', gets: ['Free to list', 'Paid 100% of every point accepted, every week', 'Shop Offers with a budget you set', 'Weekly statements'] },
+  { icon: Store, title: 'Township shops', gets: ['Free to list', 'Paid 100% of every cash-backed point accepted, every week', 'Shop Offers with a budget you set', 'Weekly statements'] },
   { icon: Megaphone, title: 'Sponsors', gets: ['Challenges with a fixed budget', 'Unused reward money refunded, fees are not', 'Grouped results, never personal data', 'Partner tiers on a public page'] },
   { icon: DoorOpen, title: 'Guards', gets: ['Scan visitor passes at the gate', 'Answer walk-ins with the resident', 'SOS calls and patrol rounds', 'Flood task list'] },
   { icon: Gauge, title: 'Sime Darby Property', gets: ['Township results in totals only', 'The float matched to the sen', 'A monthly impact report', 'Flood agent and report queue'] },
@@ -106,8 +106,8 @@ export default async function OfferPage() {
           <div className="mx-auto max-w-6xl px-5 sm:px-8">
             <Reveal>
               <p className="text-xs font-bold uppercase tracking-[0.18em] text-gold-300"><Text>How points work</Text></p>
-              <h2 className="mt-3 max-w-2xl text-3xl font-bold leading-tight tracking-tight text-white sm:text-4xl"><Text>No pool, no points.</Text></h2>
-              <p className="mt-4 max-w-2xl text-[17px] leading-8 text-brand-100/90"><Text>A point is given only after someone has put the money for it into a separate, locked pot: the reward float. That is why a shop can always be paid, and why SimeTown never earns from points residents fail to use.</Text></p>
+              <h2 className="mt-3 max-w-2xl text-3xl font-bold leading-tight tracking-tight text-white sm:text-4xl"><Text>Every point is backed before it is given.</Text></h2>
+              <p className="mt-4 max-w-2xl text-[17px] leading-8 text-brand-100/90"><Text>Points from shopping and funded challenges are cash-backed: the money is already in a separate, locked pot, the reward float. Some verified actions also earn offer-backed points: these are backed by discounts shops pledge for the month, not by money, and work only on a Shop Offer. SimeTown never earns from points residents fail to use.</Text></p>
             </Reveal>
             <div className="relative mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
               <span aria-hidden className="absolute left-6 right-6 top-6 hidden h-px bg-gradient-to-r from-gold-300/0 via-gold-300/60 to-gold-300/0 lg:block" />
@@ -124,8 +124,8 @@ export default async function OfferPage() {
             <div className="mt-10 grid gap-4 sm:grid-cols-3">
               {[
                 ['100 pts', '= RM1, always'],
-                ['30%', 'of a bill at most'],
-                ['100%', 'repaid to shops'],
+                ['30%', 'of a bill at most, with cash-backed points'],
+                ['100%', 'of cash-backed points repaid to shops'],
               ].map(([big, small], i) => (
                 <Reveal key={big} index={i}>
                   <div className="rounded-2xl border border-white/10 bg-black/15 px-6 py-5">

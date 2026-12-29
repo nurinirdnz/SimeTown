@@ -10,7 +10,7 @@ export default function JoinPage() {
   return (
     <AuthFrame
       title="Bring your shop into SimeTown"
-      intro="Free to list and to accept points. You are paid 100% of every point you accept, every week."
+      intro="Free to list and to accept points. You are paid 100% of every cash-backed point you accept, every week."
       footer={
         <p><Text>Already applied?</Text><Text>{' '}</Text>
           <Link href="/login" className="font-semibold text-brand-700 hover:underline"><Text>Sign in</Text></Link>

@@ -11,7 +11,7 @@ The signed-in `/notifications` page reuses the existing `notifications` table an
 | Lapor | Submission received, status updates, target dates | `/app/lapor/<id>`; existing report authorization applies |
 | Incident engine | Assignment, resident updates, questions, escalation and resolution | Existing case reference links |
 | Rewards and merchant sales | Points earned, redemption requests/results, expiry and expiry reminders | `/app/wallet` (History is the default tab) |
-| Community | Responses, confirmations and moderation updates | Existing Jiran/Kongsi sections |
+| Community | Responses, confirmations and moderation updates | `/app/komuniti` |
 | Recycling | Household: booking confirmed (with the gate pass), day-before reminder, enter the weight after the gate scan, weight recorded (XP/points), missed so please rebook, under review, review complete. Staff: exceptions only (weights to check, disputed misses, flagged homes and collectors). SDP HQ: flagged homes and collectors only | `/app/kitar`, `/console/recycling` |
 | Township/account services | Flood alerts, access requests, approvals and assistant replies | Existing role-specific sections |
 
@@ -26,6 +26,9 @@ Each email is queued in the same transaction as its notification (`email_outbox`
 once per event and person, and sent by the `lockers` job. Pickup codes are never put in an email.
 Residents can switch parcel emails off in *Account › Emails*; security alerts are always sent.
 Nothing is sent until `SMTP_*` is configured.
+
+Visitor passes and account events are emailed too. Account emails (welcome, password reset, and an alert
+whenever the password changes) are always sent; see [EMAIL_DESIGN.md](EMAIL_DESIGN.md) for the full list.
 
 ## Persistence and API
 

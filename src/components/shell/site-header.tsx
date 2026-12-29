@@ -106,7 +106,7 @@ export function SiteHeader({ home = null, overlay = false }: { home?: string | n
                 <Link href="/offer" className="site-mega-feature group site-mega-col" style={{ '--i': 3 } as CSSProperties}>
                   <Coins className="size-6 text-gold-300" aria-hidden />
                   <span className="mt-4 block font-display text-lg font-bold leading-snug text-white"><Text>Everything SimeTown offers, in one place</Text></span>
-                  <span className="mt-2 block text-sm text-brand-100/90"><Text>Seventeen modules, one account, and points that are paid for before they are given.</Text></span>
+                  <span className="mt-2 block text-sm text-brand-100/90"><Text>Seventeen modules, one account, and points that are backed before they are given.</Text></span>
                   <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-white"><Text>Explore the app</Text><ArrowRight className="size-4 transition-transform duration-200 ease-soft group-hover:translate-x-1" aria-hidden /></span>
                 </Link>
               </div>

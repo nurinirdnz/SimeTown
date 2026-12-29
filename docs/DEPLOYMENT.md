@@ -128,8 +128,8 @@ npm start                 # listens on $PORT (3000 if unset)
 | `ghcr.io/<owner>/kita-plus:sha-<commit>` and `:latest` | The app: pages and API in one Next.js server (`node server.js`) |
 | `ghcr.io/<owner>/kita-plus-tools:sha-<commit>` and `:latest` | Migrations, bootstrap and jobs (`db:migrate`, `job -- settle`, ...) |
 
-The repository is private, so the packages are too. A host pulls them with a GitHub token that has
-`read:packages` (registry `ghcr.io`, user = your GitHub name). Deploy a `sha-` tag when you want to
+The repository is public, but each package has its own visibility setting on GitHub. If a package is
+private, a host pulls it with a GitHub token that has `read:packages` (registry `ghcr.io`, user = your GitHub name). Deploy a `sha-` tag when you want to
 know exactly which commit is live; `latest` is the newest build of `main`.
 
 **2. Deploy (off until you turn it on).** Set the repository variable `DEPLOY_ENABLED=true`. The job
@@ -175,6 +175,8 @@ These jobs keep the programme honest. Each is safe to run twice.
 | `incidents` | every 5 minutes | Escalates township cases nobody took in time, or that are past their resolution deadline, to the township admins (once per case and round); closes resolved cases once the reopening window has passed |
 | `recycling` | nightly | Booked collections: confirms requests left from before bookings confirmed themselves; day-before reminders; a past collection the gate never scanned and nobody weighed becomes missed (pass cancelled); one scanned but not weighed closes after 2 days with no points; flags homes with 3+ large weights or reward-limit hits, and collectors with 3+ misses, in 30 days (to township staff and SDP HQ) |
 | `couriers` | daily | Pauses company-managed couriers not reconfirmed in 90 days; flags agreements ending within 14 days; ends access when an agreement has ended |
+| `flood-agent` | every minute or two | Sends or drops one-signal drafts past their deadline, posts the 15-minute updates and marks silent sensors faulty |
+| `access` | every 5 minutes | Akses+ reminders and escalations, stalled verifications, inspection reminders, and messages to responsible parties (retried) |
 | `settle` | weekly | Pays every shop what it is owed and writes its statement |
 
 Run them from any scheduler, either as a command (`npm run job -- settle` in the tools image) or
@@ -186,6 +188,19 @@ curl -fsS -X POST -H "Authorization: Bearer $CRON_SECRET" "$APP_URL/api/v1/inter
 
 A GitHub Actions `schedule`, the host's cron, or a Cloudflare Worker with a Cron Trigger can make
 that call. The endpoint does not exist unless `CRON_SECRET` is set.
+
+### Keeping a free hosted demo awake
+
+`.github/workflows/keep-database-active.yml` runs daily, to help stop a free Supabase project pausing.
+It runs none of the jobs above. It calls the Supabase project API, then waits for `/api/v1/ready`:
+
+| Name | Kind | Needed | What it is |
+| --- | --- | --- | --- |
+| `SUPABASE_URL` | secret | yes | `https://<ref>.supabase.co` |
+| `SUPABASE_ANON_KEY` | secret | yes | The anon or publishable key (never the service-role key) |
+| `APP_URL` | variable | no | Defaults to `https://simetown.onrender.com` |
+
+Without the two secrets the run fails, so a missing one is noticed.
 
 ## 5. Cloudflare in front
 
@@ -211,8 +226,8 @@ registration.
 
 Possible, but not set up or tested here. It would need: the OpenNext adapter for Cloudflare;
 Hyperdrive in front of PostgreSQL; a database client created per request instead of one pool
-(`src/server/db/client.ts`); a Workers plan with enough CPU time for scrypt; and moving the four
-jobs to Cron Triggers. The backend's `Request → Response` router was written so that this stays a
+(`src/server/db/client.ts`); a Workers plan with enough CPU time for scrypt; and moving the
+scheduled jobs to Cron Triggers. The backend's `Request → Response` router was written so that this stays a
 contained change.
 
 ## 6. Smart parcel lockers

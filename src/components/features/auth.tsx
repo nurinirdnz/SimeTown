@@ -53,8 +53,8 @@ export function AuthFrame({ title, intro, children, footer }: { title: string; i
         </svg>
         <div className="relative flex h-full flex-col justify-end p-14 text-white">
           <ShieldCheck className="size-10 text-brand-300" aria-hidden />
-          <p className="mt-6 max-w-md font-display text-3xl font-bold leading-tight"><Text>No pool, no points.</Text></p>
-          <p className="mt-4 max-w-md text-[17px] leading-relaxed text-brand-100/90"><Text>Every SimeTown Point is paid for before a resident receives it, and the float is checked against the points residents hold every day, to the sen.</Text></p>
+          <p className="mt-6 max-w-md font-display text-3xl font-bold leading-tight"><Text>Every point is backed before it is given.</Text></p>
+          <p className="mt-4 max-w-md text-[17px] leading-relaxed text-brand-100/90"><Text>Cash-backed points are paid for before a resident receives them, and the float is checked every day, to the sen. Offer-backed points are covered by discounts that shops have pledged.</Text></p>
         </div>
       </aside>
     </div>

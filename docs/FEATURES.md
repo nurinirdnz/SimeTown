@@ -25,10 +25,10 @@ Items marked **(simulated)**, **(preview)** or **(planned)** are labelled the sa
 - **Profile completion**: anyone missing a phone number or address, or the current Terms and Privacy acceptance, is asked for it after signing in.
 - **Account page**:
   - Profile: the email is read-only.
-  - Change password: other devices are signed out.
+  - Change password: other devices are signed out, and an email alert goes to the account's owner.
   - *Download my data* and *Delete my account* (PDPA).
   - Terms status, and sign out.
-- **Forgot password**: an emailed single-use link that lasts 30 min. The same answer is given whether or not the account exists, and every device is signed out after the reset.
+- **Forgot password**: an emailed single-use link that lasts 30 min. The same answer is given whether or not the account exists, and every device is signed out after the reset, with an email saying the password changed.
 - **"See how it works" walkthroughs**: short animated guides. They pause on hover or focus, never play under reduced motion, and never change data.
 - **Layout-matched loading skeletons**: shown only after 150 ms, then kept at least 600 ms.
 
@@ -49,7 +49,7 @@ On a phone, the bottom bar holds Home, Points & XP, Kitar and Lapor.
   - recycling collection today or tomorrow;
   - a morning walk prompt.
 - **Figure tiles**:
-  - SimeTown Points, split into cash-backed and offer-backed;
+  - SimeTown Points, split into cash-backed (money already paid in) and offer-backed (discounts shops pledged this month);
   - Impact XP with level and progress;
   - *You saved*.
 - **Confirm at the counter**: approve or decline a shop's request to use your points.
@@ -465,7 +465,7 @@ what is summarised at the end of this section.
 - **Live map**: zone shading, sensor pins, and data sources marked Live or Prototype.
 - **Agent queue**, per zone:
   - Each signal, the agent's verdict and the trend.
-  - **One-signal drafts** count down 3 or 5 minutes. Send now, or cancel or edit (with a reason).
+  - **One-signal drafts** count down 3 or 5 minutes. Send now, or cancel or edit (with a reason). An unanswered danger draft is sent after 3 minutes if the water is still rising; an unanswered warning is never sent by itself.
   - **Confirm the warning**: must be a different staff member.
   - *Duty officer: set the level by hand*.
 - **Test signals** (simulated): a sensor slider, CCTV test pictures, a drain-photo upload, and rain-gauge buttons. Also a table of the camera test set's accuracy.
@@ -560,7 +560,7 @@ what is summarised at the end of this section.
 | Page | What it is |
 | --- | --- |
 | `/` | Landing page: hero, an animated *How it works* story, modules, audiences, FAQ |
-| `/offer` | *What we offer*: all 17 modules, "No pool, no points", and screens per role |
+| `/offer` | *What we offer*: all 17 modules, how points are backed, and what each role gets |
 | `/shops` | Shop directory, and how earning and spending work |
 | `/challenges` | Live public challenges, and actions that always earn XP |
 | `/sponsorship` | Sponsors, how sponsorship works, tiers and partners (`/partners` redirects here) |

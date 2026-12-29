@@ -14,7 +14,7 @@ import { DemoMarker } from '@/components/features/demo-marker';
 //changes the name from 'SimeTown' to SimeTown
 export const metadata: Metadata = { 
   title: { default: 'SimeTown · Township App for all', template: '%s · SimeTown' },
-  description: 'One app for township life: recycle, move, report, share and shop locally, with rewards that are always paid for first.',
+  description: 'One app for township life: recycle, move, report, share and shop locally, with rewards that are always backed first.',
   robots: { index: false }, // a prototype with demo data should not be indexed
 };
 

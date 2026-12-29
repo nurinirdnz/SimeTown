@@ -152,7 +152,7 @@ Rules:
 8. Keep data on screen while refetching: `useApi(url, { keepPreviousData: true })`.
 9. Empty result: `<EmptyState icon={Search} title="No … match"><Text>Try another … </Text></EmptyState>`.
 
-Already applied to: Parcels, both Cases & reports tabs (`IncidentBoard`), Transfers (`relocations.tsx`), Counter storage and drop-offs (`counter.tsx`), Courier companies, Courier accounts, Parcel check history (`shipments.tsx`) and the emergency-access parcel picker (`security.tsx`). **Any new or remaining list must use the same pattern.**
+Already applied to: Parcels, both Cases & reports tabs (`IncidentBoard`), Counter storage and drop-offs (`counter.tsx`), Courier companies, Courier accounts, Parcel check history (`shipments.tsx`) and the emergency-access parcel picker (`security.tsx`). **Any new or remaining list must use the same pattern.**
 
 ---
 
@@ -213,12 +213,9 @@ See `today.tsx`. Industrial control-tower layout:
 
 ## 11. Open items at handover (2026-10-18)
 
-1. Nothing has been checked visually in a browser yet; do a QA pass on Parcels → Today, Smart lockers → Parcels/Cases, and Manage → Companies/Accounts/Parcel check history.
-2. `/console/incidents` also uses `IncidentBoard` and lost its 4 stat cards. Ask the user whether to restore them there (for example a `showStats` prop).
-3. Optional: a styled menu for form selects inside dialogs (not decided).
-4. Parcels chips have no counts: the list API is capped at 200 rows, so accurate counts need a server endpoint that counts by state.
-5. API note: `GET /admin/lockers/parcels?state=A,B,C` accepts a comma-separated list (`server/modules/lockers/routes.ts`, `admin.ts`).
-6. None of this is committed. The branch `updates` had many unrelated uncommitted changes before this work; don't revert them.
+1. Optional: a styled menu for form selects inside dialogs (not decided).
+2. Parcels chips have no counts: the list API is capped at 200 rows, so accurate counts need a server endpoint that counts by state.
+3. API note: `GET /admin/lockers/parcels?state=A,B,C` accepts a comma-separated list (`server/modules/lockers/routes.ts`, `admin.ts`).
 
 ## 12. Console-wide standards added 2026-10-20
 

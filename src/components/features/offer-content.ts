@@ -12,9 +12,9 @@ export interface OfferGroup {
 
 export const STEPS = [
   { n: '1', title: 'Do', text: 'Recycle, cycle a loop, report a hazard, help a neighbour, or simply shop locally.' },
-  { n: '2', title: 'Earn', text: 'Every verified action earns Impact XP. Points come only where a shop, a sponsor or SDP has paid for them.' },
-  { n: '3', title: 'Spend', text: 'Use points for up to 30% of a bill at any township shop. You confirm on your own phone.' },
-  { n: '4', title: 'Settle', text: 'The float pays the shop in full, every week. Nobody pays twice and no shop is out of pocket.' },
+  { n: '2', title: 'Earn', text: 'Every verified action earns Impact XP. Points come only where a shop, a sponsor or SDP has paid for them, or shops have pledged discounts to back them.' },
+  { n: '3', title: 'Spend', text: 'Use cash-backed points for up to 30% of a bill at any township shop, and offer-backed points on a Shop Offer. You confirm on your own phone.' },
+  { n: '4', title: 'Settle', text: 'Every week, the float pays shops in full for the cash-backed points they accepted. A Shop Offer is the shop’s own discount, within the budget it set.' },
 ];
 
 export const FEATURES: OfferGroup[] = [

@@ -252,7 +252,7 @@ export function HowItWorks() {
         </div>
         <div className="grid grid-cols-2 gap-4">
           {[
-            ['100%', 'of points paid for before they are given'],
+            ['100%', 'of points backed before they are given'],
             ['100 = RM1', 'points to ringgit at every township shop'],
           ].map(([big, small]) => (
             <div key={big} className="glass-surface offer-card rounded-3xl border p-5 shadow-sm">

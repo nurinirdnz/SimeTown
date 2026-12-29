@@ -15,7 +15,7 @@ import { ROLE_HOME } from '@/shared/domain';
 
 const AUDIENCES = [
   { icon: Wallet, title: 'Residents', text: 'One account and one balance for every township service.', href: '/register', cta: 'Create an account' },
-  { icon: Building2, title: 'Township shops', text: 'Free to list. Paid 100% of every point you accept.', href: '/join', cta: 'Apply to join' },
+  { icon: Building2, title: 'Township shops', text: 'Free to list. Paid 100% of every cash-backed point you accept.', href: '/join', cta: 'Apply to join' },
   { icon: ShieldCheck, title: 'SDP and sponsors', text: 'Campaigns with fixed budgets, and results you can measure.', href: '/login', cta: 'Sign in' },
 ];
 
@@ -58,7 +58,7 @@ export default async function LandingPage() {
                 { text: '.', attach: true },
               ]}
             />
-            <p style={{ '--i': 2 } as CSSProperties} className="mt-6 max-w-lg text-[17px] leading-8 text-white/80 sm:text-lg"><Text>SimeTown brings neighbours, local businesses and everyday services together—and rewards good actions with points that are paid for before they are given.</Text></p>
+            <p style={{ '--i': 2 } as CSSProperties} className="mt-6 max-w-lg text-[17px] leading-8 text-white/80 sm:text-lg"><Text>SimeTown brings neighbours, local businesses and everyday services together—and rewards good actions with points that are backed before they are given.</Text></p>
             <div style={{ '--i': 3 } as CSSProperties} className="mt-9 flex flex-wrap gap-3">
               <Link href={home ?? '/register'} className="site-cta px-6 py-3 text-base">
                 <Text>{home ? 'Open SimeTown' : 'Create a resident account'}</Text>
@@ -80,7 +80,7 @@ export default async function LandingPage() {
           <Reveal className="flex flex-wrap items-end justify-between gap-6">
             <div>
               <p className="text-xs font-bold uppercase tracking-[0.18em] text-brand-700"><Text>How it works</Text></p>
-              <h2 className="mt-3 max-w-2xl text-3xl font-bold leading-tight tracking-tight sm:text-4xl"><Text>One good action, one local sale. Every point funded first.</Text></h2>
+              <h2 className="mt-3 max-w-2xl text-3xl font-bold leading-tight tracking-tight sm:text-4xl"><Text>One good action, one local sale. Every point backed first.</Text></h2>
             </div>
             <p className="max-w-sm text-[15px] leading-relaxed text-ink-600"><Text>Follow one resident through a real SimeTown transaction, from the recycling kiosk to the shop’s weekly payout.</Text></p>
           </Reveal>

@@ -22,7 +22,31 @@ jobs:
     env:
       APP_URL: ${{ vars.APP_URL || 'https://simetown.onrender.com' }}
     steps:
+      # Supabase decides whether a free project is in use from requests to its own API, and a database
+      # query through the connection pooler alone has not stopped it pausing. So this also calls the
+      # project's API. Set two repository secrets: SUPABASE_URL (https://<ref>.supabase.co) and
+      # SUPABASE_ANON_KEY (the anon or publishable key from Project Settings > API).
+      - name: Call the Supabase project API
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_ANON_KEY" ]; then
+            echo "::error::Set the SUPABASE_URL and SUPABASE_ANON_KEY repository secrets, or Supabase may pause the database again"
+            exit 1
+          fi
+          code=$(curl -sS -m 60 -o /dev/null -w '%{http_code}' \
+            -H "apikey: $SUPABASE_ANON_KEY" -H "Authorization: Bearer $SUPABASE_ANON_KEY" \
+            "${SUPABASE_URL%/}/rest/v1/") || code=000
+          echo "Supabase API answered HTTP $code"
+          # Any answer below 500 means the request reached the project; 5xx or no answer means it is down or paused.
+          if [ "$code" = 000 ] || [ "$code" -ge 500 ]; then
+            echo "::error::The Supabase project did not answer. If it is paused, restore it in the Supabase dashboard."
+            exit 1
+          fi
+
       - name: Wait for the database to answer
+        if: ${{ !cancelled() }}
         run: |
           # A sleeping site takes about a minute to start, and may answer with a loading page meanwhile,
           # so only the real "ready" answer counts.

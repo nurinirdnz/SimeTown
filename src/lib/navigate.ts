@@ -11,4 +11,4 @@ export function reloadTo(path: string): void {
  * Pages drawn inside the signed-in frame (the Shell): its top bar carries the language switch, and on phones
  * its bottom bar takes the lower edge, so floating extras must sit above it. Keep in step with the Shell's layouts.
  */
-export const isSignedInFrame = (pathname: string) => /^\/(app|console|merchant|sponsor|guard|courier|notifications)(\/|$)/.test(pathname);
+export const isSignedInFrame = (pathname: string) => /^\/(app|console|merchant|sponsor|guard|guardhouse|courier|notifications)(\/|$)/.test(pathname);

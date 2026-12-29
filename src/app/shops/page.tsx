@@ -26,7 +26,7 @@ const COUNTER: { icon: LucideIcon; title: string; text: string }[] = [
 const TWO_WAYS: { icon: LucideIcon; title: string; text: string; tone: string }[] = [
   { icon: Recycle, title: 'Good actions earn Impact XP', text: 'Recycling, cycling, gardening and helping a neighbour earn XP, levels and badges. Some also earn offer-backed points.', tone: 'from-success-600 to-[#0f5e3d]' },
   { icon: Gift, title: 'Shops turn them into savings', text: 'Offer-backed points unlock a Shop Offer, such as RM2 off groceries, on the terms the shop chose.', tone: 'from-brand-500 to-brand-800' },
-  { icon: ShieldCheck, title: 'Every point is paid for first', text: 'Shopping points are funded by the shop, challenge points by a sponsor, community points by SDP.', tone: 'from-gold-500 to-[#86590a]' },
+  { icon: ShieldCheck, title: 'Every point is backed first', text: 'Shopping points are funded by the shop, challenge points by a sponsor, community points by SDP. Discounts that shops pledge back the offer points.', tone: 'from-gold-500 to-[#86590a]' },
 ];
 
 export default async function ShopsPage() {
@@ -119,7 +119,7 @@ export default async function ShopsPage() {
               <p className="text-xs font-bold uppercase tracking-[0.18em] text-brand-700"><Text>For shop owners</Text></p>
               <h2 className="mt-3 text-3xl font-bold leading-tight tracking-tight sm:text-4xl"><Text>Win neighbours, not commission bills</Text></h2>
               <ul className="mt-6 space-y-3 text-[15px] text-ink-700">
-                {['Free to list, and no fee for accepting points', 'Paid 100% of every point you accept, every week', 'Set your own Shop Offer, with a monthly budget you control', 'A weekly statement for every sale and fee'].map((line) => (
+                {['Free to list, and no fee for accepting points', 'Paid 100% of every cash-backed point you accept, every week', 'Set your own Shop Offer, with a monthly budget you control', 'A weekly statement for every sale and fee'].map((line) => (
                   <li key={line} className="flex gap-2.5"><BadgeCheck className="mt-0.5 size-5 shrink-0 text-success-600" aria-hidden /><Text>{line}</Text></li>
                 ))}
               </ul>

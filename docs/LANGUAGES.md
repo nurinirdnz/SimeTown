@@ -2,7 +2,7 @@
 
 The language switch is available on public pages and in every signed-in role's shell. The browser remembers the choice in `kita.lang`; signed-in changes also save through `/me/language`. The account preference is restored when entering a signed-in area. Changing language updates the current screen without reloading forms.
 
-Application copy uses English source strings with Malay entries in `src/lib/i18n-messages.ts` and `src/lib/i18n-extra.ts`. Dynamic messages use `src/lib/i18n-templates.ts`. `src/lib/i18n-core.ts` contains the pure lookup and formatting functions; `src/lib/i18n.ts` provides React hooks and preference storage.
+Application copy uses English source strings with Malay entries in `src/lib/i18n-messages.ts`, `src/lib/i18n-extra.ts` and one file per feature (`i18n-account.ts`, `i18n-akses.ts`, `i18n-campaigns.ts`, `i18n-collections.ts`, `i18n-flood.ts`, `i18n-home-services.ts`, `i18n-komuniti.ts`, `i18n-lockers.ts`, `i18n-shops.ts`, `i18n-tamu.ts`, `i18n-walkthroughs.ts`). Dynamic messages use `src/lib/i18n-templates.ts`. `src/lib/i18n-core.ts` contains the pure lookup and formatting functions; `src/lib/i18n.ts` provides React hooks and preference storage.
 
 - Wrap application text in `<Text>` from `@/components/ui/localized-text`, or call `useT()` inside client components. Keep whole sentences together where possible.
 - Shared buttons, fields, tables, dialogs, feedback and toasts translate their display text. Localized elements translate accessibility labels, placeholders, titles and image descriptions without changing form values or URLs.

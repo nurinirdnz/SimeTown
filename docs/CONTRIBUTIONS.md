@@ -1,16 +1,16 @@
 # My contributions: Nurin Irdina ([@nurinirdnz](https://github.com/nurinirdnz))
 
 What I built on **SimeTown**, the township super-app our team made for the Sime Darby Property
-University Hackathon 2026, taken from the project's git history (7 – 23 October 2026).
+University Hackathon 2026, taken from the project's git history (7 October – 21 December 2026).
 Every commit below can be checked with `git show <hash>`.
 
 ## In numbers
 
 | | Me | Whole team | Share |
 | --- | --- | --- | --- |
-| Commits (excluding merges) | **34** | 67 | 51% |
-| Lines added, excluding generated files¹ | **117,862** | 151,555 | 78% |
-| Lines removed, excluding generated files¹ | **28,046** | 37,053 | 76% |
+| Commits (excluding merges) | **42** | 76 | 55% |
+| Lines added, excluding generated files¹ | **120,079** | 153,772 | 78% |
+| Lines removed, excluding generated files¹ | **28,944** | 37,951 | 76% |
 | Database migrations added or changed | **40** | 52 | 77% |
 | Merges integrating teammates' branches and pull requests | **11** | | |
 
@@ -112,6 +112,9 @@ code are a rough measure; the sections below show what the work actually was.
 - **Critical CVE response** (`e25e8aa`): upgraded Next.js 16.3.8 → 16.4.1 for two remote-code-execution flaws (CVSS 9.5).
 - **Dependency hygiene** (`c53b12e`, `432dee6`): required patched Node.js versions (22.23.4+ / 24.22.1+), and applied only safe `npm audit` fixes.
 - **Docker fixes for hosted copies** (`145846a`, `7c9a617`).
+- **Courier secrets locked down** (`9c133b2`): a courier company's settings can only name environment variables starting with `COURIER_`, checked on save and on every read, so the app's own secrets can never be sent to an outside server.
+- **Password-changed alert** (`aa02e14`): an email to the account's owner after any password change, with a link to reset it.
+- **Hosted demo** (`c3b6fab`, `d5b965c`): the live copy on Render, Supabase and Brevo, with a daily check to help keep the free database active.
 - **Migration and seed fixes** (`e220020`, `4c811ce`, `099c7cb`, `76c81c1`).
 
 ### Documentation
@@ -158,6 +161,15 @@ Wrote or substantially updated:
 | 23 Oct | `62b7538` | Development mode only on local addresses | 6 | +60 / −4 |
 | 23 Oct | `145846a` | Docker: pass Google Maps settings into the build | 1 | +3 |
 | 23 Oct | `7c9a617` | Docker: include the public folder in hosted images | 1 | +1 |
+| 30 Oct | `c0eabf1` | Recruiter-ready README and feature docs; tidy Parcels tabs; map key fallback | 49 | +1,412 / −530 |
+| 30 Oct | `7670df4` | Komuniti: banner on every post card, *Read more*, aligned rows | 3 | +135 / −60 |
+| 30 Oct | `076f36f` | Consistent Accessible view and Simple Mode, tidier Kitar, safer maps | 20 | +427 / −277 |
+| 06 Nov | `c3b6fab` | Daily check to keep the free database active | 1 | +37 |
+| 07 Nov | `aa02e14` | Email alert when a password changes | 5 | +99 / −6 |
+| 07 Nov | `d5b965c` | Live demo and hosted set-up in the README | 1 | +9 / −4 |
+| 20 Dec | `9c133b2` | Restrict courier secrets to `COURIER_` environment variables | 11 | +88 / −19 |
+| 20 Dec | `6310f8b` | Update dependencies | 4 | +888 / −98 |
+| 21 Dec | `f9bd30c` | Wallet: savings total no longer overlaps its breakdown on phones | 1 | +1 / −1 |
 
 The file and line columns are from `git log --shortstat` and include generated files, so they are larger than the totals at the top.
 

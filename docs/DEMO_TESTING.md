@@ -82,9 +82,9 @@ Kiosk, checkpoint and patrol codes are in the console under *Kiosks, trails & pa
    - As **staff**, *Lapor → Needs attention*: correct the suggestion (it is logged), set who fixes it and by when, and add a photo of the fix.
 6. **Komuniti.** Join the gotong-royong, give away an item and confirm the handover: XP is given only on confirmation.
 7. **Banjir.**
-   - As **staff**, *Flood dashboard → Agent queue*. Move a zone's sensor past 75%: one signal only, so a draft waits for the officer and residents see an amber *Unconfirmed warning*.
-   - Click a CCTV test picture near the warning line: two signals agree and the warning goes out.
-   - *Confirm the warning* must be done by a different staff member (`staff2`).
+   - As **staff**, *Flood dashboard → Agent queue*. Move a zone's sensor past 75%: one signal only, so a draft waits for the officer.
+   - Send the draft: residents see an amber *Unconfirmed warning*. It turns red once a different staff member (`staff2`) uses *Confirm the warning*, or a second signal agrees.
+   - To see an automatic alert instead, do not send the draft. Click a CCTV test picture near the warning line: two signals agree and the warning goes out at once.
    - Push the sensor past 90%: a danger draft counts down 3 minutes, then Aisyah's screen is taken over with the safe route.
    - Residents check in *I'm safe / I need help*. The priority help list sends the **guard** a *Reach Zainab* task. The public page is `/status`.
 8. **Insights.** As **admin**, *Insights*: the dashboard has changed all day, with the float matched to the sen. *Monthly impact report* prints it.

@@ -197,7 +197,8 @@ export const malay: Record<string, string> = {
   "A new set-password link was issued for your account": "Pautan tetapan kata laluan baharu telah dikeluarkan untuk akaun anda",
   "A pass cannot start in the past.": "Masa mula pas tidak boleh pada masa lampau.",
   "A payment with this bank reference is already recorded.": "Bayaran dengan rujukan bank ini telah direkodkan.",
-  "A point is given only after someone has put the money for it into a separate, locked pot: the reward float. That is why a shop can always be paid, and why SimeTown never earns from points residents fail to use.": "Mata hanya diberikan selepas wang untuknya dimasukkan ke dalam dana berasingan yang dikunci: dana sandaran ganjaran. Oleh itu, kedai sentiasa boleh dibayar dan SimeTown tidak mendapat keuntungan daripada mata yang tidak digunakan penduduk.",
+  "Points from shopping and funded challenges are cash-backed: the money is already in a separate, locked pot, the reward float. Some verified actions also earn offer-backed points: these are backed by discounts shops pledge for the month, not by money, and work only on a Shop Offer. SimeTown never earns from points residents fail to use.": "Mata daripada pembelian dan cabaran berdana bersandarkan tunai: wangnya sudah berada dalam dana berasingan yang dikunci, iaitu dana sandaran ganjaran. Sesetengah tindakan yang disahkan turut memberi mata bersandarkan tawaran: mata ini disokong diskaun yang diikrarkan kedai untuk bulan itu, bukan wang, dan hanya boleh digunakan untuk Tawaran Kedai. SimeTown tidak memperoleh pendapatan daripada mata yang tidak digunakan penduduk.", // native review
+  "Every point is backed before it is given.": "Setiap mata mempunyai sandaran sebelum diberikan.", // native review
   "A points balance cannot be changed by one person. A second admin approves every request, and both steps are logged.": "Baki mata tidak boleh diubah oleh seorang individu sahaja. Pentadbir kedua meluluskan setiap permintaan dan kedua-dua langkah direkodkan.",
   "A preview with fixed answers from your own SimeTown data. The AI assistant, and voice input, come in the pilot. It never decides a safety alert.": "Pratonton dengan jawapan tetap daripada data SimeTown anda. Pembantu AI dan input suara akan tersedia dalam projek rintis. Ia tidak menentukan amaran keselamatan.",
   "A second admin must decide this request.": "Pentadbir kedua mesti memutuskan permintaan ini.",
@@ -215,7 +216,8 @@ export const malay: Record<string, string> = {
   "Accept": "Terima",
   "Accept in Akses+ to hear about flood alerts in their area.": "Terima di Akses+ untuk menerima amaran banjir di kawasan mereka.",
   "Accept or decline being someone’s carer": "Terima atau tolak permintaan menjadi penjaga",
-  "Accept points within the rules above. You are paid 100% of the value of points you accept, in a weekly settlement. There is no fee for accepting points.": "Terima mata mengikut peraturan di atas. Anda dibayar 100% nilai mata yang diterima melalui penyelesaian mingguan. Tiada fi untuk menerima mata.",
+  "Accept points within the rules above. You are paid 100% of the value of cash-backed points you accept, in a weekly settlement, with no fee for accepting them.": "Terima mata mengikut peraturan di atas. Anda dibayar 100% nilai mata bersandarkan tunai yang diterima melalui penyelesaian mingguan, tanpa fi untuk menerimanya.", // native review
+  "A Shop Offer is your own discount, up to the monthly budget you set, so offer-backed points used on it are not paid back to you. The success fee shown in your dashboard applies each time an offer is used.": "Tawaran Kedai ialah diskaun anda sendiri, sehingga bajet bulanan yang anda tetapkan, jadi mata bersandarkan tawaran yang digunakan tidak dibayar balik kepada anda. Fi kejayaan yang ditunjukkan pada papan pemuka dikenakan setiap kali tawaran digunakan.", // native review
   "Accept the Terms of Use and Privacy Notice now in force": "Terima Terma Penggunaan dan Notis Privasi yang sedang berkuat kuasa",
   "Acceptable use": "Penggunaan yang dibenarkan",
   "Accepted": "Diterima",
@@ -619,11 +621,11 @@ export const malay: Record<string, string> = {
   "Events posted": "Acara disiarkan",
   "Events, help requests and items to give or lend": "Acara, permintaan bantuan serta barang untuk diberi atau dipinjamkan",
   "Every day": "Setiap hari",
-  "Every SimeTown Point is paid for before a resident receives it, and the float is checked against the points residents hold every day, to the sen.": "Setiap Mata SimeTown dibayar sebelum diterima penduduk. Dana sandaran disemak dengan baki mata penduduk setiap hari hingga ke sen.",
+  "Cash-backed points are paid for before a resident receives them, and the float is checked every day, to the sen. Offer-backed points are covered by discounts that shops have pledged.": "Mata bersandarkan tunai dibayar sebelum diterima penduduk, dan dana sandaran disemak setiap hari hingga ke sen. Mata bersandarkan tawaran disokong diskaun yang diikrarkan kedai.", // native review
   "Every points movement, with who funded it": "Setiap pergerakan mata berserta pembiayanya",
   "Every sale recorded through SimeTown, newest first.": "Setiap jualan direkodkan melalui SimeTown, yang terkini dahulu.",
   "Every shop is paid what it is owed,": "Setiap kedai dibayar jumlah yang terhutang,",
-  "Every verified action earns Impact XP. Points come only where a shop, a sponsor or SDP has paid for them.": "Setiap aktiviti disahkan memperoleh XP Impak. Mata hanya diberikan apabila kedai, penaja atau SDP telah membayarnya.",
+  "Every verified action earns Impact XP. Points come only where a shop, a sponsor or SDP has paid for them, or shops have pledged discounts to back them.": "Setiap aktiviti disahkan memperoleh XP Impak. Mata hanya diberikan apabila kedai, penaja atau SDP telah membayarnya, atau kedai telah mengikrarkan diskaun untuk menyokongnya.", // native review
   "Every week, with no fee for accepting points.": "Setiap minggu, tanpa fi penerimaan mata.",
   "Everything in Community Friend": "Semua manfaat Rakan Komuniti",
   "Everything in Green Champion": "Semua manfaat Juara Hijau",
@@ -675,8 +677,8 @@ export const malay: Record<string, string> = {
   "Four sponsor tiers, and challenges with a fixed budget. Whatever is not used is refunded.": "Empat peringkat penaja dan cabaran dengan bajet tetap. Baki tidak digunakan dipulangkan.",
   "Four steps, and the money is always there first.": "Empat langkah, dan wang sentiasa tersedia terlebih dahulu.",
   "Free": "Percuma",
-  "Free to list and to accept points. You are paid 100% of every point you accept, every week.": "Penyenaraian dan penerimaan mata percuma. Anda dibayar 100% nilai setiap mata yang diterima, setiap minggu.",
-  "Free to list. Paid 100% of every point you accept.": "Penyenaraian percuma. Dibayar 100% nilai setiap mata yang diterima.",
+  "Free to list and to accept points. You are paid 100% of every cash-backed point you accept, every week.": "Penyenaraian dan penerimaan mata percuma. Anda dibayar 100% nilai setiap mata bersandarkan tunai yang diterima, setiap minggu.", // native review
+  "Free to list. Paid 100% of every cash-backed point you accept.": "Penyenaraian percuma. Dibayar 100% nilai setiap mata bersandarkan tunai yang diterima.", // native review
   "Fri": "Jum",
   "Frog or toad": "Katak atau kodok",
   "From 100 points, in whole ringgit.": "Daripada 100 mata, dalam ringgit penuh.",
@@ -989,7 +991,6 @@ export const malay: Record<string, string> = {
   "No points were used. Please try again.": "Tiada mata digunakan. Sila cuba lagi.",
   "No points were used. Record the sale again without points if they still want to buy.": "Tiada mata digunakan. Rekod semula jualan tanpa mata jika mereka masih mahu membeli.",
   "No points yet": "Belum ada mata",
-  "No pool, no points.": "Tiada dana, tiada mata.",
   "No posts are waiting.": "Tiada siaran menunggu.",
   "No reports with this status.": "Tiada laporan dengan status ini.",
   "No sales yet": "Belum ada jualan",
@@ -1063,7 +1064,7 @@ export const malay: Record<string, string> = {
   "On my way": "Dalam perjalanan",
   "One account and one balance for every township service.": "Satu akaun dan satu baki untuk setiap perkhidmatan perbandaran.",
   "One account per person. Do not share your account or let anyone else use it.": "Satu akaun setiap individu. Jangan kongsi akaun atau benarkan orang lain menggunakannya.",
-  "One app for township life: recycle, move, report, share and shop locally, with rewards that are always paid for first.": "Satu aplikasi untuk kehidupan perbandaran: kitar semula, bergerak, melapor, berkongsi dan membeli-belah tempatan dengan ganjaran yang sentiasa dibiayai terlebih dahulu.",
+  "One app for township life: recycle, move, report, share and shop locally, with rewards that are always backed first.": "Satu aplikasi untuk kehidupan perbandaran: kitar semula, bergerak, melapor, berkongsi dan membeli-belah tempatan dengan ganjaran yang sentiasa mempunyai sandaran terlebih dahulu.", // native review
   "One app where people, businesses and nature": "Satu aplikasi tempat manusia, perniagaan dan alam semula jadi",
   "One booth day at a township event": "Satu hari reruai di acara perbandaran",
   "One Green Champion per category, and one Title Partner.": "Satu Juara Hijau setiap kategori dan satu Rakan Utama.",
@@ -1186,7 +1187,8 @@ export const malay: Record<string, string> = {
   "Points accepted": "Mata diterima",
   "Points and activity": "Mata dan aktiviti",
   "Points and the offer together must leave part of the bill to pay.": "Gabungan mata dan tawaran mesti meninggalkan sebahagian bil untuk dibayar.",
-  "Points are given only when a shop, a sponsor or Sime Darby Property has already paid for them (“no pool, no points”). When a reward pool runs out, those rewards stop.": "Mata hanya diberikan apabila kedai, penaja atau Sime Darby Property telah membayarnya (“tiada dana, tiada mata”). Apabila dana ganjaran habis, ganjaran berhenti.",
+  "Cash-backed points, from shopping and funded campaigns, are given only when a shop, a sponsor or Sime Darby Property has already paid for them (“no pool, no points”). When a reward pool runs out, those rewards stop.": "Mata bersandarkan tunai, daripada pembelian dan kempen berdana, hanya diberikan apabila kedai, penaja atau Sime Darby Property telah membayarnya (“tiada dana, tiada mata”). Apabila dana ganjaran habis, ganjaran berhenti.", // native review
+  "Offer-backed points, from some verified actions, are backed by the discounts shops pledge for the month, not by money (“no pledge, no points”). They can be used only on a Shop Offer, on the terms the shop has set. When the month’s pledges are used up, no more are given that month.": "Mata bersandarkan tawaran, daripada sesetengah tindakan yang disahkan, disokong diskaun yang diikrarkan kedai untuk bulan itu, bukan wang (“tiada ikrar, tiada mata”). Mata ini hanya boleh digunakan untuk Tawaran Kedai, mengikut syarat yang ditetapkan kedai. Apabila ikrar bulan itu habis, tiada lagi mata diberikan pada bulan tersebut.", // native review
   "Points are paused": "Mata dijeda",
   "Points are paused while the reward float is being checked. Please try again later.": "Mata dijeda semasa dana sandaran ganjaran disemak. Sila cuba lagi kemudian.",
   "Points are paused.": "Mata dijeda.",
@@ -1640,7 +1642,7 @@ export const malay: Record<string, string> = {
   "The first and last 200 m (near home) are never stored; routes are deleted after 30 days.": "200 m pertama dan terakhir (berhampiran rumah) tidak disimpan; laluan dipadamkan selepas 30 hari.",
   "The float holds": "Dana sandaran menyimpan",
   "The float owes": "Dana sandaran berhutang",
-  "The float pays the shop in full, every week. Nobody pays twice and no shop is out of pocket.": "Dana sandaran membayar kedai sepenuhnya setiap minggu. Tiada sesiapa membayar dua kali dan kedai tidak menanggung kerugian.",
+  "Every week, the float pays shops in full for the cash-backed points they accepted. A Shop Offer is the shop’s own discount, within the budget it set.": "Setiap minggu, dana sandaran membayar kedai sepenuhnya bagi mata bersandarkan tunai yang diterima. Tawaran Kedai ialah diskaun kedai sendiri, dalam bajet yang ditetapkannya.", // native review
   "The form could not be read.": "Borang tidak dapat dibaca.",
   "The guard can see your answer.": "Pengawal boleh melihat jawapan anda.",
   "The guard's screen: today's gate log, SOS calls, patrol and flood tasks": "Skrin pengawal: log pintu masuk hari ini, SOS, rondaan dan tugas banjir",
@@ -1817,7 +1819,7 @@ export const malay: Record<string, string> = {
   "Urgent": "Segera",
   "Urgent safety report": "Laporan keselamatan segera",
   "New Lapor report": "Laporan Lapor baharu",
-  "Use points for up to 30% of a bill at any township shop. You confirm on your own phone.": "Gunakan mata sehingga 30% daripada bil di mana-mana kedai perbandaran. Anda mengesahkan pada telefon sendiri.",
+  "Use cash-backed points for up to 30% of a bill at any township shop, and offer-backed points on a Shop Offer. You confirm on your own phone.": "Gunakan mata bersandarkan tunai sehingga 30% daripada bil di mana-mana kedai perbandaran, dan mata bersandarkan tawaran untuk Tawaran Kedai. Anda sahkan pada telefon sendiri.", // native review
   "Used": "Digunakan",
   "Used as a signal": "Digunakan sebagai isyarat",
   "Used cooking oil": "Minyak masak terpakai",
@@ -1943,7 +1945,7 @@ export const malay: Record<string, string> = {
   "You asked to borrow this": "Anda meminta meminjam ini",
   "You can delete your account at any time from your Account page. Your personal details are then removed, and any points you still hold are given up and go back to whoever funded them. We may suspend or close an account that breaks these Terms, and will tell you why unless the law prevents us.": "Anda boleh memadamkan akaun pada bila-bila masa melalui halaman Akaun. Butiran peribadi dibuang dan baki mata dilepaskan serta dipulangkan kepada pembiaya. Kami boleh menggantung atau menutup akaun yang melanggar Terma ini dan memaklumkan sebabnya kecuali dilarang undang-undang.",
   "You can look around now. Earning and spending start once the": "Anda boleh melihat-lihat sekarang. Perolehan dan perbelanjaan bermula selepas",
-  "You can use points from 100 points, in whole ringgit, for up to 30% of one bill. You confirm every use on your own phone. No points are earned on the part of a bill paid with points.": "Anda boleh menggunakan mata bermula 100 mata, dalam ringgit penuh, sehingga 30% satu bil. Sahkan setiap penggunaan pada telefon sendiri. Tiada mata diperoleh bagi bahagian bil dibayar dengan mata.",
+  "You can use cash-backed points from 100 points, in whole ringgit, for up to 30% of one bill. You confirm every use of points on your own phone. No points are earned on the part of a bill paid with points.": "Anda boleh menggunakan mata bersandarkan tunai bermula 100 mata, dalam ringgit penuh, sehingga 30% satu bil. Sahkan setiap penggunaan mata pada telefon sendiri. Tiada mata diperoleh bagi bahagian bil dibayar dengan mata.", // native review
   "You cannot be your own carer.": "Anda tidak boleh menjadi penjaga sendiri.",
   "You cannot create an account with this role.": "Anda tidak boleh mencipta akaun dengan peranan ini.",
   "You cannot flag your own post.": "Anda tidak boleh menandakan siaran sendiri.",
@@ -2115,7 +2117,7 @@ export const malay: Record<string, string> = {
   "Everyday impact, made local": "Impak harian, untuk komuniti setempat",
   "Good things happen when a township": "Perkara baik berlaku apabila sebuah perbandaran",
   "moves together": "bergerak bersama",
-  "SimeTown brings neighbours, local businesses and everyday services together—and rewards good actions with points that are paid for before they are given.": "SimeTown menghimpunkan jiran, perniagaan tempatan dan perkhidmatan harian—dan memberi ganjaran kepada amalan baik dengan mata yang dibayar dahulu sebelum diberikan.",
+  "SimeTown brings neighbours, local businesses and everyday services together—and rewards good actions with points that are backed before they are given.": "SimeTown menghimpunkan jiran, perniagaan tempatan dan perkhidmatan harian—dan memberi ganjaran kepada amalan baik dengan mata yang mempunyai sandaran sebelum diberikan.", // native review
   "Four simple steps. Every point funded first.": "Empat langkah mudah. Setiap mata dibiayai dahulu.",
   "The SimeTown promise": "Janji SimeTown",
   "One township, shared progress": "Satu perbandaran, kemajuan bersama",
