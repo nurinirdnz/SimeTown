@@ -1,16 +1,16 @@
 # My contributions: Nurin Irdina ([@nurinirdnz](https://github.com/nurinirdnz))
 
 What I built on **SimeTown**, the township super-app our team made for the Sime Darby Property
-University Hackathon 2026, taken from the project's git history (7 October – 21 December 2026).
+University Hackathon 2026, taken from the project's git history (7 October – 30 December 2026).
 Every commit below can be checked with `git show <hash>`.
 
 ## In numbers
 
 | | Me | Whole team | Share |
 | --- | --- | --- | --- |
-| Commits (excluding merges) | **42** | 76 | 55% |
-| Lines added, excluding generated files¹ | **120,079** | 153,772 | 78% |
-| Lines removed, excluding generated files¹ | **28,944** | 37,951 | 76% |
+| Commits (excluding merges) | **47** | 81 | 58% |
+| Lines added, excluding generated files¹ | **123,138** | 156,831 | 79% |
+| Lines removed, excluding generated files¹ | **29,614** | 38,621 | 77% |
 | Database migrations added or changed | **40** | 52 | 77% |
 | Merges integrating teammates' branches and pull requests | **11** | | |
 
@@ -105,6 +105,10 @@ code are a rough measure; the sections below show what the work actually was.
   - Fixed the translator so it no longer produced half-Malay sentences.
   - Hardened it against slow input.
   - Checked against 13,399 samples.
+- **Phone and Accessible view pass** (`6c7e667`, `9d6b4b2`):
+  - Every role's pages checked at phone width, with Accessible view on and off.
+  - Fixed pages that were too wide, cut-off amounts and text, small buttons and squeezed fields.
+- **Readable audit trail** (`9d6b4b2`): changes are described in plain words instead of raw data, and can be sorted by date.
 - **"See how it works" walkthroughs** (`c49c1e6`, `3144e62`, `778dfb7`): for Parcels, Banjir, Lapor, Kitar and Gerak, across residents, guards, couriers and staff.
 
 ### Security, DevOps and maintenance
@@ -113,13 +117,26 @@ code are a rough measure; the sections below show what the work actually was.
 - **Dependency hygiene** (`c53b12e`, `432dee6`): required patched Node.js versions (22.23.4+ / 24.22.1+), and applied only safe `npm audit` fixes.
 - **Docker fixes for hosted copies** (`145846a`, `7c9a617`).
 - **Courier secrets locked down** (`9c133b2`): a courier company's settings can only name environment variables starting with `COURIER_`, checked on save and on every read, so the app's own secrets can never be sent to an outside server.
+- **Attack, load and live AI testing** (`1e96204`): tested a local copy the way an attacker would, then fixed what I found, with regression tests:
+  - Visitor passes and open visits end when a resident leaves a home.
+  - Web addresses set by admins can no longer reach private networks or follow redirects.
+  - Courier company sign-in is tied to the browser that started it.
+  - The AI limit survives account deletion, and there is a total daily limit.
+- **Disabling accounts** (`9d6b4b2`): admins can disable and enable staff, guard, guardhouse, shop and sponsor accounts.
+- **Shop accounts that add up** (`899453c`):
+  - Recalculated the money, points and XP figures from the raw records and compared them with what each role sees.
+  - Fixed shop statements that counted sales made after the payment, and showed how each payment is worked out.
+  - Added tests for same-day sales, refunds and success fees.
 - **Password-changed alert** (`aa02e14`): an email to the account's owner after any password change, with a link to reset it.
-- **Hosted demo** (`c3b6fab`, `d5b965c`): the live copy on Render, Supabase and Brevo, with a daily check to help keep the free database active.
+- **Hosted demo** (`c3b6fab`, `d5b965c`, `9d6b4b2`, `674f09f`):
+  - The live copy on Render, Supabase and Brevo, with a daily check to help keep the free database active.
+  - A *Try the demo* box that fills in the sign-in for a role, and sample history for every role, created through the app's own rules.
+  - Changes that would break the shared demo accounts are blocked and greyed out.
 - **Migration and seed fixes** (`e220020`, `4c811ce`, `099c7cb`, `76c81c1`).
 
 ### Documentation
 Wrote or substantially updated:
-- the README;
+- the README, with 18 screenshots covering all nine roles;
 - ARCHITECTURE, BUSINESS_RULES, SECURITY and DEPLOYMENT;
 - NOTIFICATIONS, EMAIL_DESIGN, LANGUAGES, RISK_REGISTER and CONSOLE_UI_HANDOVER;
 - DEMO_TESTING, and the archive restore guides.
@@ -170,6 +187,11 @@ Wrote or substantially updated:
 | 20 Dec | `9c133b2` | Restrict courier secrets to `COURIER_` environment variables | 11 | +88 / −19 |
 | 20 Dec | `6310f8b` | Update dependencies | 4 | +888 / −98 |
 | 21 Dec | `f9bd30c` | Wallet: savings total no longer overlaps its breakdown on phones | 1 | +1 / −1 |
+| 29 Dec | `6c7e667` | Correct points wording, phone layout fixes, README screenshots and refreshed docs | 45 | +232 / −101 |
+| 29 Dec | `1e96204` | Close security holes found by attack, load and live AI tests | 36 | +529 / −52 |
+| 30 Dec | `9d6b4b2` | Disable accounts, protect the shared demo, demo history for every role, phone and audit trail fixes | 84 | +2,129 / −483 |
+| 30 Dec | `899453c` | Shop statements add up; demo messages match the records | 10 | +163 / −28 |
+| 30 Dec | `674f09f` | Used Shop Offers and a refund in the demo data | 3 | +82 / −6 |
 
 The file and line columns are from `git log --shortstat` and include generated files, so they are larger than the totals at the top.
 
