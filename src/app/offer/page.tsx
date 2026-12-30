@@ -1,6 +1,6 @@
 import { Text } from '@/components/ui/localized-text';
 import { LocalizedLink as Link } from '@/components/ui/localized-elements';
-import { ArrowRight, Building2, DoorOpen, Gauge, Megaphone, Store, Wallet, type LucideIcon } from 'lucide-react';
+import { ArrowRight, Building2, DoorOpen, Gauge, Megaphone, Package, Store, Truck, Wallet, type LucideIcon } from 'lucide-react';
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import type { CSSProperties } from 'react';
@@ -32,10 +32,12 @@ const LAYER_NOTES: Record<string, string> = {
 };
 
 const WHO: { icon: LucideIcon; title: string; gets: string[] }[] = [
-  { icon: Wallet, title: 'Residents', gets: ['One account and one points balance', 'Savings at township shops', 'Flood warnings and visitor passes', 'Simple Mode and read-aloud if you need them'] },
+  { icon: Wallet, title: 'Residents', gets: ['One account and one points balance', 'Savings at township shops', 'Flood warnings, visitor passes and parcels', 'Simple Mode and read-aloud if you need them'] },
   { icon: Store, title: 'Township shops', gets: ['Free to list', 'Paid 100% of every cash-backed point accepted, every week', 'Shop Offers with a budget you set', 'Weekly statements'] },
   { icon: Megaphone, title: 'Sponsors', gets: ['Challenges with a fixed budget', 'Unused reward money refunded, fees are not', 'Grouped results, never personal data', 'Partner tiers on a public page'] },
   { icon: DoorOpen, title: 'Guards', gets: ['Scan visitor passes at the gate', 'Answer walk-ins with the resident', 'SOS calls and patrol rounds', 'Flood task list'] },
+  { icon: Package, title: 'Guardhouse staff', gets: ['Every parcel in one register', 'Hand over against a one-time code', 'Told which homes to call'] },
+  { icon: Truck, title: 'Couriers', gets: ['Scan the label to check a shipment', 'The right locker door opens', 'Never shown who lives at an address'] },
   { icon: Gauge, title: 'Sime Darby Property', gets: ['Township results in totals only', 'The float matched to the sen', 'A monthly impact report', 'Flood agent and report queue'] },
 ];
 
@@ -144,7 +146,7 @@ export default async function OfferPage() {
             <p className="text-xs font-bold uppercase tracking-[0.18em] text-brand-700"><Text>Who it is for</Text></p>
             <h2 className="mt-3 max-w-2xl text-3xl font-bold leading-tight tracking-tight sm:text-4xl"><Text>One sign-in, the right screen for each person</Text></h2>
           </Reveal>
-          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {WHO.map((who, i) => (
               <Reveal key={who.title} index={i}>
                 <article className="glass-surface offer-card h-full rounded-2xl border p-6 shadow-sm">

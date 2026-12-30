@@ -557,6 +557,16 @@ describe('sponsor tiers', () => {
     expect(await split(sponsored.data.id)).toEqual({ pool_bps: 6000, fee_bps: 2500, costs_bps: 1500 });
     expect(await split(community.data.id)).toEqual({ pool_bps: 10_000, fee_bps: 0, costs_bps: 0 });
   });
+
+  it('refuses a new challenge on an archived activity', async () => {
+    clock.now = T0;
+    const body = { sponsorId: null, title: 'Cannot be done', description: 'The feature is archived', rewardPoints: 100, budgetSen: 10_000, startsAt: at(-1).toISOString(), endsAt: at(10).toISOString() };
+    for (const activity of ['JIMAT_READING', 'JIMAT_SAVER', 'TAMAN_WATERING', 'TAMAN_SIGHTING']) {
+      const res = await call('POST', '/campaigns', { as: w.admin, body: { ...body, activity } });
+      expect(res.status, activity).toBe(400);
+    }
+    expect((await call('POST', '/campaigns', { as: w.admin, body: { ...body, activity: 'KITAR_DROPOFF' } })).status).toBe(200);
+  });
 });
 
 describe('public Challenges page', () => {
@@ -575,6 +585,8 @@ describe('public Challenges page', () => {
     expect(card).toMatchObject({ reward_points: 250, funder: 'Sime Darby Property', activity: 'KITAR_DROPOFF' });
     expect(Object.keys(card)).not.toContain('budget_sen');
     expect(res.data.everyday.some((a: { activity: string; xp: number }) => a.activity === 'KITAR_DROPOFF' && a.xp > 0)).toBe(true);
+    // Actions of archived features (Taman, Jimat) cannot be done any more, so they are not offered.
+    expect(res.data.everyday.filter((a: { activity: string }) => /^(TAMAN|JIMAT)_/.test(a.activity))).toEqual([]);
   });
 });
 

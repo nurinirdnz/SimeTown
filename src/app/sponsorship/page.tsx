@@ -1,6 +1,6 @@
 import { Text } from '@/components/ui/localized-text';
 import { LocalizedDiv, LocalizedLink as Link } from '@/components/ui/localized-elements';
-import { ArrowRight, Award, BadgeCheck, Building2, ChartColumn, Check, HandCoins, Landmark, Recycle, RadioTower, Sprout, Store, Trophy, type LucideIcon } from 'lucide-react';
+import { ArrowRight, Award, BadgeCheck, Building2, ChartColumn, Check, HandCoins, Landmark, Recycle, RadioTower, Truck, Store, Trophy, type LucideIcon } from 'lucide-react';
 import type { Metadata } from 'next';
 import type { CSSProperties } from 'react';
 import { OfferTabs } from '@/components/features/offer-tabs';
@@ -20,7 +20,7 @@ export const metadata: Metadata = {
 const STEPS: { icon: LucideIcon; title: string; text: string }[] = [
   { icon: Award, title: 'Choose a tier', text: 'A yearly tier gives your brand a place on this page and a set number of challenges. Without one, you can still run a one-off challenge.' },
   { icon: HandCoins, title: 'Fund a challenge', text: 'Your budget goes into a locked pool before any resident earns a single point from it.' },
-  { icon: BadgeCheck, title: 'Residents take part', text: 'Every action is verified by a bin’s scale, a QR code or staff before a point is given.' },
+  { icon: BadgeCheck, title: 'Residents take part', text: 'Every action is verified by a bin’s scale, GPS, a QR code or staff before a point is given.' },
   { icon: ChartColumn, title: 'See the results', text: 'You get grouped results, never a list of people. Unused reward money is refunded; tier and campaign fees are not.' },
 ];
 
@@ -37,7 +37,7 @@ const PARTNERS: { icon: LucideIcon; who: string; gives: string; gets: string }[]
   { icon: Landmark, who: 'Local authority', gives: 'Acts on Lapor reports and official flood channels', gets: 'Live reports and flood data, fewer complaints' },
   { icon: RadioTower, who: 'Telco and sensor suppliers', gives: 'Connectivity and flood sensors, cost shared', gets: 'A real township showcase for their network' },
   { icon: Recycle, who: 'Licensed recycler', gives: 'Collects from the kiosk bins', gets: 'Clean, sorted material with signed weights' },
-  { icon: Sprout, who: 'Conservation partner', gives: 'Confirms wildlife sightings and plans native planting', gets: 'Resident data for local biodiversity work' },
+  { icon: Truck, who: 'Courier companies', gives: 'Deliver parcels to residents’ own locker doors', gets: 'Many homes in one stop, and fewer failed deliveries' },
   { icon: Store, who: 'Township shops', gives: 'Accept points as redemption partners', gets: 'Customers who live a few streets away' },
 ];
 

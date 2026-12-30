@@ -29,6 +29,9 @@ back is in this folder:
 - **The XP activity types** `JIMAT_READING` and `JIMAT_SAVER` stay in
   `shared/domain.ts`, because past XP entries and campaigns in the database use
   them. Nothing can earn them any more.
+  New challenges cannot use them: when restoring, add both back to
+  `CAMPAIGN_ACTIVITIES` in `shared/domain.ts` and take them out of
+  `ARCHIVED_ACTIVITIES` in `server/modules/campaigns/service.ts`.
 - **The AI provider's PDF support** in `ai/classifier.ts` stays (it is generic);
   only the bill-reading prompt (`readBillWithModel`) was removed.
 - **"Solar Cerah"** is a demo sponsor's name, not part of these features.

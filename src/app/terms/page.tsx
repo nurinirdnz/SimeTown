@@ -109,7 +109,7 @@ const sections: LegalSection[] = [
     title: 'Community features and your content',
     body: (
       <>
-        <p><Text>Jiran, Kongsi and Lapor let you post events, ask for or offer help, give away or lend items, and report problems. When you post or report:</Text></p>
+        <p><Text>Komuniti and Lapor let you post events, ask for or offer help, give away or lend items, and report problems. When you post or report:</Text></p>
         <Bullets
           items={[
             'Be truthful and respectful. Do not post anything unlawful, harmful, misleading, discriminatory or that invades someone’s privacy.',

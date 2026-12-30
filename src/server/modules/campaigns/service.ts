@@ -159,6 +159,9 @@ const CAMPAIGN_LIST = `
     LEFT JOIN sponsors s ON s.id = c.sponsor_id
     LEFT JOIN ledger_accounts a ON a.campaign_id = c.id AND a.kind = 'FUNDER_POOL'`;
 
+/** Actions of archived features (Taman and Jimat): nobody can do them now, so residents and visitors are not shown them. See docs/archive. */
+const ARCHIVED_ACTIVITIES = `'TAMAN_WATERING', 'TAMAN_SIGHTING', 'JIMAT_READING', 'JIMAT_SAVER'`;
+
 /**
  * The public Challenges page: every live, funded challenge and every action
  * that earns Impact XP. Titles, rewards and funders only: no budgets, pools or
@@ -173,13 +176,13 @@ export async function publicChallenges(db: Db, now: Date) {
        JOIN townships t ON t.id = c.township_id
        LEFT JOIN sponsors s ON s.id = c.sponsor_id
       WHERE c.status = 'FUNDED' AND c.starts_at <= $1 AND c.ends_at > $1
-        AND c.activity NOT IN ('TAMAN_WATERING', 'TAMAN_SIGHTING')
+        AND c.activity NOT IN (${ARCHIVED_ACTIVITIES})
       ORDER BY c.ends_at`,
     [now],
   );
   const everyday = await db.query(
     `SELECT activity, label, xp, quantity_unit, daily_cap_person, offer_points, offer_per_quantity
-       FROM activity_rules WHERE xp > 0 AND activity NOT IN ('TAMAN_WATERING', 'TAMAN_SIGHTING') ORDER BY xp DESC, label`,
+       FROM activity_rules WHERE xp > 0 AND activity NOT IN (${ARCHIVED_ACTIVITIES}) ORDER BY xp DESC, label`,
   );
   return { challenges, everyday };
 }
@@ -202,7 +205,7 @@ export async function listCampaigns(db: Db, actor: Actor, now: Date) {
               END AS my_progress,
               (SELECT count(*)::int FROM campaign_awards w WHERE w.campaign_id = x.id AND w.user_id = $3) AS my_rewards
          FROM (${CAMPAIGN_LIST} WHERE c.township_id = $2 AND c.status = 'FUNDED' AND c.starts_at <= $1 AND c.ends_at > $1
-           AND c.activity NOT IN ('TAMAN_WATERING', 'TAMAN_SIGHTING')) x
+           AND c.activity NOT IN (${ARCHIVED_ACTIVITIES})) x
         ORDER BY x.ends_at`,
       [now, actor.townshipId, actor.id, tz],
     );

@@ -24,7 +24,7 @@ const COUNTER: { icon: LucideIcon; title: string; text: string }[] = [
 ];
 
 const TWO_WAYS: { icon: LucideIcon; title: string; text: string; tone: string }[] = [
-  { icon: Recycle, title: 'Good actions earn Impact XP', text: 'Recycling, cycling, gardening and helping a neighbour earn XP, levels and badges. Some also earn offer-backed points.', tone: 'from-success-600 to-[#0f5e3d]' },
+  { icon: Recycle, title: 'Good actions earn Impact XP', text: 'Recycling, cycling, sharing and helping a neighbour earn XP, levels and badges. Some also earn offer-backed points.', tone: 'from-success-600 to-[#0f5e3d]' },
   { icon: Gift, title: 'Shops turn them into savings', text: 'Offer-backed points unlock a Shop Offer, such as RM2 off groceries, on the terms the shop chose.', tone: 'from-brand-500 to-brand-800' },
   { icon: ShieldCheck, title: 'Every point is backed first', text: 'Shopping points are funded by the shop, challenge points by a sponsor, community points by SDP. Discounts that shops pledge back the offer points.', tone: 'from-gold-500 to-[#86590a]' },
 ];

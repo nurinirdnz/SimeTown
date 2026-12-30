@@ -461,11 +461,14 @@ export const extraMalay: Record<string, string> = {
   'How points work': 'Cara mata berfungsi', 'Who it is for': 'Untuk siapa', 'Guards': 'Pengawal',
   'One sign-in, the right screen for each person': 'Satu log masuk, skrin yang sesuai untuk setiap orang',
   'One account and one points balance': 'Satu akaun dan satu baki mata', 'Savings at township shops': 'Penjimatan di kedai perbandaran',
-  'Flood warnings and visitor passes': 'Amaran banjir dan pas pelawat', 'Simple Mode and read-aloud if you need them': 'Mod Mudah dan bacaan suara jika anda memerlukannya',
+  'Flood warnings, visitor passes and parcels': 'Amaran banjir, pas pelawat dan bungkusan', 'Simple Mode and read-aloud if you need them': 'Mod Mudah dan bacaan suara jika anda memerlukannya',
   'Free to list': 'Percuma untuk disenaraikan', 'Paid 100% of every cash-backed point accepted, every week': 'Dibayar 100% bagi setiap mata bersandarkan tunai yang diterima, setiap minggu',
   'Shop Offers with a budget you set': 'Tawaran Kedai dengan bajet yang anda tetapkan', 'Weekly statements': 'Penyata mingguan',
   'Challenges with a fixed budget': 'Cabaran dengan bajet tetap', 'Unused money refunded': 'Wang yang tidak digunakan dipulangkan',
   'Grouped results, never personal data': 'Keputusan berkumpulan, tidak sekali-kali data peribadi', 'Partner tiers on a public page': 'Peringkat rakan kongsi di halaman awam',
+  'Hand over against a one-time code': 'Serahkan bungkusan dengan kod sekali guna', 'Told which homes to call': 'Dimaklumkan rumah mana perlu dihubungi',
+  'Scan the label to check a shipment': 'Imbas label untuk menyemak penghantaran', 'The right locker door opens': 'Pintu lokar yang betul dibuka',
+  'Never shown who lives at an address': 'Tidak ditunjukkan siapa yang tinggal di sesuatu alamat',
   'Scan visitor passes at the gate': 'Imbas pas pelawat di pintu pagar', 'Answer walk-ins with the resident': 'Uruskan pelawat tanpa pas bersama penduduk',
   'SOS calls and patrol rounds': 'Panggilan SOS dan rondaan', 'Flood task list': 'Senarai tugas banjir',
   'Township results in totals only': 'Hasil perbandaran dalam jumlah keseluruhan sahaja', 'The float matched to the sen': 'Dana ganjaran sepadan hingga ke sen',
@@ -654,7 +657,7 @@ export const extraMalay: Record<string, string> = {
   'The shop is paid in full': 'Kedai dibayar sepenuhnya',
   'Every week the reward float pays the shop for the points it accepted.': 'Setiap minggu dana ganjaran membayar kedai bagi mata yang diterimanya.',
   'Good actions earn Impact XP': 'Tindakan baik memberi XP Impak',
-  'Recycling, cycling, gardening and helping a neighbour earn XP, levels and badges. Some also earn offer-backed points.': 'Kitar semula, berbasikal, berkebun dan membantu jiran memberi XP, tahap dan lencana. Sesetengahnya turut memberi mata bersandarkan tawaran.',
+  'Recycling, cycling, sharing and helping a neighbour earn XP, levels and badges. Some also earn offer-backed points.': 'Kitar semula, berbasikal, berkongsi dan membantu jiran memberi XP, tahap dan lencana. Sesetengahnya turut memberi mata bersandarkan tawaran.',
   'Shops turn them into savings': 'Kedai menukarnya kepada penjimatan',
   'Offer-backed points unlock a Shop Offer, such as RM2 off groceries, on the terms the shop chose.': 'Mata bersandarkan tawaran membuka Tawaran Kedai, seperti potongan RM2 untuk barangan runcit, mengikut syarat yang dipilih kedai.',
   'Every point is backed first': 'Setiap mata mempunyai sandaran terlebih dahulu',
@@ -743,9 +746,8 @@ export const extraMalay: Record<string, string> = {
   'A real township showcase for their network': 'Pameran sebenar rangkaian mereka di perbandaran',
   'Licensed recycler': 'Pengitar semula berlesen',
   'Clean, sorted material with signed weights': 'Bahan bersih dan diasingkan dengan berat yang ditandatangani',
-  'Conservation partner': 'Rakan pemuliharaan',
-  'Confirms wildlife sightings and plans native planting': 'Mengesahkan pemerhatian hidupan liar dan merancang penanaman pokok asli',
-  'Resident data for local biodiversity work': 'Data penduduk untuk kerja biodiversiti tempatan',
+  'Deliver parcels to residents’ own locker doors': 'Menghantar bungkusan ke pintu lokar penduduk sendiri',
+  'Many homes in one stop, and fewer failed deliveries': 'Banyak rumah dalam satu hentian, dan kurang penghantaran yang gagal',
   'Accept points as redemption partners': 'Menerima mata sebagai rakan penebusan',
   'Customers who live a few streets away': 'Pelanggan yang tinggal beberapa jalan sahaja',
   'All shops': 'Semua kedai',
@@ -968,7 +970,7 @@ export const extraMalay: Record<string, string> = {
   'Put out paper and cans tonight, or drop them in a kiosk bin for XP.': 'Keluarkan kertas dan tin malam ini, atau masukkan ke dalam tong kiosk untuk XP.', // native review
   'Bins go out before 8am. Missed it? The recycling kiosks are open daily, 8:00 AM to 10:00 PM.': 'Letakkan tong di luar sebelum 8 pagi. Terlepas? Kiosk kitar semula dibuka setiap hari, 8:00 pagi hingga 10:00 malam.', // native review
   'Earn them from verified green actions: recycling at a kiosk bin, and tracked walks and rides.': 'Peroleh melalui aktiviti hijau yang disahkan: kitar semula di tong kiosk, dan berjalan serta berbasikal yang dijejak.', // native review
-  'Recycle at a kiosk bin, finish a park loop, water a garden or help a neighbour.': 'Kitar semula di tong kiosk, habiskan laluan taman, siram kebun atau bantu jiran.', // native review
+  'Recycle at a kiosk bin, finish a park loop, share an item or help a neighbour.': 'Kitar semula di tong kiosk, habiskan laluan taman, kongsi barang atau bantu jiran.', // native review
   'A bin’s scale, a QR checkpoint, GPS or a staff member confirms it. There is no form to fill in.': 'Penimbang tong, pusat semak QR, GPS atau kakitangan mengesahkannya. Tiada borang perlu diisi.', // native review
   'Tap “Recycle as guest” on the screen of any kiosk bin. You get a claim code: join SimeTown within 14 days to claim the Impact XP. Guests are not tracked.': 'Ketik “Kitar semula sebagai tetamu” pada skrin mana-mana tong kiosk. Anda mendapat kod tuntutan: sertai SimeTown dalam masa 14 hari untuk menuntut XP Impak. Tetamu tidak dijejak.', // native review
   'Follow one resident through a real SimeTown transaction, from the recycling kiosk to the shop’s weekly payout.': 'Ikuti seorang penduduk melalui satu transaksi SimeTown sebenar, dari kiosk kitar semula hingga bayaran mingguan kepada kedai.', // native review
@@ -981,7 +983,7 @@ export const extraMalay: Record<string, string> = {
   'Kiosk bin': 'Tong kiosk', // native review
   'Weight sent by bin EV-01 · Elmina Valley kiosk': 'Berat dihantar oleh tong EV-01 · kiosk Elmina Valley', // native review
   'Each kiosk bin has a scale that weighs your items, sends the weight by itself and signs every record.': 'Setiap tong kiosk ada penimbang yang menimbang barang anda, menghantar berat dengan sendiri dan menandatangani setiap rekod.', // native review
-  'Every action is verified by a bin’s scale, a QR code or staff before a point is given.': 'Setiap tindakan disahkan oleh penimbang tong, kod QR atau kakitangan sebelum mata diberikan.', // native review
+  'Every action is verified by a bin’s scale, GPS, a QR code or staff before a point is given.': 'Setiap tindakan disahkan oleh penimbang tong, GPS, kod QR atau kakitangan sebelum mata diberikan.', // native review
   'Collects from the kiosk bins': 'Mengutip dari tong kiosk', // native review
   'Bin status updated.': 'Status tong dikemas kini.', // native review
   'Kiosk bin screen': 'Skrin tong kiosk', // native review

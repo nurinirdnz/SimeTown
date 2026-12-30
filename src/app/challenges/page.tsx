@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 };
 
 const CLAIM: { icon: LucideIcon; title: string; text: string }[] = [
-  { icon: Footprints, title: 'Do the activity', text: 'Recycle at a kiosk bin, finish a park loop, water a garden or help a neighbour.' },
+  { icon: Footprints, title: 'Do the activity', text: 'Recycle at a kiosk bin, finish a park loop, share an item or help a neighbour.' },
   { icon: BadgeCheck, title: 'It is verified', text: 'A bin’s scale, a QR checkpoint, GPS or a staff member confirms it. There is no form to fill in.' },
   { icon: Wallet, title: 'XP and points arrive', text: 'Impact XP is added at once. When a challenge goal is met, its points land with the funder named.' },
 ];
@@ -80,7 +80,7 @@ export default async function ChallengesPage() {
           <Reveal>
             <div className="hero-photo relative isolate mx-auto max-w-6xl overflow-hidden rounded-3xl px-8 py-14 text-white sm:px-14">
               <div className="absolute inset-y-0 right-0 -z-20 w-2/3 overflow-hidden">
-                <Image src="/images/challenges/garden.jpg" alt="" fill sizes="66vw" className="object-cover object-center opacity-80" />
+                <Image src="/images/challenges/move.jpg" alt="" fill sizes="66vw" className="object-cover object-center opacity-80" />
               </div>
               <div aria-hidden className="hero-photo-fade absolute inset-0 -z-10" />
               <h2 className="max-w-lg text-3xl font-bold leading-tight tracking-tight text-white sm:text-4xl"><Text>Your first challenge is a sign-up away</Text></h2>

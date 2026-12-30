@@ -3819,8 +3819,6 @@
                       "GERAK_CHECKIN",
                       "GERAK_LOOP",
                       "KITAR_DROPOFF",
-                      "JIMAT_READING",
-                      "JIMAT_SAVER",
                       "GERAK_TRIP",
                       "AKSES_UPDATE",
                       "GERAK_ON_LOOP"

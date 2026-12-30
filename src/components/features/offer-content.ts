@@ -38,7 +38,7 @@ export const FEATURES: OfferGroup[] = [
     items: [
       { icon: Recycle, name: 'SimeTown Recycle', gloss: 'Recycle', text: 'Each kiosk bin has a scale that weighs your items, sends the weight by itself and signs every record.' },
       { icon: Droplets, name: 'Banjir', gloss: 'Flood', text: 'Sensors and camera AI, two signals must agree, a person checks the rest, and a safe route.' },
-      { icon: Bot, name: 'SimeTown Assistant', gloss: 'Preview', text: 'Ask in English or Bahasa Malaysia. It acts only after you confirm, and never decides an alert.' },
+      { icon: Bot, name: 'SimeTown Assistant', gloss: 'Ask anything', text: 'Ask in English or Bahasa Malaysia. It acts only after you confirm, and never decides an alert.' },
     ],
   },
   {
@@ -49,7 +49,7 @@ export const FEATURES: OfferGroup[] = [
       { icon: Store, name: 'SimeTown Merchant', gloss: 'Shops', text: 'Give and accept points, and set your own Shop Offer with a monthly budget you control.' },
       { icon: Megaphone, name: 'SimeTown Partner Hub', gloss: 'Sponsors', text: 'Three sponsor tiers, and challenges with a fixed budget. Unused reward money is refunded; fees are not.' },
       { icon: Gauge, name: 'SimeTown Insights', gloss: 'SDP', text: 'What the township achieved, in totals only, with the float matched to the sen.' },
-      { icon: House, name: 'SimeTown Home', gloss: 'Preview', text: 'A home logbook, trusted home services with contractor passes, and early previews of launches.' },
+      { icon: House, name: 'SimeTown Home', gloss: 'Home services', text: 'Compare and book approved home service companies, with a gate pass for the contractor and a logbook of every job.' },
     ],
   },
 ];
