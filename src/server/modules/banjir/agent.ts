@@ -791,10 +791,12 @@ export async function publicFloodStatus(db: Db) {
   const townships = await db.query<{ id: string; name: string }>('SELECT id, name FROM townships ORDER BY name');
   const zones = await db.query<{ township_id: string } & Record<string, unknown>>(
     `SELECT z.township_id, z.id, z.name, z.status, z.level_pct, z.safe_route, z.assembly_point, z.updated_at,
-            m.kind AS message_kind, m.what, m.where_text, m.todo, m.next_update_at, m.sent_at, m.level AS message_level, m.signals, ${VERIFIED_COLUMNS}
+            m.kind AS message_kind, m.what, m.where_text, m.todo, m.next_update_at, m.sent_at, m.level AS message_level, m.signals, ${VERIFIED_COLUMNS},
+            (fa.id IS NOT NULL AND fa.confirmed_at IS NULL) AS unconfirmed
        FROM flood_zones z
        LEFT JOIN LATERAL (SELECT kind, what, where_text, todo, next_update_at, sent_at, level, signals FROM flood_messages
                            WHERE zone_id = z.id AND status = 'SENT' ORDER BY sent_at DESC LIMIT 1) m ON true
+       LEFT JOIN flood_alerts fa ON fa.zone_id = z.id AND fa.ended_at IS NULL
        ${VERIFIED_JOIN}
       ORDER BY z.name`,
   );

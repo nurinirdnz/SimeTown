@@ -11,7 +11,7 @@ export function ModuleStrip() {
       {items.map((item) => (
         <li key={item.name} className="inline-flex shrink-0 items-center gap-2.5 rounded-full border border-ink-200/80 bg-white px-4 py-2.5 shadow-xs">
           <span className="grid size-7 place-items-center rounded-full bg-brand-50 text-brand-700"><item.icon className="size-3.5" aria-hidden /></span>
-          <span className="text-sm font-semibold text-ink-800">{item.name}</span>
+          <span className="text-sm font-semibold text-ink-800"><Text>{item.name}</Text></span>
           <span className="text-xs text-ink-500"><Text>{item.gloss}</Text></span>
         </li>
       ))}

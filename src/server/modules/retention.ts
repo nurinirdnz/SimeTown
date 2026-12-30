@@ -8,7 +8,7 @@ import { deleteOldParcels } from './parcels/service';
  * the daily `cleanup` job; safe to run any number of times.
  *
  *   Tamu    visitor records, passes, patrol scans: 90 days (BR26)
- *   Gerak   detailed routes: 30 days; an activity left running is closed (BR24)
+ *   Gerak   detailed routes: 30 days; an activity left running is closed (BR24); the last position of a trip that has ended: cleared
  *   Jimat   bills read but never confirmed: 1 day (the file itself is never kept, BR25)
  *   Kitar   machine sessions nobody finished: closed after 15 minutes
  *   Assistant  conversations: 90 days after the last message
@@ -28,6 +28,11 @@ export async function retentionCleanup(db: Db, now: Date): Promise<Record<string
     `UPDATE gerak_activities SET status = 'ABANDONED', finished_at = $1, route = '[]', route_deleted_at = $1
       WHERE status = 'ACTIVE' AND coalesce(last_point_at, started_at) < $1::timestamptz - interval '6 hours' RETURNING id`,
     [now],
+  );
+  // The last position is only needed while a trip runs. Trips now clear it when they end; this also clears those saved before.
+  const positions = await db.query(
+    `UPDATE gerak_activities SET last_lat = NULL, last_lng = NULL
+      WHERE status <> 'ACTIVE' AND (last_lat IS NOT NULL OR last_lng IS NOT NULL) RETURNING id`,
   );
   const bills = await db.query(`DELETE FROM jimat_bills WHERE status <> 'CONFIRMED' AND created_at < $1::timestamptz - interval '1 day' RETURNING id`, [now]);
   const sessions = await db.query(
@@ -75,6 +80,7 @@ export async function retentionCleanup(db: Db, now: Date): Promise<Record<string
     visitorPassesDeleted: visitors.passes,
     routesDeleted: routes.length,
     activitiesClosed: abandoned.length,
+    tripPositionsCleared: positions.length,
     unconfirmedBillsDeleted: bills.length,
     machineSessionsClosed: sessions.length,
     assistantConversationsDeleted: conversations,

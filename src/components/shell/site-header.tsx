@@ -94,7 +94,7 @@ export function SiteHeader({ home = null, overlay = false }: { home?: string | n
                           <Link href={`/offer#${group.id}`} className="site-mega-item group">
                             <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-brand-50 text-brand-700 transition-colors duration-200 group-hover:bg-brand-600 group-hover:text-white"><item.icon className="size-4" aria-hidden /></span>
                             <span className="min-w-0">
-                              <span className="block truncate text-sm font-semibold text-ink-900">{item.name}</span>
+                              <span className="block truncate text-sm font-semibold text-ink-900"><Text>{item.name}</Text></span>
                               <span className="block truncate text-xs text-ink-500"><Text>{item.gloss}</Text></span>
                             </span>
                           </Link>
@@ -106,7 +106,7 @@ export function SiteHeader({ home = null, overlay = false }: { home?: string | n
                 <Link href="/offer" className="site-mega-feature group site-mega-col" style={{ '--i': 3 } as CSSProperties}>
                   <Coins className="size-6 text-gold-300" aria-hidden />
                   <span className="mt-4 block font-display text-lg font-bold leading-snug text-white"><Text>Everything SimeTown offers, in one place</Text></span>
-                  <span className="mt-2 block text-sm text-brand-100/90"><Text>Seventeen modules, one account, and points that are backed before they are given.</Text></span>
+                  <span className="mt-2 block text-sm text-brand-100/90"><Text>Every module, one account, and points that are backed before they are given.</Text></span>
                   <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-white"><Text>Explore the app</Text><ArrowRight className="size-4 transition-transform duration-200 ease-soft group-hover:translate-x-1" aria-hidden /></span>
                 </Link>
               </div>

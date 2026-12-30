@@ -15,7 +15,7 @@ import { useT } from '@/lib/i18n';
 interface StatusTownship {
   warningPct: number;
   dangerPct: number;
-  zones: { id: string; name: string; status: 'NORMAL' | 'WARNING' | 'DANGER'; level_pct: number }[];
+  zones: { id: string; name: string; status: 'NORMAL' | 'WARNING' | 'DANGER'; level_pct: number; unconfirmed: boolean }[];
 }
 interface Group {
   label: string;
@@ -24,8 +24,8 @@ interface Group {
 
 const ARRIVAL: { icon: LucideIcon; title: string; text: string }[] = [
   { icon: Mail, title: 'Your pass comes by email', text: 'SimeTown emails it when your host invites you. It is valid for the day or the times your host chose. No email? Your host can give you the pass code instead.' },
-  { icon: Car, title: 'Drive to the main gate', text: 'Open the link on your phone as you arrive. No app to download. Bring your identity card: the guard checks it and hands it straight back.' },
-  { icon: ScanLine, title: 'The guard scans it', text: 'Your host is told the moment you arrive, and you are on your way in seconds.' },
+  { icon: Car, title: 'Drive to the main gate', text: 'Open the link on your phone as you arrive. No app to download. Driving in? Your driving licence must still be valid: you cannot drive in on an expired one.' },
+  { icon: ScanLine, title: 'The guard scans it', text: 'Show your identity card, or your passport if you are from another country. The guard checks it and hands it straight back, and your host is told you have arrived.' },
 ];
 
 function Journey({ icon: Icon, title, text, visual, action, index }: { icon: LucideIcon; title: string; text: string; visual: ReactNode; action?: ReactNode; index: number }) {
@@ -80,7 +80,7 @@ function FloodVisual({ zones, dangerPct }: { zones: StatusTownship['zones']; dan
   const shown = zones.slice(0, 4);
   return (
     <div className="flex h-36 items-end gap-3">
-      {(shown.length ? shown : [{ id: 'a', name: '', status: 'NORMAL' as const, level_pct: 20 }]).map((z, i) => (
+      {(shown.length ? shown : [{ id: 'a', name: '', status: 'NORMAL' as const, level_pct: 20, unconfirmed: false }]).map((z, i) => (
         <div key={z.id} className="flex flex-col items-center gap-2">
           <span className="relative h-28 w-8 overflow-hidden rounded-lg bg-white/15">
             <span aria-hidden className="absolute inset-x-0 border-t border-dashed border-white/60" style={{ bottom: `${dangerPct}%` }} />
@@ -107,7 +107,11 @@ export function GuestView() {
   const title = partners.data?.find((g) => g.label === 'Peneraju')?.sponsors[0] ?? partners.data?.[0]?.sponsors[0];
   const sponsorName = title?.name.replace(/\s*\(demo sponsor\)\s*$/i, '');
 
+  // Raised on one signal and not yet confirmed: say so, as the status page does.
+  const allUnconfirmed = alerts.length > 0 && alerts.every((z) => z.status === 'WARNING' && z.unconfirmed);
+
   const floodLine = !status.data ? t('Checking the flood status…')
+    : allUnconfirmed ? (alerts.length === 1 ? t('Unconfirmed flood warning in {names}', { names: alerts[0]!.name }) : t('Unconfirmed flood warnings in {n} zones: {names}', { n: alerts.length, names: alerts.map((a) => a.name).join(', ') }))
     : alerts.length === 1 ? t('Flood alert in {names}', { names: alerts[0]!.name })
     : alerts.length ? t('Flood alerts in {n} zones: {names}', { n: alerts.length, names: alerts.map((a) => a.name).join(', ') })
     : t('All zones are normal right now');

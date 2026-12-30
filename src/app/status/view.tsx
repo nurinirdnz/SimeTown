@@ -30,6 +30,8 @@ interface StatusZone extends Verified {
   todo: string | null;
   next_update_at: string | null;
   sent_at: string | null;
+  /** Raised on one signal and still waiting for its second check. */
+  unconfirmed: boolean;
 }
 type Township = { id: string; name: string; warningPct: number; dangerPct: number; zones: StatusZone[] };
 
@@ -44,7 +46,7 @@ const HOTLINES: { number: string; label: string }[] = [
 
 const PIPELINE: { icon: LucideIcon; title: string; text: string }[] = [
   { icon: Gauge, title: 'Drain sensors', text: 'Water levels in every zone, read through the day.' },
-  { icon: Camera, title: 'Cameras and rain', text: 'A second, independent signal confirms what the sensors see.' },
+  { icon: Camera, title: 'Cameras and rain', text: 'A second, independent signal confirms what the sensors see. Until then, a warning shows in amber.' },
   { icon: UserCheck, title: 'Duty officer', text: 'Checks every warning and can stop or change it before it goes out.' },
   { icon: ShieldCheck, title: 'You are told', text: 'Residents in the zone get the safe route on their screen at once.' },
 ];
@@ -69,6 +71,9 @@ const ALERT: Record<'WARNING' | 'DANGER', { title: string; action: string }> = {
   WARNING: { title: 'Flood warning', action: 'Get ready to move. Check your safe route now.' },
   DANGER: { title: 'Flood danger', action: 'Move to your meeting point now.' },
 };
+/** A warning raised on one signal, before a second check: amber, as residents see it, so only a confirmed alert is red. */
+const UNCONFIRMED = { title: 'Unconfirmed flood warning', action: 'Only one check so far. Be ready, and check your safe route. It turns red once a second check confirms it.' };
+const isUnconfirmed = (z: StatusZone) => z.status === 'WARNING' && z.unconfirmed;
 
 /** The time now, refreshed every `ms`, for "overdue" checks that stay right while the page is left open. */
 function useNow(ms: number) {
@@ -83,7 +88,8 @@ function useNow(ms: number) {
 function ZoneCard({ z, t, index }: { z: StatusZone; t: Township; index: number }) {
   const verified = useVerifiedText();
   const now = useNow(30_000);
-  const alert = z.status === 'NORMAL' ? null : ALERT[z.status];
+  const unconfirmed = isUnconfirmed(z);
+  const alert = z.status === 'NORMAL' ? null : unconfirmed ? UNCONFIRMED : ALERT[z.status];
   // The alert holds until two separate checks agree it is safe, so the level can fall below the line first. Say so.
   const line = z.status === 'DANGER' ? t.dangerPct : t.warningPct;
   const dropped = alert !== null && z.level_pct < line;
@@ -94,14 +100,15 @@ function ZoneCard({ z, t, index }: { z: StatusZone; t: Township; index: number }
       className={cn(
         'zone-card relative flex flex-col overflow-hidden rounded-3xl border bg-white shadow-sm',
         z.status === 'DANGER' && 'is-danger is-alert border-accent-300',
-        z.status === 'WARNING' && 'is-warning is-alert border-accent-200',
+        z.status === 'WARNING' && !unconfirmed && 'is-warning is-alert border-accent-200',
+        unconfirmed && 'is-unconfirmed is-alert border-warning-600/30',
         z.status === 'NORMAL' && 'border-white/80',
       )}
       style={{ '--i': index } as CSSProperties}
     >
       {alert && (
         // The alert band: what is happening and the one thing to do, before any figure.
-        <div className="zone-alert-band relative flex items-start gap-3 overflow-hidden px-6 py-3.5 text-white" role="alert">
+        <div className="zone-alert-band relative flex items-start gap-3 overflow-hidden px-6 py-3.5 text-white" role={unconfirmed ? 'status' : 'alert'}>
           <span className="zone-alert-icon relative grid size-9 shrink-0 place-items-center rounded-full bg-white/15">
             <TriangleAlert className="size-4.5" aria-hidden />
           </span>
@@ -117,8 +124,8 @@ function ZoneCard({ z, t, index }: { z: StatusZone; t: Township; index: number }
         <div className="flex items-start justify-between gap-3">
           <h3 className="text-lg font-semibold leading-snug">{z.name}</h3>
           {alert ? (
-            <span className={cn('inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold text-white', z.status === 'DANGER' ? 'bg-accent-700' : 'bg-accent-600')}>
-              <TriangleAlert className="size-3.5" aria-hidden /><Text>{z.status === 'DANGER' ? 'Danger' : 'Warning'}</Text>
+            <span className={cn('inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold text-white', z.status === 'DANGER' ? 'bg-accent-700' : unconfirmed ? 'bg-warning-600' : 'bg-accent-600')}>
+              <TriangleAlert className="size-3.5" aria-hidden /><Text>{z.status === 'DANGER' ? 'Danger' : unconfirmed ? 'Unconfirmed warning' : 'Warning'}</Text>
             </span>
           ) : <FloodBadge status={z.status} />}
         </div>
@@ -127,7 +134,7 @@ function ZoneCard({ z, t, index }: { z: StatusZone; t: Township; index: number }
           <div className="flex min-w-0 flex-1 flex-col justify-between">
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.14em] text-ink-500"><Text>Water level</Text></p>
-              <p className={cn('font-display text-5xl font-bold tabular-nums leading-none', z.status === 'DANGER' ? 'text-accent-700' : z.status === 'WARNING' ? 'text-accent-600' : 'text-ink-900')}>
+              <p className={cn('font-display text-5xl font-bold tabular-nums leading-none', z.status === 'DANGER' ? 'text-accent-700' : unconfirmed ? 'text-warning-700' : z.status === 'WARNING' ? 'text-accent-600' : 'text-ink-900')}>
                 <CountUp value={z.level_pct} />%
               </p>
             </div>
@@ -139,8 +146,8 @@ function ZoneCard({ z, t, index }: { z: StatusZone; t: Township; index: number }
         </div>
   
         {z.what && (
-          <div className={cn('zone-message mt-5 rounded-2xl border-l-4 p-4 text-sm', alert ? 'border-accent-600 bg-accent-50' : 'border-warning-600 bg-warning-50')}>
-            <p className={cn('flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide', alert ? 'text-accent-700' : 'text-ink-600')}>
+          <div className={cn('zone-message mt-5 rounded-2xl border-l-4 p-4 text-sm', alert && !unconfirmed ? 'border-accent-600 bg-accent-50' : 'border-warning-600 bg-warning-50')}>
+            <p className={cn('flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide', unconfirmed ? 'text-warning-700' : alert ? 'text-accent-700' : 'text-ink-600')}>
               <Megaphone className="size-3.5" aria-hidden /><Text>Official message · </Text><Text>{z.sent_at ? formatDateTime(z.sent_at) : ''}</Text>
             </p>
             <p className="mt-1.5 font-semibold text-ink-900"><Text>{z.what}</Text></p>
@@ -165,15 +172,15 @@ function ZoneCard({ z, t, index }: { z: StatusZone; t: Township; index: number }
           </div>
         )}
   
-        {/* In an alert, the safe route and meeting point are the action, so they stand out in red. */}
-        <ul className={cn('mt-5 space-y-2.5 border-t pt-4 text-sm text-ink-700', alert ? 'border-accent-100' : 'border-ink-100')}>
-          <li className={cn('zone-route flex gap-2.5', alert && '-mx-2 rounded-xl bg-accent-50/70 px-2 py-2')}>
-            <span className={cn('grid size-7 shrink-0 place-items-center rounded-lg', alert ? 'bg-accent-600 text-white' : 'bg-brand-50 text-brand-700')}><Navigation className="size-3.5" aria-hidden /></span>
-            <span><span className={cn('block text-xs font-semibold', alert ? 'text-accent-700' : 'text-ink-500')}><Text>Safe route</Text></span><Text>{z.safe_route}</Text></span>
+        {/* In an alert, the safe route and meeting point are the action, so they stand out: red, or amber while unconfirmed. */}
+        <ul className={cn('mt-5 space-y-2.5 border-t pt-4 text-sm text-ink-700', unconfirmed ? 'border-warning-600/20' : alert ? 'border-accent-100' : 'border-ink-100')}>
+          <li className={cn('zone-route flex gap-2.5', alert && '-mx-2 rounded-xl px-2 py-2', alert && (unconfirmed ? 'bg-warning-50' : 'bg-accent-50/70'))}>
+            <span className={cn('grid size-7 shrink-0 place-items-center rounded-lg', unconfirmed ? 'bg-warning-600 text-white' : alert ? 'bg-accent-600 text-white' : 'bg-brand-50 text-brand-700')}><Navigation className="size-3.5" aria-hidden /></span>
+            <span><span className={cn('block text-xs font-semibold', unconfirmed ? 'text-warning-700' : alert ? 'text-accent-700' : 'text-ink-500')}><Text>Safe route</Text></span><Text>{z.safe_route}</Text></span>
           </li>
           <li className={cn('zone-route flex gap-2.5', alert && '-mx-2 rounded-xl px-2')}>
-            <span className={cn('grid size-7 shrink-0 place-items-center rounded-lg', alert ? 'bg-accent-100 text-accent-700' : 'bg-brand-50 text-brand-700')}><MapPin className="size-3.5" aria-hidden /></span>
-            <span><span className={cn('block text-xs font-semibold', alert ? 'text-accent-700' : 'text-ink-500')}><Text>Meeting point</Text></span><Text>{z.assembly_point}</Text></span>
+            <span className={cn('grid size-7 shrink-0 place-items-center rounded-lg', unconfirmed ? 'bg-warning-50 text-warning-700' : alert ? 'bg-accent-100 text-accent-700' : 'bg-brand-50 text-brand-700')}><MapPin className="size-3.5" aria-hidden /></span>
+            <span><span className={cn('block text-xs font-semibold', unconfirmed ? 'text-warning-700' : alert ? 'text-accent-700' : 'text-ink-500')}><Text>Meeting point</Text></span><Text>{z.assembly_point}</Text></span>
           </li>
         </ul>
       </div>
@@ -194,6 +201,8 @@ export function StatusView() {
   const zones = status.data?.flatMap((tw) => tw.zones) ?? [];
   const counts = { NORMAL: 0, WARNING: 0, DANGER: 0 };
   for (const z of zones) counts[z.status]++;
+  const unconfirmed = zones.filter(isUnconfirmed).length;
+  const confirmed = counts.WARNING - unconfirmed;
   const worst = counts.DANGER ? 'DANGER' : counts.WARNING ? 'WARNING' : 'NORMAL';
 
   const share = async () => {
@@ -207,7 +216,8 @@ export function StatusView() {
 
   const headline = !status.data ? t('Checking every zone…')
     : worst === 'DANGER' ? (counts.DANGER === 1 ? t('Flood danger in 1 zone') : t('Flood danger in {n} zones', { n: counts.DANGER }))
-    : worst === 'WARNING' ? (counts.WARNING === 1 ? t('Flood warning in 1 zone') : t('Flood warning in {n} zones', { n: counts.WARNING }))
+    : confirmed ? (confirmed === 1 ? t('Flood warning in 1 zone') : t('Flood warning in {n} zones', { n: confirmed }))
+    : unconfirmed ? (unconfirmed === 1 ? t('Unconfirmed flood warning in 1 zone') : t('Unconfirmed flood warning in {n} zones', { n: unconfirmed }))
     : t('All zones are normal');
 
   return (
@@ -236,7 +246,7 @@ export function StatusView() {
                 <div key={key} className={cn('status-count rounded-2xl border p-4 backdrop-blur-xl', counts[key] && key !== 'NORMAL' ? 'border-white/40 bg-white/15' : 'border-white/12 bg-white/[0.06]')}>
                   <dt className="flex items-center gap-1.5 text-xs font-semibold text-white/70"><Icon className="size-3.5" aria-hidden /><Text>{label}</Text></dt>
                   <dd className="mt-2 font-display text-3xl font-bold tabular-nums text-white">{status.data ? <CountUp value={counts[key]} /> : '–'}</dd>
-                  <dd className="text-[11px] text-white/60"><Text>{counts[key] === 1 ? 'zone' : 'zones'}</Text></dd>
+                  <dd className="text-[11px] text-white/60"><Text>{counts[key] === 1 ? 'zone' : 'zones'}</Text>{key === 'WARNING' && unconfirmed > 0 && <> · {t('{n} unconfirmed', { n: unconfirmed })}</>}</dd>
                 </div>
               ))}
             </dl>

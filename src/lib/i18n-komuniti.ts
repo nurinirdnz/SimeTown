@@ -1,6 +1,7 @@
 /** Bahasa Malaysia for Komuniti (Jiran and Kongsi together): the resident feed, the console page and their server messages. */
 export const komunitiMalay: Record<string, string> = {
   // The feed
+  'Join township events, ask for help or offer it, and give away or lend things.': 'Sertai acara perbandaran, minta atau tawarkan bantuan, dan beri atau pinjamkan barang.',
   'Neighbours & sharing': 'Jiran & perkongsian',
   'Events, help and sharing with neighbours': 'Acara, bantuan dan perkongsian dengan jiran',
   'Activities': 'Aktiviti',

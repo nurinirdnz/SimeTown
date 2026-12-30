@@ -4,7 +4,7 @@ import { ArrowRight, Building2, DoorOpen, Gauge, Megaphone, Store, Wallet, type 
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import type { CSSProperties } from 'react';
-import { FEATURES, STEPS } from '@/components/features/offer-content';
+import { FEATURES, MODULE_COUNT, STEPS } from '@/components/features/offer-content';
 import { OfferTabs } from '@/components/features/offer-tabs';
 import { SiteFooter } from '@/components/shell/site-footer';
 import { SiteHeader } from '@/components/shell/site-header';
@@ -19,7 +19,7 @@ export const metadata: Metadata = {
 };
 
 const STATS: { value: number; suffix?: string; label: string }[] = [
-  { value: 17, label: 'modules in one app' },
+  { value: MODULE_COUNT, label: 'modules in one app' },
   { value: 7, label: 'role views, one sign-in' },
   { value: 2, label: 'languages: English and Bahasa Malaysia' },
   { value: 100, suffix: '%', label: 'of points backed before they are given' },
@@ -27,7 +27,7 @@ const STATS: { value: number; suffix?: string; label: string }[] = [
 
 const LAYER_NOTES: Record<string, string> = {
   people: 'Neighbours who know each other, gates that know who is expected, and help that reaches the people who need it first.',
-  planet: 'Recycling, sharing, saving and gardening that are easy to do, counted properly and rewarded fairly.',
+  planet: 'Recycling that is easy to do, counted properly and rewarded fairly, and flood warnings that are checked.',
   business: 'Simple tools for the shops, sponsors and township team that keep the whole system funded and honest.',
 };
 
@@ -90,7 +90,7 @@ export default async function OfferPage() {
                         <item.icon className="size-5" aria-hidden />
                       </span>
                       <h3 className="mt-5 text-lg font-semibold">
-                        {item.name} <span className="text-sm font-normal text-ink-500"><Text>{item.gloss}</Text></span>
+                        <Text>{item.name}</Text> <span className="text-sm font-normal text-ink-500"><Text>{item.gloss}</Text></span>
                       </h3>
                       <p className="mt-2 text-[15px] leading-relaxed text-ink-600"><Text>{item.text}</Text></p>
                     </article>

@@ -447,7 +447,7 @@ export const extraMalay: Record<string, string> = {
   // Public top bar and the "What we offer" page.
   'What we offer': 'Apa yang kami tawarkan', 'Guests': 'Tetamu', 'Open menu': 'Buka menu', 'Close menu': 'Tutup menu',
   'Everything SimeTown offers, in one place': 'Semua tawaran SimeTown, di satu tempat',
-  'Seventeen modules, one account, and points that are backed before they are given.': 'Tujuh belas modul, satu akaun, dan mata yang mempunyai sandaran sebelum diberikan.',
+  'Every module, one account, and points that are backed before they are given.': 'Semua modul, satu akaun, dan mata yang mempunyai sandaran sebelum diberikan.',
   'Explore the app': 'Terokai aplikasi', 'See everything SimeTown offers': 'Lihat semua tawaran SimeTown',
   'Scroll to how it works': 'Tatal ke cara ia berfungsi', 'Photo: Sime Darby Property': 'Foto: Sime Darby Property',
   'Every SimeTown module for residents, shops, sponsors and Sime Darby Property, and how its points work.': 'Setiap modul SimeTown untuk penduduk, kedai, penaja dan Sime Darby Property, serta cara mata ganjarannya berfungsi.',
@@ -456,7 +456,7 @@ export const extraMalay: Record<string, string> = {
   'One app for everything township life needs': 'Satu aplikasi untuk semua keperluan hidup di perbandaran',
   'SimeTown brings safety, community, green living and local shopping together under one verified account, with points that every township shop accepts.': 'SimeTown menyatukan keselamatan, komuniti, gaya hidup hijau dan membeli-belah tempatan dalam satu akaun yang disahkan, dengan mata yang diterima oleh setiap kedai perbandaran.',
   'Neighbours who know each other, gates that know who is expected, and help that reaches the people who need it first.': 'Jiran yang saling mengenali, pintu pagar yang tahu siapa yang dijangka hadir, dan bantuan yang sampai dahulu kepada mereka yang paling memerlukannya.',
-  'Recycling, sharing, saving and gardening that are easy to do, counted properly and rewarded fairly.': 'Kitar semula, berkongsi, berjimat dan berkebun yang mudah dilakukan, dikira dengan betul dan diberi ganjaran secara adil.',
+  'Recycling that is easy to do, counted properly and rewarded fairly, and flood warnings that are checked.': 'Kitar semula yang mudah dilakukan, dikira dengan betul dan diberi ganjaran secara adil, serta amaran banjir yang disemak.',
   'Simple tools for the shops, sponsors and township team that keep the whole system funded and honest.': 'Alat mudah untuk kedai, penaja dan pasukan perbandaran yang memastikan seluruh sistem dibiayai dan telus.',
   'How points work': 'Cara mata berfungsi', 'Who it is for': 'Untuk siapa', 'Guards': 'Pengawal',
   'One sign-in, the right screen for each person': 'Satu log masuk, skrin yang sesuai untuk setiap orang',

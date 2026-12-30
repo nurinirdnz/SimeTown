@@ -5,6 +5,17 @@
  * rumah, menuntut, Lewat. Every entry still needs a native speaker's review.
  */
 export const lockersMalay: Record<string, string> = {
+  // The public pages: What we offer and the Privacy Notice.
+  'Your home’s own locker door for deliveries. What cannot go in it waits at the guardhouse, and you are told when it arrives.':
+    'Pintu lokar rumah anda sendiri untuk penghantaran. Bungkusan yang tidak dapat dimasukkan menunggu di pondok pengawal, dan anda dimaklumkan apabila ia tiba.',
+  'For each parcel to your home: the courier, tracking number and size, the locker door or guardhouse shelf it is in, and when it arrived and was collected. At the guardhouse also a photo of the parcel, the name of the person who collected it, and notes, if the guard adds them. Any problem you report about it.':
+    'Bagi setiap bungkusan ke rumah anda: kurier, nombor penjejakan dan saiz, pintu lokar atau rak pondok pengawal tempat ia disimpan, serta masa ia tiba dan diambil. Di pondok pengawal juga gambar bungkusan, nama orang yang mengambilnya, dan nota, jika ditambah oleh pengawal. Sebarang masalah yang anda laporkan mengenainya.',
+  'Guards and guardhouse staff': 'Pengawal dan kakitangan pondok pengawal',
+  'see the parcels they keep for each home, to hand them over against your code.': 'melihat bungkusan yang disimpan bagi setiap rumah, untuk menyerahkannya apabila kod anda ditunjukkan.',
+  'learn only whether a parcel can be delivered to your locker, never who lives at an address. The courier company is told when its parcel is in the locker.':
+    'hanya mengetahui sama ada bungkusan boleh dihantar ke lokar anda, bukan siapa yang tinggal di sesuatu alamat. Syarikat kurier dimaklumkan apabila bungkusannya berada di dalam lokar.',
+  'Parcel records, with any photo, are deleted 90 days after the parcel is collected or returned. The tracking number of a locker delivery is kept longer, so the same delivery cannot be made twice. Courier scan records and the record of each parcel email are deleted after 180 days.':
+    'Rekod bungkusan, bersama sebarang gambar, dipadam 90 hari selepas bungkusan diambil atau dipulangkan. Nombor penjejakan penghantaran lokar disimpan lebih lama supaya penghantaran yang sama tidak boleh dibuat dua kali. Rekod imbasan kurier dan rekod setiap e-mel bungkusan dipadam selepas 180 hari.',
   // The parcel bar above every resident page.
   'Parcel waiting': 'Bungkusan menunggu',
   'Parcels waiting': 'Bungkusan menunggu',

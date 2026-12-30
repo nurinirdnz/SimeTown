@@ -819,7 +819,7 @@ export async function deleteAccount(db: Db, actor: Actor, password: string, now:
       [id],
     );
     await tx.query(
-      `UPDATE gerak_activities SET route = '[]', route_deleted_at = $2, status = CASE WHEN status = 'ACTIVE' THEN 'ABANDONED' ELSE status END WHERE user_id = $1`,
+      `UPDATE gerak_activities SET route = '[]', route_deleted_at = $2, last_lat = NULL, last_lng = NULL, status = CASE WHEN status = 'ACTIVE' THEN 'ABANDONED' ELSE status END WHERE user_id = $1`,
       [id, now],
     );
     await tx.query(`DELETE FROM jimat_bills WHERE user_id = $1 AND status <> 'CONFIRMED'`, [id]);

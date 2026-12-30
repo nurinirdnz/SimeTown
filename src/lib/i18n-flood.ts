@@ -263,6 +263,13 @@ export const floodMalay: Record<string, string> = {
   'Only one check so far. Be ready, and check your safe route. It turns red once a second check confirms it.':
     'Baru satu semakan setakat ini. Bersedia, dan semak laluan selamat anda. Ia bertukar merah sebaik sahaja semakan kedua mengesahkannya.',
   'Unconfirmed flood warning in your area. Be ready to move.': 'Amaran banjir belum disahkan di kawasan anda. Bersedia untuk berpindah.',
+  'Unconfirmed flood warning in 1 zone': 'Amaran banjir belum disahkan di 1 zon',
+  'Unconfirmed flood warning in {n} zones': 'Amaran banjir belum disahkan di {n} zon',
+  'Unconfirmed flood warning in {names}': 'Amaran banjir belum disahkan di {names}',
+  'Unconfirmed flood warnings in {n} zones: {names}': 'Amaran banjir belum disahkan di {n} zon: {names}',
+  '{n} unconfirmed': '{n} belum disahkan',
+  'A second, independent signal confirms what the sensors see. Until then, a warning shows in amber.':
+    'Isyarat kedua yang bebas mengesahkan bacaan sensor. Sehingga itu, amaran dipaparkan dalam warna jingga.',
   'Warning waiting for a second check': 'Amaran menunggu semakan kedua',
   'Raised on one signal.': 'Dinaikkan berdasarkan satu isyarat.',
   'Residents see it in amber until a second signal agrees or another staff member confirms it.':

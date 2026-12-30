@@ -322,6 +322,42 @@ describe('Gerak map tracking (BR24)', () => {
     expect(trimmed[trimmed.length - 1]![0]).toBeLessThan(3.0582);
   });
 
+  it('keeps the last position only while a trip runs: finishing, abandoning, closing the account and the cleanup all clear it', async () => {
+    const { retentionCleanup } = await import('@/server/modules/retention');
+    const { deleteAccount } = await import('@/server/modules/identity/service');
+    const { hashPassword } = await import('@/server/auth/password');
+    const later = (min: number) => new Date(T0.getTime() + min * 60_000);
+    const position = async (id: string) => (await one<{ last_lat: number | null; last_lng: number | null }>(db, 'SELECT last_lat, last_lng FROM gerak_activities WHERE id = $1', [id]))!;
+    const none = { last_lat: null, last_lng: null };
+    const start = async (r: Awaited<ReturnType<typeof makeResident>>, from: Date) => {
+      const a = await startActivity(db, r, { mode: 'WALK', simulated: false }, from);
+      const t = from.getTime() + 40_000;
+      await addPoints(db, r, a.id, [{ ...P(0, 0), acc: 8, t }], new Date(t));
+      expect((await position(a.id)).last_lat).not.toBeNull(); // needed to measure the next step
+      return a.id;
+    };
+
+    const walker = await makeResident(w);
+    const finished = await start(walker, T0);
+    await finishActivity(db, walker, finished, later(2));
+    expect(await position(finished)).toEqual(none);
+
+    // Left running, then replaced by a new trip.
+    const left = await start(walker, later(3));
+    const next = await start(walker, later(3 + 24 * 60));
+    expect(await position(left)).toEqual(none);
+
+    // The cleanup clears positions saved before this rule, and leaves a running trip alone.
+    await db.query('UPDATE gerak_activities SET last_lat = 3.17, last_lng = 101.53 WHERE id = $1', [finished]);
+    expect((await retentionCleanup(db, later(5 + 24 * 60))).tripPositionsCleared).toBeGreaterThanOrEqual(1);
+    expect(await position(finished)).toEqual(none);
+    expect((await position(next)).last_lat).not.toBeNull();
+
+    await db.query('UPDATE users SET password_hash = $2 WHERE id = $1', [walker.id, await hashPassword('a-long-password-1')]);
+    await deleteAccount(db, walker, 'a-long-password-1', later(6 + 24 * 60));
+    expect(await position(next)).toEqual(none);
+  });
+
   it('refuses simulated GPS in production', async () => {
     const resident = await makeResident(w);
     process.env.APP_ENV = 'production';
@@ -424,9 +460,13 @@ describe('Banjir agent (BR28)', () => {
     const byStaff = await newZone('Check Zone A');
     await raise(byStaff, at(2));
     expect(await unconfirmed(byStaff)).toBe(true);
+    // The public status page says the same as residents see: unconfirmed until the second check.
+    const publicly = async (zone: string) => (await call('GET', '/public/flood-status')).data.flatMap((x: { zones: { id: string; unconfirmed: boolean }[] }) => x.zones).find((z: { id: string }) => z.id === zone).unconfirmed;
+    expect(await publicly(byStaff)).toBe(true);
     await expect(secondCheck(db, w.staff, byStaff, at(2.001))).rejects.toMatchObject({ code: 'SECOND_PERSON_NEEDED' });
     expect((await call('POST', `/admin/banjir/zones/${byStaff}/second-check`, { as: w.admin })).status).toBe(200);
     expect(await unconfirmed(byStaff)).toBe(false);
+    expect(await publicly(byStaff)).toBe(false);
     await expect(secondCheck(db, w.admin2, byStaff, at(2.002))).rejects.toMatchObject({ code: 'ALREADY_CONFIRMED' });
 
     // A second, independent signal agreeing.

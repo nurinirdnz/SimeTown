@@ -44,13 +44,14 @@ const sections: LegalSection[] = [
             <Row what="Account" details="Full name, email address, phone number, your role, and your password (stored only as a one-way scrambled hash, never in readable form)." />
             <Row what="Home (residents)" details="The address you choose from the township’s property record, whether you are the owner or a tenant, and whether your home has been confirmed." />
             <Row what="Shop (shops)" details="Business name, registration number, type and business address, and the contact person’s name, email and phone number." />
-            <Row what="Points and activity" details="Points earned and spent and who funded them; purchases at member shops (shop, amount, points); recycling drop-offs (material and weight); trail check-ins; monthly electricity and water readings; Impact XP and badges." />
+            <Row what="Points and activity" details="Points earned and spent and who funded them; purchases at member shops (shop, amount, points); recycling drop-offs (material and weight); trail check-ins; any electricity and water readings you entered before that feature was withdrawn; Impact XP and badges." />
             <Row what="Visitors to your home (Tamu)" details="Your visitor’s name, citizenship, identity number, how they travel (vehicle number and, when they drive, their driving licence’s expiry), the reason for the visit, their email address if you give it so SimeTown can send them the pass, the times they came and left, and your home’s reply. See “Visitors” below." />
+            <Row what="Parcels" details="For each parcel to your home: the courier, tracking number and size, the locker door or guardhouse shelf it is in, and when it arrived and was collected. At the guardhouse also a photo of the parcel, the name of the person who collected it, and notes, if the guard adds them. Any problem you report about it." />
             <Row what="What you post" details="Community posts and responses, and reports with their description, the location you type and an optional photo." />
             <Row what="Technical" details="A sign-in cookie, records of requests (time, page, result and account), and your internet address to limit repeated attempts." />
           </tbody>
         </table>
-        <p><Text>We do </Text><strong><Text>not</Text></strong><Text> collect your own MyKad number, bank or card details, precise GPS location, contacts or biometric data. Photos you take to check a recycling material are checked and then discarded, not stored. The only identity numbers SimeTown keeps are those of visitors at the main gate, as explained below.</Text></p>
+        <p><Text>We do </Text><strong><Text>not</Text></strong><Text> collect your own MyKad number, bank or card details, contacts or biometric data. SimeTown reads your precise GPS location only while you record a trip in Gerak, between Start and Finish, to measure the distance and tick checkpoints. The recorded route is deleted after 30 days. Photos you take to check a recycling material are checked and then discarded, not stored. The only identity numbers SimeTown keeps are those of visitors at the main gate, as explained below.</Text></p>
       </>
     ),
   },
@@ -104,6 +105,8 @@ const sections: LegalSection[] = [
         items={[
           <><strong><Text>Township office staff</Text></strong><Text> see what they need to confirm homes, handle reports and moderate posts.</Text></>,
           <><strong><Text>Shops</Text></strong><Text> see only your first name and initial when you buy or use points with them, never your contact details or address.</Text></>,
+          <><strong><Text>Guards and guardhouse staff</Text></strong><Text> see the parcels they keep for each home, to hand them over against your code.</Text></>,
+          <><strong><Text>Couriers</Text></strong><Text> learn only whether a parcel can be delivered to your locker, never who lives at an address. The courier company is told when its parcel is in the locker.</Text></>,
           <><strong><Text>Sponsors</Text></strong><Text> see grouped totals only, and nothing at all for very small groups. They see your details only if you choose to share them.</Text></>,
           <><strong><Text>Other residents</Text></strong><Text> see your first name on posts and responses. Street leagues show street totals, not individuals.</Text></>,
           <><strong><Text>Sime Darby Property</Text></strong><Text> sees township-level results that do not identify anyone.</Text></>,
@@ -130,6 +133,7 @@ const sections: LegalSection[] = [
           'When you delete your account: your name, contact details, posts, report descriptions and photos are removed at once. Records of points transactions are kept in anonymised form, because financial records must stay complete.',
           'You are signed out after 15 minutes without activity if you are township staff, an admin or HQ, after 30 minutes otherwise (guards and guardhouse staff stay signed in during their shift), and after 12 hours in any case, or when you sign out. Set-password links expire after 7 days. Internet addresses used to limit repeated attempts are kept for no more than a day.',
           'Visitor records at the main gate, including visitors’ identity numbers, are deleted after 90 days.',
+          'Parcel records, with any photo, are deleted 90 days after the parcel is collected or returned. The tracking number of a locker delivery is kept longer, so the same delivery cannot be made twice. Courier scan records and the record of each parcel email are deleted after 180 days.',
         ]}
       />
     ),

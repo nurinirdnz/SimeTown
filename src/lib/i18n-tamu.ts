@@ -117,6 +117,13 @@ export const tamuMalay: Record<string, string> = {
   'Open the link on your phone as you arrive. No app to download. Bring your identity card: the guard checks it and hands it straight back.':
     'Buka pautan di telefon anda semasa tiba. Tiada aplikasi untuk dimuat turun. Bawa kad pengenalan anda: pengawal menyemaknya dan memulangkannya serta-merta.',
 
+  'Open the link on your phone as you arrive. No app to download. Driving in? Your driving licence must still be valid: you cannot drive in on an expired one.':
+    'Buka pautan di telefon anda semasa tiba. Tiada aplikasi untuk dimuat turun. Memandu masuk? Lesen memandu anda mesti masih sah: anda tidak boleh memandu masuk dengan lesen yang telah tamat tempoh.',
+  'Show your identity card, or your passport if you are from another country. The guard checks it and hands it straight back, and your host is told you have arrived.':
+    'Tunjukkan kad pengenalan anda, atau pasport jika anda dari negara lain. Pengawal menyemaknya dan memulangkannya serta-merta, dan tuan rumah anda dimaklumkan bahawa anda telah tiba.',
+  'SimeTown emails your visitor a pass. The guard scans it and you are told the moment they arrive.':
+    'SimeTown menghantar pas kepada pelawat anda melalui e-mel. Pengawal mengimbasnya dan anda dimaklumkan sebaik sahaja mereka tiba.',
+
   // The visitor's email: SimeTown sends the pass.
   'Visitor’s email (optional)': 'E-mel pelawat (pilihan)',
   'SimeTown emails them the pass. Leave it empty to send the link yourself by WhatsApp or SMS.':
@@ -237,8 +244,8 @@ export const tamuMalay: Record<string, string> = {
     'jika penduduk memberikan alamat e-mel pelawat, SimeTown menggunakannya hanya untuk menghantar pautan pas, dan sekali lagi jika pas dikongsi semula. Hanya isi rumah penduduk itu yang melihatnya. Ia dipadam bersama pas, dan rekod setiap e-mel selepas 30 hari.',
   'Give a visitor’s email address only if it is theirs and they are happy to receive the pass by email. SimeTown uses it for nothing else.':
     'Berikan alamat e-mel pelawat hanya jika ia milik mereka dan mereka bersetuju menerima pas melalui e-mel. SimeTown tidak menggunakannya untuk tujuan lain.',
-  'collect your own MyKad number, bank or card details, precise GPS location, contacts or biometric data. Photos you take to check a recycling material are checked and then discarded, not stored. The only identity numbers SimeTown keeps are those of visitors at the main gate, as explained below.':
-    'mengumpul nombor MyKad anda sendiri, butiran bank atau kad, lokasi GPS yang tepat, kenalan atau data biometrik. Foto yang anda ambil untuk menyemak bahan kitar semula disemak dan kemudian dibuang, tidak disimpan. Satu-satunya nombor pengenalan diri yang disimpan SimeTown ialah nombor pelawat di pintu utama, seperti yang diterangkan di bawah.',
+  'collect your own MyKad number, bank or card details, contacts or biometric data. SimeTown reads your precise GPS location only while you record a trip in Gerak, between Start and Finish, to measure the distance and tick checkpoints. The recorded route is deleted after 30 days. Photos you take to check a recycling material are checked and then discarded, not stored. The only identity numbers SimeTown keeps are those of visitors at the main gate, as explained below.':
+    'mengumpul nombor MyKad anda sendiri, butiran bank atau kad, kenalan atau data biometrik. SimeTown membaca lokasi GPS tepat anda hanya semasa anda merekodkan perjalanan dalam Gerak, antara Mula dan Selesai, untuk mengukur jarak dan menanda titik semak. Laluan yang direkodkan dipadam selepas 30 hari. Foto yang anda ambil untuk menyemak bahan kitar semula disemak dan kemudian dibuang, tidak disimpan. Satu-satunya nombor pengenalan diri yang disimpan SimeTown ialah nombor pelawat di pintu utama, seperti yang diterangkan di bawah.',
   'Visitors': 'Pelawat',
   'For the township’s security, the main gate records who comes in. This applies to visitors with a pass and to visitors without one.':
     'Untuk keselamatan perbandaran, pintu utama merekodkan siapa yang masuk. Ini terpakai kepada pelawat yang mempunyai pas dan yang tidak.',

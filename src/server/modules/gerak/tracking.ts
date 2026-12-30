@@ -19,7 +19,8 @@ import { notifyLoopDone } from './service';
  *   - a checkpoint ticks itself when the trip passes within its radius;
  *   - after 10 minutes without moving the activity ends by itself.
  * On Finish, the first and last 200 m (usually near home) are cut from the
- * stored route, and the whole route is deleted after 30 days.
+ * stored route, and the whole route is deleted after 30 days. The last position,
+ * kept while a trip runs to measure the next step, is cleared when the trip ends.
  *
  * On-loop distance: a fair-play stretch whose two ends are both within 30 m of a
  * drawn loop path also counts as distance on the township loops, whether or not
@@ -144,7 +145,7 @@ export async function startActivity(db: Db, actor: Actor, input: { mode: GerakMo
       if (now.getTime() - (running.last_point_at ?? running.started_at).getTime() < STILL_LIMIT_MS) {
         throw conflict('ACTIVITY_RUNNING', 'You already have an activity running. Finish it first.');
       }
-      await tx.query(`UPDATE gerak_activities SET status = 'ABANDONED', finished_at = $2, route = '[]', route_deleted_at = $2 WHERE id = $1`, [running.id, now]);
+      await tx.query(`UPDATE gerak_activities SET status = 'ABANDONED', finished_at = $2, route = '[]', route_deleted_at = $2, last_lat = NULL, last_lng = NULL WHERE id = $1`, [running.id, now]);
     }
     const row = await one<{ id: string }>(
       tx,
@@ -301,7 +302,7 @@ async function finishLocked(tx: Queryable, a: ActivityRow, now: Date) {
 
   const reward = sumRewards(rewards);
   await tx.query(
-    `UPDATE gerak_activities SET status = 'FINISHED', finished_at = $2, route = $3::jsonb, reward = $4::jsonb WHERE id = $1`,
+    `UPDATE gerak_activities SET status = 'FINISHED', finished_at = $2, route = $3::jsonb, reward = $4::jsonb, last_lat = NULL, last_lng = NULL WHERE id = $1`,
     [a.id, now, JSON.stringify(trimNearEnds(a.route)), JSON.stringify(reward)],
   );
   return {

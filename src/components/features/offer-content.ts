@@ -1,5 +1,5 @@
 import {
-  Accessibility, Bike, Bot, DoorOpen, Droplets, Gauge, HandHeart, House, Megaphone, Recycle, Repeat2, Store, TriangleAlert, type LucideIcon,
+  Accessibility, Bike, Bot, DoorOpen, Droplets, Gauge, HandHeart, House, Megaphone, Package, Recycle, Store, TriangleAlert, type LucideIcon,
 } from 'lucide-react';
 
 /** What SimeTown offers, by layer. Shared by the landing page, the "What we offer" page and the top bar's menu. */
@@ -23,9 +23,10 @@ export const FEATURES: OfferGroup[] = [
     layer: 'People',
     question: 'Safer, more connected, more inclusive living',
     items: [
-      { icon: HandHeart, name: 'Jiran', gloss: 'Neighbours', text: 'Join township events. Ask for help or offer it.' },
+      { icon: HandHeart, name: 'Komuniti', gloss: 'Neighbours & sharing', text: 'Join township events, ask for help or offer it, and give away or lend things.' },
       { icon: TriangleAlert, name: 'Lapor', gloss: 'Report', text: 'Report a hazard or a blocked ramp in under a minute and follow it until it is fixed.' },
-      { icon: DoorOpen, name: 'Tamu', gloss: 'Visitors', text: 'Send a visitor pass by link. The guard scans it and you are told the moment they arrive.' },
+      { icon: DoorOpen, name: 'Tamu', gloss: 'Visitors', text: 'SimeTown emails your visitor a pass. The guard scans it and you are told the moment they arrive.' },
+      { icon: Package, name: 'Parcels', gloss: 'Deliveries', text: 'Your home’s own locker door for deliveries. What cannot go in it waits at the guardhouse, and you are told when it arrives.' },
       { icon: Bike, name: 'Gerak', gloss: 'Move', text: 'Track a walk or ride on the map; checkpoints tick themselves, with fair-play checks.' },
       { icon: Accessibility, name: 'Akses+', gloss: 'Access', text: 'Simple Mode, read-aloud, flashing alerts, step-free places and a priority help list.' },
     ],
@@ -36,7 +37,6 @@ export const FEATURES: OfferGroup[] = [
     question: 'Making sustainable living easy and worth doing',
     items: [
       { icon: Recycle, name: 'SimeTown Recycle', gloss: 'Recycle', text: 'Each kiosk bin has a scale that weighs your items, sends the weight by itself and signs every record.' },
-      { icon: Repeat2, name: 'Kongsi', gloss: 'Share', text: 'Give away or lend things instead of throwing them out.' },
       { icon: Droplets, name: 'Banjir', gloss: 'Flood', text: 'Sensors and camera AI, two signals must agree, a person checks the rest, and a safe route.' },
       { icon: Bot, name: 'SimeTown Assistant', gloss: 'Preview', text: 'Ask in English or Bahasa Malaysia. It acts only after you confirm, and never decides an alert.' },
     ],
@@ -53,3 +53,6 @@ export const FEATURES: OfferGroup[] = [
     ],
   },
 ];
+
+/** How many modules there are, counted from the list so the figure is never out of date. */
+export const MODULE_COUNT = FEATURES.reduce((n, group) => n + group.items.length, 0);
