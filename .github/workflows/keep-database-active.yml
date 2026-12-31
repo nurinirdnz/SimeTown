@@ -4,6 +4,7 @@ name: Keep database active
 # calls /api/v1/ready, which wakes the site and runs a small database query, so the database sees regular use.
 # It does not keep the website awake: that still sleeps between visits on Render's free plan.
 # If the database does not answer, this run fails and GitHub emails you. Restore the database, then re-run it.
+# If only Render is refusing to wake the site (HTTP 429), the run passes with a warning: that clears by itself.
 # Set the repository variable APP_URL to check a different address.
 
 on:
@@ -18,7 +19,7 @@ jobs:
   check:
     name: Call the readiness check
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 25
     env:
       APP_URL: ${{ vars.APP_URL || 'https://simetown.onrender.com' }}
     steps:
@@ -35,27 +36,56 @@ jobs:
             echo "::error::Set the SUPABASE_URL and SUPABASE_ANON_KEY repository secrets, or Supabase may pause the database again"
             exit 1
           fi
-          code=$(curl -sS -m 60 -o /dev/null -w '%{http_code}' \
-            -H "apikey: $SUPABASE_ANON_KEY" -H "Authorization: Bearer $SUPABASE_ANON_KEY" \
-            "${SUPABASE_URL%/}/rest/v1/") || code=000
+          # Read a table, not /rest/v1/ itself: that address needs a secret key and answers 401 to this one.
+          body=$(mktemp)
+          code=$(curl -sS -m 60 -o "$body" -w '%{http_code}' -H "apikey: $SUPABASE_ANON_KEY" \
+            "${SUPABASE_URL%/}/rest/v1/schema_migrations?select=id&limit=1") || code=000
           echo "Supabase API answered HTTP $code"
-          # Any answer below 500 means the request reached the project; 5xx or no answer means it is down or paused.
-          if [ "$code" = 000 ] || [ "$code" -ge 500 ]; then
-            echo "::error::The Supabase project did not answer. If it is paused, restore it in the Supabase dashboard."
-            exit 1
+          case "$code" in
+            2??) echo "The database answered."; exit 0 ;;
+          esac
+          head -c 500 "$body"; echo
+          # 42501 is PostgreSQL's own "permission denied": the key was accepted and the database answered.
+          if grep -q '"42501"' "$body"; then
+            echo "The database answered: this key may not read the table, which is fine."
+            exit 0
           fi
+          case "$code" in
+            000|5??) echo "::error::The Supabase project did not answer. If it is paused, restore it in the Supabase dashboard." ;;
+            401|403) echo "::error::Supabase refused the key. Check the SUPABASE_ANON_KEY and SUPABASE_URL repository secrets." ;;
+            *) echo "::error::Supabase answered HTTP $code without reaching the database. Check SUPABASE_URL, and that the Data API is on." ;;
+          esac
+          exit 1
 
       - name: Wait for the database to answer
         if: ${{ !cancelled() }}
         run: |
           # A sleeping site takes about a minute to start, and may answer with a loading page meanwhile,
-          # so only the real "ready" answer counts.
-          for _ in $(seq 1 30); do
-            if curl -sS -m 30 "${APP_URL%/}/api/v1/ready" | grep -q '"status":"ready"'; then
+          # so only the real "ready" answer counts. Render also limits how often it wakes a sleeping site;
+          # asking again quickly does not help, so wait much longer after a 429.
+          headers=$(mktemp); body=$(mktemp)
+          app_not_ready=false
+          for try in $(seq 1 10); do
+            : > "$headers"; : > "$body"
+            code=$(curl -sS -m 90 -D "$headers" -o "$body" -w '%{http_code}' "${APP_URL%/}/api/v1/ready") || code=000
+            routing=$(tr -d '\r' < "$headers" | sed -n 's/^x-render-routing: *//Ip' | tail -n 1)
+            echo "Try $try: HTTP $code${routing:+ (Render: $routing)}"
+            if grep -q '"status":"ready"' "$body"; then
               echo "Ready."
               exit 0
             fi
-            sleep 10
+            # The app itself answered that it cannot reach the database.
+            if grep -q 'NOT_READY' "$body"; then app_not_ready=true; fi
+            # A 429 without this header came from Render or its edge, not from the app.
+            refused=false
+            if [ "$code" = 429 ] && ! grep -qi '^x-render-origin-server:' "$headers"; then refused=true; fi
+            if [ "$try" -lt 10 ]; then
+              if [ "$refused" = true ]; then sleep "${REFUSED_WAIT:-120}"; else sleep "${RETRY_WAIT:-20}"; fi
+            fi
           done
-          echo "::error::${APP_URL%/}/api/v1/ready did not answer as ready within the time allowed"
+          if [ "$refused" = true ] && [ "$app_not_ready" = false ]; then
+            echo "::warning::Render is limiting how often it wakes the site, so the site was not checked. This clears by itself. The Supabase step above shows whether the database answers."
+            exit 0
+          fi
+          echo "::error::${APP_URL%/}/api/v1/ready did not answer as ready (last answer: HTTP $code)"
           exit 1

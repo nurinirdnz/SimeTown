@@ -17,6 +17,8 @@
     "db:migrate": "tsx scripts/migrate.ts",
     "db:seed": "tsx scripts/seed.ts",
     "db:setup": "tsx scripts/migrate.ts && tsx scripts/seed.ts",
+    "demo:challenges": "tsx scripts/demo-challenges.ts",
+    "demo:challenges:add": "tsx scripts/demo-challenges.ts --apply",
     "bootstrap": "tsx scripts/bootstrap.ts",
     "job": "tsx scripts/job.ts",
     "docs:api": "tsx scripts/gen-api-docs.ts",

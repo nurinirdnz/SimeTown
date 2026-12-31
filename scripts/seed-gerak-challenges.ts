@@ -15,7 +15,7 @@ const DOMAIN = 'demo.kita.test';
 const DAY = 86_400_000;
 export const LOOP_FINISHER_TITLE = 'Loop Finisher Challenge';
 const GREEN_MOBILITY_TITLE = 'Green Mobility Challenge';
-const GREEN_MOBILITY_TEXT = 'Walk or cycle 10 km on the township loops this month and earn 200 points. Part-loops count: every bit you walk on a loop path adds up.';
+const GREEN_MOBILITY_TEXT = 'Walk or cycle 10 km on the township loops and earn 200 points. Part-loops count: every bit you walk on a loop path adds up.';
 
 async function actorByLogin(db: Db, login: string): Promise<Actor | undefined> {
   const row = await one<Parameters<typeof toActor>[0]>(db, `SELECT ${ACTOR_COLUMNS} FROM users u WHERE lower(u.email) = lower($1)`, [`${login}@${DOMAIN}`]);

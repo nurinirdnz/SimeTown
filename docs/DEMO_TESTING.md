@@ -307,4 +307,7 @@ Deliver to a locker, refused scans, *It will not go into this door*, *My deliver
 
 - Run `npm run db:migrate` and then `npm run db:seed` again; both only add what is missing.
 - Most demo items are dated around when you seeded. Time-based lists (today, this week) fill up again after a fresh seed: delete `.data` and run `npm run db:setup`.
+- **"No funded challenges right now":** the demo challenges have reached their end dates. `npm run demo:challenges` shows which
+  ones, without changing anything; `npm run demo:challenges:add` adds them again for 180 days. Both use the database in
+  `DATABASE_URL`, and refuse to run on one without the demo accounts.
 - With the default PGlite database, stop `npm run dev` before running `db:*` or `job` scripts.

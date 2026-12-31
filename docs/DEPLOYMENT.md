@@ -201,7 +201,8 @@ It runs none of the jobs above. It calls the Supabase project API, then waits fo
 | `SUPABASE_ANON_KEY` | secret | yes | The anon or publishable key (never the service-role key) |
 | `APP_URL` | variable | no | Defaults to `https://simetown.onrender.com` |
 
-Without the two secrets the run fails, so a missing one is noticed.
+Without the two secrets the run fails, so a missing one is noticed. It also fails if Supabase refuses the key or the
+database does not answer. If only Render is refusing to wake the site (HTTP 429), it passes with a warning.
 
 ## 5. Cloudflare in front
 
